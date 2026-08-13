@@ -1,0 +1,47 @@
+[
+  {
+    "name": "compileall",
+    "ok": true,
+    "detail": "exit=0"
+  },
+  {
+    "name": "live_check",
+    "ok": true,
+    "detail": "{\r   \"ts\": \"2026-08-13T21:52:47.775375+00:00\",\r   \"root\": \"I:\\\\AURA_ECO_MAIN\",\r   \"host\": \"Zoe\",\r   \"platform\": \"Windows-10-10.0.26200-SP0\",\r   \"python\": \"3.11.15\",\r   \"python_ok\":"
+  },
+  {
+    "name": "health_check",
+    "ok": true,
+    "detail": "ran"
+  },
+  {
+    "name": "aura_status",
+    "ok": true,
+    "detail": "ran"
+  },
+  {
+    "name": "a2a",
+    "ok": true,
+    "detail": "ledger"
+  },
+  {
+    "name": "trio_claude_noky",
+    "ok": true,
+    "detail": "graceful"
+  },
+  {
+    "name": "import_nova",
+    "ok": true,
+    "detail": "9.0.0-modular"
+  },
+  {
+    "name": "nlos_boot",
+    "ok": true,
+    "detail": "alled)\r | [HERGENSWEISE] STUFE 3 (Final): ├£bergabe an volles NLOS mit Runtime-Repair\r | [HERGENSWEISE]   Runtime-├£bergabe fehlgeschlagen: invalid syntax (demand_paging.py, line 1)\r | [HERGENSWEISE] Boot-Proof geschrieben.\r | \r | [HERGENSWEISE] VOLL FUNKTIONIERT. Selbstreparierend. Recovery ist Normalpfad.\r | "
+  },
+  {
+    "name": "live_18791_untouched",
+    "ok": true,
+    "detail": "status=200"
+  }
+]

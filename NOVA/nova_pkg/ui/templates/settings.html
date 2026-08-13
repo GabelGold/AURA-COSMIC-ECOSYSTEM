@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>NOVA — Einstellungen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080a12; --card: rgba(18, 22, 42, 0.85); --line: rgba(255,255,255,.08);
+    --text: #e8eaf2; --dim: #9aa3b8; --accent: #8eb6ff; --glow: rgba(142,182,255,.35);
+    --mood: #7c6cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 100px; color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse at 15% -10%, rgba(124,108,255,.25), transparent 45%),
+      radial-gradient(ellipse at 90% 20%, rgba(58,224,208,.12), transparent 40%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .4; z-index: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.07) 1px, transparent 0);
+    background-size: 28px 28px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 22px 18px 24px; position: relative; z-index: 1; }
+  h1 {
+    font-size: 26px; margin: 0 0 6px; font-weight: 750;
+    background: linear-gradient(120deg, #c4d4ff, #8eb6ff 40%, #b8a0ff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .sub { color: var(--dim); font-size: 13px; margin: 0 0 14px; }
+  .sub a { color: var(--accent); text-decoration: none; }
+  .nav {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px;
+    position: sticky; top: 0; z-index: 8; padding: 10px 0;
+    background: linear-gradient(180deg, rgba(8,10,18,.95), rgba(8,10,18,.75));
+    backdrop-filter: blur(12px);
+  }
+  .nav a {
+    font-size: 12px; padding: 8px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.04); color: var(--accent);
+    text-decoration: none; border: 1px solid var(--line); transition: .15s;
+  }
+  .nav a:hover { background: rgba(142,182,255,.18); box-shadow: 0 0 16px var(--glow); }
+  section { margin-bottom: 18px; scroll-margin-top: 64px; }
+  h2 {
+    font-size: 14px; color: #c8d6ff; margin: 0 0 10px; padding: 12px 14px;
+    background: linear-gradient(90deg, rgba(142,182,255,.12), transparent);
+    border-radius: 12px; border: 1px solid var(--line);
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 6px 16px; margin-bottom: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25); backdrop-filter: blur(16px);
+  }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 780px) { .cols2 { grid-template-columns: 1fr; } }
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.05); gap: 12px; flex-wrap: wrap;
+  }
+  .row:last-child { border-bottom: none; }
+  .row label { font-size: 13px; flex: 1; min-width: 180px; }
+  .row .hint { color: var(--dim); font-size: 11px; display: block; margin-top: 3px; line-height: 1.4; }
+  input[type="text"], input[type="number"], input[type="password"], select {
+    background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 12px; border-radius: 10px; font: inherit; font-size: 12px; min-width: 180px; max-width: 100%;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+  button {
+    background: linear-gradient(135deg, #8eb6ff, #7c6cff); color: #0a0c14; border: none;
+    padding: 9px 16px; border-radius: 10px; font: inherit; cursor: pointer; font-size: 12px; font-weight: 700;
+  }
+  button.secondary { background: rgba(255,255,255,.06); color: var(--accent); border: 1px solid var(--line); }
+  button.save-main {
+    background: linear-gradient(135deg, #3ae0d0, #8eb6ff); padding: 14px 32px; font-size: 14px;
+    box-shadow: 0 8px 28px rgba(58,224,208,.25);
+  }
+  button:hover { filter: brightness(1.06); }
+  a { color: var(--accent); }
+  .stat {
+    background: rgba(0,0,0,.25); padding: 12px 14px; border-radius: 12px; margin: 8px 0;
+    font-size: 12px; border: 1px solid var(--line);
+  }
+  .save-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    background: rgba(10,12,24,.9); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line); padding: 12px 20px;
+    display: flex; justify-content: center; align-items: center; gap: 16px;
+  }
+  .save-bar .dirty { color: #ffb84d; font-size: 12px; }
+  #toast {
+    position: fixed; top: 16px; right: 16px; background: rgba(26,58,40,.95); color: #b8ffd0;
+    padding: 12px 16px; border-radius: 12px; font-size: 12px; opacity: 0; transition: opacity .3s; z-index: 30;
+  }
+  #toast.show { opacity: 1; }
+  .intro {
+    background: linear-gradient(135deg, rgba(142,182,255,.12), rgba(124,108,255,.08));
+    border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px;
+    font-size: 14px; line-height: 1.55; color: #d0d6e8;
+  }
+  .intro strong { color: #c4d4ff; }
+  .explain { display: none; }
+  details.expert {
+    margin: 12px 0 18px; border: 1px solid var(--line); border-radius: 14px;
+    padding: 4px 14px 10px; background: rgba(0,0,0,.2);
+  }
+  details.expert summary {
+    cursor: pointer; color: var(--dim); font-size: 13px; padding: 12px 0; user-select: none; font-weight: 600;
+  }
+  details.expert[open] summary { color: var(--accent); }
+  .mood-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  .mood-chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--dim);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 12px;
+  }
+  .mood-chip:hover, .mood-chip.on { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 12px var(--glow); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NOVA · Einstellungen</h1>
+  <p class="sub"><a href="/">← Chat</a> · <a href="/home">Home</a> · <a href="/aufgaben">Freigaben</a> · <a href="/bedienungsanleitung">Hilfe</a></p>
+  <div class="intro">
+    <strong>Weniger ist mehr.</strong> Oben das Wichtige für jeden Tag.
+    API-Keys, Telegram, iCloud und Spezialoptionen stecken in <b>„Erweitert“</b> — zugeklappt, bis du sie brauchst.
+    Speichern: Button unten.
+  </div>
+  <nav class="nav">
+    <a href="#sec-basics">Sprechen &amp; Look</a>
+    <a href="#sec-privacy">Datenschutz</a>
+    <a href="#sec-system">Sicherheit</a>
+    <a href="#sec-advanced">Erweitert ▾</a>
+  </nav>
+
+  <section id="sec-basics">
+  <h2>💬 Wie NOVA mit dir spricht</h2>
+  <p class="explain">Diese Einstellungen ändern sofort, wie Antworten klingen — länger oder kürzer, gesprochen oder nur geschrieben.</p>
+  <div class="card">
+  <div class="row"><label>Antwort-Stil
+    <span class="hint"><b>Automatisch</b> = NOVA passt sich dir an. <b>Kurz</b> = weniger Text. <b>Erklärend</b> = mehr Hintergrund.</span></label>
+    <select id="style-mode" class="pref-field"><option value="auto">Automatisch — NOVA passt sich an</option><option value="short">Kurz und knapp</option><option value="explanatory">Ausführlich erklären</option></select></div>
+  <div class="row"><label>Welche KI zuerst nutzen
+    <span class="hint"><b>Automatisch</b> ist für die meisten am besten. „Lokal“ = nur auf deinem PC, kein Internet.</span></label>
+    <select id="backend" class="pref-field"><option value="auto">Automatisch (empfohlen)</option><option value="ollama">Nur lokal (Ollama)</option><option value="gemini">🆓 Google Gemini (gratis)</option><option value="groq">🆓 Groq (gratis, schnell)</option><option value="openrouter">🆓 OpenRouter (gratis)</option><option value="offline">Offline — ohne KI-Antworten</option></select></div>
+  <div class="row"><label>Antworten vorlesen
+    <span class="hint">Wenn an: NOVA liest jede Antwort mit Stimme vor (im Chat umschaltbar).</span></label>
+    <input type="checkbox" id="auto-speak" class="pref-field"></div>
+  <div class="row"><label>NOVA lernt von selbst weiter
+    <span class="hint">Wenn an: NOVA verbessert sich im Hintergrund anhand eurer Gespräche (empfohlen).</span></label>
+    <input type="checkbox" id="self-learning" class="pref-field"></div>
+  </div>
+  <h2>Aussehen &amp; Gefühl</h2>
+  <div class="card">
+  <div class="row"><label>Look
+    <span class="hint">Wie sich die Oberfläche anfühlt.</span></label>
+    <select id="ui-look" class="pref-field">
+      <option value="modern">Modern</option>
+      <option value="futuristic">Futuristisch (Glow)</option>
+      <option value="classic">Klassisch</option>
+      <option value="adaptive">NOVA wählt</option>
+    </select></div>
+  <div class="row"><label>Stimmung der Oberfläche
+    <span class="hint">Farbe/Akzent — Nova drückt Gefühl über Look aus (wenn du willst).</span></label>
+    <div class="mood-row" id="mood-chips">
+      <span class="mood-chip on" data-mood="calm">Ruhig</span>
+      <span class="mood-chip" data-mood="focus">Fokus</span>
+      <span class="mood-chip" data-mood="warm">Warm</span>
+      <span class="mood-chip" data-mood="neon">Neon</span>
+    </div>
+    <input type="hidden" id="ui-mood" class="pref-field" value="calm"></div>
+  <div class="row"><label>Sanfte Töne
+    <span class="hint">Kurze UI-Klänge bei Freigabe/Fehler (Browser).</span></label>
+    <input type="checkbox" id="ui-sounds" class="pref-field"></div>
+  <div class="row"><label>Klassisches Menü links</label>
+    <input type="checkbox" id="ui-classic-menu" class="pref-field"></div>
+  <div class="row"><label>Start-Splash immer</label>
+    <input type="checkbox" id="ui-always-splash" class="pref-field"></div>
+  </div>
+  </section>
+
+  <section id="sec-privacy">
+  <h2>Datenschutz</h2>
+  <div class="card">
+  <div class="row"><label>Cloud-KI
+    <span class="hint" id="privacy-current">Lade…</span></label>
+    <select id="privacy-mode" class="pref-field">
+      <option value="ask">Erst fragen (empfohlen)</option>
+      <option value="always">Ja, frei nutzen</option>
+      <option value="never">Nur lokal</option>
+    </select></div>
+  <div class="row"><label>Bilder beschreiben
+    <span class="hint" id="vision-local">Lade…</span></label>
+    <select id="vision-provider" class="pref-field">
+      <option value="auto">Lokal, sonst online</option>
+      <option value="local_only">Nur lokal</option>
+      <option value="cloud_only">Online</option>
+    </select></div>
+  </div>
+  </section>
+
+  <details class="expert" id="sec-advanced">
+  <summary>▾ Erweitert — Keys, Verbindungen, selten gebraucht</summary>
+
+  <section id="sec-keys">
+  <h2>Kostenlose KI-Zugänge</h2>
+  <p class="explain">Diese Schlüssel sind <b>gratis</b>. NOVA fragt dich trotzdem, bevor sie sie nutzt. Ohne Schlüssel arbeitet NOVA nur lokal.</p>
+  <p class="stat" style="border-left:3px solid #88ff88">
+    🔐 <strong>NOVA fragt immer nach deiner Erlaubnis</strong>, bevor eine Online-KI eingeschaltet wird.
+  </p>
+  <div class="row"><label>🌟 Google Gemini API-Key
+    <span class="hint">Gemini 2.0 Flash · <strong>1500 Anfragen/Tag gratis</strong> · <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#88aaff">Key holen</a></span></label>
+    <div style="display:flex;gap:4px"><input type="password" id="key-gemini" placeholder="AIza..."><button onclick="saveKey('gemini')">Speichern</button></div></div>
+  <div class="row"><label>⚡ Groq API-Key (Llama 3.3, super schnell)
+    <span class="hint">30 Anfragen/min gratis · <a href="https://console.groq.com" target="_blank" style="color:#88aaff">Key holen</a></span></label>
+    <div style="display:flex;gap:4px"><input type="password" id="key-groq" placeholder="gsk_..."><button onclick="saveKey('groq')">Speichern</button></div></div>
+  <div class="row"><label>🔀 OpenRouter API-Key (viele :free Modelle)
+    <span class="hint">Multi-Provider · <a href="https://openrouter.ai/keys" target="_blank" style="color:#88aaff">Key holen</a></span></label>
+    <div style="display:flex;gap:4px"><input type="password" id="key-openrouter" placeholder="sk-or-..."><button onclick="saveKey('openrouter')">Speichern</button></div></div>
+  <div class="row"><label>🧠 DeepSeek API-Key (V4 / Reasoner)
+    <span class="hint">5M Tokens gratis · <a href="https://platform.deepseek.com" target="_blank" style="color:#88aaff">Key holen</a></span></label>
+    <div style="display:flex;gap:4px"><input type="password" id="key-deepseek" placeholder="sk-..."><button onclick="saveKey('deepseek')">Speichern</button></div></div>
+
+  <div id="keys-status" class="stat" style="font-size:11px">Lade Status...</div>
+  </section>
+
+  <section id="sec-connect">
+  <h2>📲 Verbindungen</h2>
+  <p class="explain">Optional: NOVA mit Mail, Kalender oder Telegram verbinden. Ohne Einrichtung funktioniert der Chat trotzdem vollständig.</p>
+  <h2>🍎 iCloud — Mail &amp; Kalender</h2>
+  <p class="stat" style="border-left:3px solid #88aaff;font-size:11px">
+    Du brauchst ein <b>App-spezifisches Passwort</b> (nicht dein normales Apple-Passwort):
+    <a href="https://appleid.apple.com/account/manage" target="_blank" style="color:#88aaff">bei Apple erstellen</a>
+  </p>
+  <div class="card">
+  <div class="row"><label>Apple-ID (iCloud-Email)
+    <span class="hint" id="icloud-status">Lade...</span></label>
+    <input type="text" id="icloud-apple-id" placeholder="z.B. christian@me.com"></div>
+  <div class="row"><label>App-spezifisches Passwort
+    <span class="hint">16 Zeichen, z.B. xxxx-xxxx-xxxx-xxxx</span></label>
+    <div style="display:flex;gap:4px"><input type="password" id="icloud-app-password" placeholder="abcd-efgh-ijkl-mnop"><button type="button" onclick="icloudConnect()">🔗 Verbinden</button></div></div>
+  </div>
+
+  <h2>📲 Telegram</h2>
+  <p class="stat" style="border-left:3px solid #4a7eff;font-size:11px">
+    NOVA per Telegram-Nachricht erreichbar. Einmal einrichten: <a href="https://t.me/BotFather" target="_blank" style="color:#88aaff">@BotFather</a> → /newbot → Token hier einfügen.
+  </p>
+  <div class="row"><label>Bot-Token <span class="hint">Format: 12345:ABC...</span></label>
+    <div style="display:flex;gap:4px"><input type="password" id="key-telegram" placeholder="12345:ABC..."><button onclick="saveKey('telegram')">Speichern</button></div></div>
+  <div class="row"><label>Erlaubte chat_ids <span class="hint">kommagetrennt (wird mit „Speichern“ unten gesichert)</span></label>
+    <input type="text" id="telegram-chat-ids" class="pref-field" placeholder="z.B. 123456789"></div>
+  <div class="row"><label>Bridge starten/stoppen</label>
+    <div style="display:flex;gap:4px"><button type="button" onclick="tgStart()">▶ Start</button><button type="button" onclick="tgStop()" class="secondary">⏸ Stop</button><button type="button" onclick="tgStatus()" class="secondary">Status</button></div></div>
+  <div id="tg-status" class="stat" style="font-size:11px">Bridge: ungeprüft</div>
+  </section>
+  </details>
+
+  <section id="sec-system">
+  <h2>Sicherheit &amp; Notfall</h2>
+  <p class="explain">Der Panik-Modus stoppt sofort alle Aktionen von NOVA. Backup schützt dein Gedächtnis.</p>
+  <div class="card">
+  <div class="row"><label>Panik-Modus — alles sofort stoppen
+    <span class="hint">Wenn etwas schief läuft: NOVA darf dann gar nichts mehr ausführen.</span></label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" onclick="panicOn()" style="background:#ff4444;color:#fff">🚨 Notbremse AN</button>
+      <button type="button" onclick="panicOff()" class="secondary">Wieder normal</button>
+    </div></div>
+  <div class="row"><label>Desktop ohne Nachfrage steuern
+    <span class="hint" id="ct-current">Lade…</span></label>
+    <input type="checkbox" id="critical-trust" class="pref-field"></div>
+  <div class="row"><label>Benachrichtigungen im Browser
+    <span class="hint">NOVA meldet sich, wenn deine Freigabe nötig ist.</span></label>
+    <button type="button" onclick="enableNotif()" class="secondary">Aktivieren</button></div>
+  </div>
+  <h2>💾 Backup &amp; Daten</h2>
+  <div class="card">
+  <div class="row"><label>Backup-Ordner
+    <span class="hint">Wo NOVA automatisch Sicherungen ablegt.</span></label>
+    <input type="text" id="backup-dir" class="pref-field" placeholder="z.B. E:\NOVA_Backups"></div>
+  <div class="row"><label>Backup alle … Stunden</label>
+    <input type="number" id="backup-interval" class="pref-field" min="1" max="168" value="4"></div>
+  <div class="row"><label>Jetzt sichern</label>
+    <button type="button" onclick="runBackup()">💾 Backup jetzt starten</button></div>
+  <div class="stat" id="stats-display">Lade Statistik…</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <button type="button" onclick="exportMemory()" class="secondary">📤 Gedächtnis exportieren</button>
+    <button type="button" onclick="optimizeDb()" class="secondary">🔧 Datenbank aufräumen</button>
+    <a href="/diagnostics" class="secondary" style="text-decoration:none;display:inline-block;padding:8px 16px;border:1px solid #2c3354;border-radius:6px;background:#1f2438;color:#88aaff;font-size:12px">🩺 Diagnose</a>
+  </div>
+  </div>
+
+  <details class="expert">
+  <summary>⚙️ Experten-Einstellungen (nur wenn du es wirklich brauchst)</summary>
+  <h2>📂 Ordner überwachen</h2>
+  <p class="explain">NOVA kann einen Ordner beobachten (z.B. Downloads) und dich informieren, wenn neue Dateien ankommen.</p>
+  <div class="card">
+  <div class="row"><label>Neuer Ordner</label>
+    <div style="display:flex;gap:4px;flex-wrap:wrap"><input type="text" id="new-watch" placeholder="C:\Users\…\Downloads"><button type="button" onclick="addWatch()">+</button></div></div>
+  <div id="watches-list"></div>
+  </div>
+  <h2>🎛 Werkzeug-Kategorien</h2>
+  <div id="features-list" class="stat" style="font-size:12px">Lade…</div>
+  <h2>🤖 Multi-KI (für Fortgeschrittene)</h2>
+  <div class="card">
+  <div class="row"><label>Schwarm-Modus <span class="hint" id="ki-swarm-current">Lade…</span></label>
+    <div style="display:flex;gap:4px">
+      <button type="button" onclick="kiSwarmToggle('on')">AN</button>
+      <button type="button" onclick="kiSwarmToggle('off')" class="secondary">AUS</button>
+    </div></div>
+  <div class="row"><label>Neue KI registrieren</label>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">
+      <input type="text" id="ki-new-name" placeholder="Name" style="min-width:120px">
+      <input type="text" id="ki-new-kind" placeholder="Typ" style="min-width:120px">
+      <input type="text" id="ki-new-model" placeholder="Modell" style="min-width:120px">
+      <button type="button" onclick="kiRegister()">➕</button>
+    </div></div>
+  <div id="ki-list" class="stat" style="font-size:12px">Lade…</div>
+  <div id="ki-inbox" class="stat" style="font-size:11px;display:none"></div>
+  </div>
+  <div class="row"><label>Oberfläche automatisch anpassen
+    <span class="hint">NOVA ändert Look je nach Tageszeit.</span></label>
+    <input type="checkbox" id="ui-self-adapt" class="pref-field"></div>
+  </details>
+  </section>
+</div>
+
+<div class="save-bar">
+  <span id="dirty-hint" class="dirty" style="display:none">● Ungespeicherte Änderungen</span>
+  <button type="button" id="btn-save-all" class="save-main" onclick="saveAllSettings()">💾 Alle Einstellungen speichern</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch('/stats');
+    const s = await r.json();
+    $('stats-display').innerHTML = '<strong>' + s.turns + '</strong> Gespräche · <strong>' + s.facts + '</strong> Erinnerungen · <strong>' + s.reflections + '</strong> Reflexionen';
+  } catch(e) {}
+}
+
+async function loadKeysStatus() {
+  try {
+    const r = await fetch('/config/keys-status');
+    const s = await r.json();
+    let html = '🔑 API-Key-Status:<br>';
+    html += '<strong>🆓 Kostenlos:</strong><br>';
+    html += (s.gemini ? '✅' : '⚪') + ' 🌟 Gemini (Google): ' + (s.gemini ? 'gesetzt' : 'fehlt') + '<br>';
+    html += (s.groq ? '✅' : '⚪') + ' ⚡ Groq (Llama 3.3): ' + (s.groq ? 'gesetzt' : 'fehlt') + '<br>';
+    html += (s.openrouter ? '✅' : '⚪') + ' 🔀 OpenRouter: ' + (s.openrouter ? 'gesetzt' : 'fehlt') + '<br>';
+    html += (s.deepseek ? '✅' : '⚪') + ' 🧠 DeepSeek (V4/Reasoner): ' + (s.deepseek ? 'gesetzt' : 'fehlt') + '<br>';
+    html += '<strong>💰 Kostenpflichtig:</strong><br>';
+    html += (s.anthropic ? '✅' : '⚪') + ' Claude (Anthropic): ' + (s.anthropic ? 'gesetzt' : 'fehlt') + '<br>';
+    html += (s.openai ? '✅' : '⚪') + ' GPT (OpenAI): ' + (s.openai ? 'gesetzt' : 'fehlt') + '<br>';
+    html += (s.xai ? '✅' : '⚪') + ' Grok (xAI): ' + (s.xai ? 'gesetzt' : 'fehlt');
+    $('keys-status').innerHTML = html;
+  } catch(e) {}
+}
+
+async function saveKey(provider) {
+  const inp = $('key-' + provider);
+  const key = inp.value.trim();
+  if (!key) { toast('Kein Key eingegeben'); return; }
+  try {
+    const r = await fetch('/config/set-key', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({provider: provider, key: key})
+    });
+    const j = await r.json();
+    if (j.ok) {
+      toast('✓ ' + provider + ' Key gespeichert');
+      inp.value = '';
+      loadKeysStatus();
+    } else {
+      toast('Fehler: ' + (j.error || '?'));
+    }
+  } catch(e) { toast('Netzwerk-Fehler'); }
+}
+
+async function loadWatches() {
+  try {
+    const r = await fetch('/folder-watches');
+    const w = (await r.json()).watches;
+    $('watches-list').innerHTML = w.length ?
+      w.map(x => '<div class="stat">#' + x.id + ' · ' + x.path + ' (' + x.pattern + ') <button onclick="removeWatch(' + x.id + ')" class="secondary" style="float:right">Löschen</button></div>').join('') :
+      '<div class="stat" style="color:#6b7080">Noch kein Briefkasten konfiguriert</div>';
+  } catch(e) {}
+}
+
+async function addWatch() {
+  const path = $('new-watch').value.trim();
+  if (!path) return;
+  const r = await fetch('/folder-watches', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path})});
+  const j = await r.json();
+  if (j.ok) { toast('Briefkasten hinzugefügt'); $('new-watch').value = ''; loadWatches(); }
+  else toast('Fehler: ' + (j.error || '?'));
+}
+
+async function removeWatch(id) {
+  await fetch('/folder-watches/' + id, {method:'POST'});
+  toast('Briefkasten entfernt');
+  loadWatches();
+}
+
+async function runBackup() {
+  toast('💾 Backup läuft...');
+  const r = await fetch('/backup', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  const j = await r.json();
+  toast(j.success ? '💾 OK: ' + (j.dest || '') : 'FAIL');
+}
+
+async function exportMemory() {
+  const r = await fetch('/capabilities/run', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tool:'memory.export', args:{}})});
+  const j = await r.json();
+  toast(j.executed && j.result.success ? '📤 ' + j.result.summary : 'FAIL');
+}
+
+async function optimizeDb() {
+  // PRAGMA optimize via shell.exec geht nicht — wir nutzen einen Backup-Trigger der WAL checkpoint zwingt
+  toast('Optimierung über Backup-Trigger...');
+  await runBackup();
+}
+
+async function panicOn() {
+  if (!confirm('Panik aktivieren? Alle Tools werden gesperrt, offene Approvals expired.')) return;
+  const r = await fetch('/panic', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'on', reason:'manuell via Settings'})});
+  const j = await r.json();
+  toast('🚨 Panik AN — ' + (j.expired || 0) + ' Approvals expired');
+}
+
+async function panicOff() {
+  await fetch('/panic', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'off'})});
+  toast('✓ Panik AUS');
+}
+
+async function saveTgChatIds() {
+  const ids = $('telegram-chat-ids').value.trim();
+  await fetch('/config/set-key', {method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({provider:'telegram_chat_ids', key: ids})});
+  toast('Chat-IDs gespeichert');
+}
+async function tgStart() {
+  toast('📲 Starte Telegram...');
+  const r = await fetch('/capabilities/run', {method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tool:'telegram.start',args:{}})});
+  const j = await r.json();
+  $('tg-status').textContent = j.result.success ? '✅ ' + j.result.summary : '❌ ' + j.result.error;
+}
+async function tgStop() {
+  const r = await fetch('/capabilities/run', {method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tool:'telegram.stop',args:{}})});
+  const j = await r.json();
+  $('tg-status').textContent = '⏸ ' + j.result.summary;
+}
+async function tgStatus() {
+  const r = await fetch('/capabilities/run', {method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tool:'telegram.status',args:{}})});
+  const j = await r.json();
+  $('tg-status').textContent = j.result.summary;
+}
+
+async function enableNotif() {
+  if (!('Notification' in window)) { toast('Browser unterstützt keine Notifications'); return; }
+  const p = await Notification.requestPermission();
+  toast(p === 'granted' ? '✓ Notifications aktiviert' : 'abgelehnt');
+}
+
+let _settingsDirty = false;
+function markDirty() {
+  _settingsDirty = true;
+  const h = $('dirty-hint');
+  if (h) h.style.display = 'inline';
+}
+function clearDirty() {
+  _settingsDirty = false;
+  const h = $('dirty-hint');
+  if (h) h.style.display = 'none';
+}
+
+async function loadPrefs() {
+  try {
+    const r = await fetch('/config/prefs');
+    const p = await r.json();
+    const priv = p.privacy_mode || p.cloud_ai_mode || 'ask';
+    if ($('privacy-mode')) {
+      $('privacy-mode').value = priv;
+      const labels = {ask:'NOVA fragt dich jedes Mal', always:'Online-KI ist erlaubt', never:'Alles nur auf deinem PC'};
+      $('privacy-current').textContent = 'Aktuell: ' + (labels[priv]||priv);
+    }
+    if (p.vision_provider && $('vision-provider')) $('vision-provider').value = p.vision_provider;
+    if ($('vision-local')) $('vision-local').textContent = p.local_vision_model
+      ? '✅ ' + p.local_vision_model + ' (installiert)'
+      : '⚪ kein Modell — `ollama pull llava`';
+    if ($('critical-trust')) {
+      $('critical-trust').checked = !!p.allow_critical_trust;
+      $('ct-current').textContent = p.allow_critical_trust
+        ? 'AN — NOVA darf Maus/Tastatur ohne Nachfrage (wenn du es erlaubt hast)'
+        : 'AUS — NOVA fragt immer bei Desktop-Aktionen (empfohlen)';
+    }
+    if (p.icloud_apple_id) {
+      $('icloud-status').textContent = '✅ verbunden als ' + p.icloud_apple_id;
+      $('icloud-apple-id').value = p.icloud_apple_id;
+    } else if ($('icloud-status')) {
+      $('icloud-status').textContent = '⚪ nicht verbunden';
+    }
+    if ($('style-mode') && p.chat_style_mode) $('style-mode').value = p.chat_style_mode;
+    if ($('backend') && p.preferred_backend) $('backend').value = p.preferred_backend;
+    if ($('auto-speak')) $('auto-speak').checked = !!p.voice_auto_speak;
+    if ($('backup-dir') && p.backup_dir) $('backup-dir').value = p.backup_dir;
+    if ($('backup-interval') && p.backup_interval_hours) $('backup-interval').value = p.backup_interval_hours;
+    if ($('telegram-chat-ids') && p.telegram_chat_ids) $('telegram-chat-ids').value = p.telegram_chat_ids;
+    if ($('ui-classic-menu')) $('ui-classic-menu').checked = !!p.ui_classic_menu;
+    if ($('ui-always-splash')) $('ui-always-splash').checked = !!p.ui_always_splash;
+    if ($('ui-self-adapt')) $('ui-self-adapt').checked = !!p.ui_self_adapt;
+    if ($('ui-look') && p.ui_look) $('ui-look').value = p.ui_look;
+    if ($('self-learning')) $('self-learning').checked = !!p.autonomous_self_learning;
+    clearDirty();
+  } catch (e) { toast('Einstellungen konnten nicht geladen werden: ' + e); }
+}
+
+function collectSettingsPayload() {
+  const ct = $('critical-trust') && $('critical-trust').checked;
+  if (ct && !confirm('⚠️ Critical-Trust AN? NOVA darf dann ohne Nachfrage klicken/tippen (wenn Tool getrustet).')) {
+    if ($('critical-trust')) $('critical-trust').checked = false;
+  }
+  return {
+    cloud_ai_mode: ($('privacy-mode') && $('privacy-mode').value) || 'ask',
+    vision_provider: ($('vision-provider') && $('vision-provider').value) || 'auto',
+    allow_critical_trust: ($('critical-trust') && $('critical-trust').checked) ? '1' : '0',
+    preferred_backend: ($('backend') && $('backend').value) || 'auto',
+    chat_style_mode: ($('style-mode') && $('style-mode').value) || 'auto',
+    voice_auto_speak: ($('auto-speak') && $('auto-speak').checked) ? '1' : '0',
+    backup_dir: ($('backup-dir') && $('backup-dir').value.trim()) || '',
+    backup_interval_hours: String(($('backup-interval') && $('backup-interval').value) || '4'),
+    telegram_chat_ids: ($('telegram-chat-ids') && $('telegram-chat-ids').value.trim()) || '',
+    ui_classic_menu: ($('ui-classic-menu') && $('ui-classic-menu').checked) ? '1' : '0',
+    ui_always_splash: ($('ui-always-splash') && $('ui-always-splash').checked) ? '1' : '0',
+    ui_self_adapt: ($('ui-self-adapt') && $('ui-self-adapt').checked) ? '1' : '0',
+    ui_look: ($('ui-look') && $('ui-look').value) || 'modern',
+    autonomous_self_learning: ($('self-learning') && $('self-learning').checked) ? '1' : '0',
+  };
+}
+
+async function saveAllSettings() {
+  const btn = $('btn-save-all');
+  if (btn) { btn.disabled = true; btn.textContent = 'Speichere…'; }
+  try {
+    const payload = collectSettingsPayload();
+    const r = await fetch('/config/save', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({settings: payload})
+    });
+    const j = await r.json();
+    if (!j.ok) {
+      toast('Fehler: ' + ((j.errors && j.errors.join(', ')) || j.error || '?'));
+      return;
+    }
+    if (payload.voice_auto_speak === '1') localStorage.setItem('nova_speak', '1');
+    else localStorage.setItem('nova_speak', '0');
+    toast('✓ Gespeichert (' + (j.saved && j.saved.length || 0) + ' Einstellungen)');
+    clearDirty();
+    loadPrefs();
+  } catch (e) {
+    toast('Speichern fehlgeschlagen: ' + e);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Alle Einstellungen speichern'; }
+  }
+}
+
+async function icloudConnect() {
+  const aid = $('icloud-apple-id').value.trim();
+  const pw = $('icloud-app-password').value.trim();
+  if (!aid || !pw) { toast('Apple-ID und App-Passwort nötig'); return; }
+  toast('🔗 Verbinde + teste Login...');
+  const r = await fetch('/capabilities/run', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tool:'icloud.connect',
+                          args:{apple_id: aid, app_password: pw}})
+  });
+  const j = await r.json();
+  if (j.executed && j.result && j.result.success) {
+    toast('✅ iCloud verbunden!');
+    $('icloud-app-password').value = '';
+    loadPrefs();
+  } else if (j.approval_id) {
+    toast('🔐 Approval #' + j.approval_id + ' offen — im Chat mit "ja immer" bestätigen');
+  } else {
+    toast('❌ ' + (j.result && j.result.error || j.error || 'Fehler'));
+  }
+}
+
+async function _setPref(key, value) {
+  const r = await fetch('/config/set-pref', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({key, value})
+  });
+  const j = await r.json();
+  if (!j.ok) { toast('Fehler: ' + (j.error||'?')); return false; }
+  return true;
+}
+
+async function savePrivacy() {
+  const v = $('privacy-mode').value;
+  if (await _setPref('cloud_ai_mode', v)) {
+    toast('🛡️ Privacy = ' + v);
+    loadPrefs();
+  }
+}
+async function saveVision() {
+  const v = $('vision-provider').value;
+  if (await _setPref('vision_provider', v)) {
+    toast('👁️ Vision = ' + v);
+    loadPrefs();
+  }
+}
+async function saveCriticalTrust() {
+  const v = $('critical-trust').checked ? '1' : '0';
+  if (v === '1') {
+    if (!confirm('⚠️ WIRKLICH? NOVA darf dann ohne Nachfrage klicken/tippen, ' +
+                 'wenn ein Critical-Tool getrustet ist. Erst einschalten wenn ' +
+                 'du sicher bist.')) {
+      $('critical-trust').checked = false;
+      return;
+    }
+  }
+  if (await _setPref('allow_critical_trust', v)) {
+    toast('Critical-Trust = ' + (v==='1'?'AN ⚠️':'AUS'));
+    loadPrefs();
+  }
+}
+
+async function installLlava() {
+  if (!confirm('llava (4 GB) jetzt via Ollama herunterladen? Das kann 5-15 Minuten dauern.')) return;
+  toast('📥 Pull läuft im Hintergrund...');
+  const r = await fetch('/capabilities/run', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tool:'shell.exec', args:{command:'ollama pull llava', timeout:1800}})
+  });
+  const j = await r.json();
+  if (j.executed && j.result && j.result.success) {
+    toast('✅ llava installiert');
+    loadPrefs();
+  } else if (j.approval_id) {
+    toast('🔐 Approval #' + j.approval_id + ' offen — im Chat mit "ja" bestätigen');
+  } else {
+    toast('Fehler: ' + (j.result && j.result.error || j.error || '?'));
+  }
+}
+
+// ── Phase 22: Feature-Kategorien ─────────────────────────────────────
+async function loadFeatures() {
+  try {
+    const r = await fetch('/config/features');
+    const j = await r.json();
+    const cats = j.categories || [];
+    let html = '<strong>' + (j.active_count || 0) + ' von ' + (j.total || 0)
+                + ' Kategorien aktiv</strong><br><br>';
+    cats.forEach(c => {
+      const isOn = !!c.enabled;
+      const mark = isOn ? '✅' : '❌';
+      const tip = (c.disclaimer || '').replace(/"/g, '&quot;');
+      html += '<div style="display:flex;justify-content:space-between;'
+            + 'align-items:center;padding:6px 0;border-bottom:1px dashed #2c3354">'
+            + '<span title="' + tip + '">' + mark + ' ' + (c.icon || '•')
+            + ' <strong>' + (c.label || c.id) + '</strong>'
+            + ' <span style="color:#6b7080;font-size:11px">('
+            + (c.tool_count || 0) + ' Tools)</span>'
+            + '<br><span style="color:#6b7080;font-size:11px">'
+            + (c.description || '') + '</span></span>'
+            + '<button onclick="toggleFeature(\'' + c.id + '\','
+            + (isOn ? 'false' : 'true') + ')" class="secondary">'
+            + (isOn ? 'AUS schalten' : 'EIN schalten') + '</button>'
+            + '</div>';
+    });
+    $('features-list').innerHTML = html;
+  } catch(e) {
+    $('features-list').innerHTML = 'Fehler beim Laden: ' + e.message;
+  }
+}
+
+async function toggleFeature(catId, turnOn) {
+  // Erstmal versuchen ohne confirm. Wenn Server eine Bestaetigung will,
+  // zeigen wir den Disclaimer und versuchen es nochmal mit confirm.
+  let body = { tool: 'features.toggle',
+                args: { id: catId, action: turnOn ? 'on' : 'off' } };
+  let r = await fetch('/capabilities/run', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  let j = await r.json();
+  let needConfirm = false;
+  let errMsg = '';
+  if (j.executed && j.result && j.result.success) {
+    toast('✓ ' + catId + ' = ' + (turnOn ? 'AN' : 'AUS'));
+    loadFeatures();
+    return;
+  }
+  errMsg = (j.result && j.result.error) || j.error || '';
+  if (errMsg && errMsg.indexOf('JA-VERANTWORTUNG') >= 0) {
+    needConfirm = true;
+  }
+  if (j.approval_id) {
+    toast('🔐 Approval #' + j.approval_id + ' offen — im Chat bestaetigen');
+    return;
+  }
+  if (needConfirm) {
+    if (!confirm('⚠️ Erstaktivierung von "' + catId + '":\n\n' + errMsg
+                  + '\n\nFortfahren?')) return;
+    body.args.confirm = 'JA-VERANTWORTUNG';
+    r = await fetch('/capabilities/run', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    j = await r.json();
+    if (j.executed && j.result && j.result.success) {
+      toast('✓ ' + catId + ' aktiviert');
+      loadFeatures();
+      return;
+    }
+    toast('Fehler: ' + ((j.result && j.result.error) || j.error || '?'));
+    return;
+  }
+  toast('Fehler: ' + (errMsg || 'unbekannt'));
+}
+
+// ── Phase 23B: KI-Bridge ─────────────────────────────────────────────
+async function _capRun(tool, args) {
+  const r = await fetch('/capabilities/run', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({tool: tool, args: args || {}})
+  });
+  return await r.json();
+}
+
+async function loadKiList() {
+  try {
+    const r = await fetch('/ki/list');
+    const j = await r.json();
+    const kis = j.kis || [];
+    const swarm = !!j.swarm_mode;
+    $('ki-swarm-current').textContent = 'aktuell: ' + (swarm ? 'AN 🐝' : 'AUS');
+    let html = '<strong>' + kis.length + ' KIs registriert</strong><br><br>';
+    if (kis.length === 0) {
+      html += '<span style="color:#6b7080">Noch keine KI. Trage oben eine ein.</span>';
+    } else {
+      kis.forEach(k => {
+        const en = (k.enabled === 1 || k.enabled === true);
+        const mark = en ? '✅' : '❌';
+        html += '<div style="display:flex;justify-content:space-between;'
+              + 'align-items:center;padding:4px 0;border-bottom:1px dashed #2c3354">'
+              + '<span>' + mark + ' <strong>' + (k.name || '?') + '</strong>'
+              + ' <span style="color:#6b7080;font-size:11px">('
+              + (k.kind || '?') + (k.model ? ', ' + k.model : '') + ')</span>'
+              + '</span>'
+              + '<button onclick="kiUnregister(\'' + k.name + '\')" class="secondary">🗑</button>'
+              + '</div>';
+      });
+    }
+    $('ki-list').innerHTML = html;
+  } catch(e) {
+    $('ki-list').innerHTML = 'Fehler beim Laden: ' + e.message;
+  }
+}
+
+async function kiRegister() {
+  const name = $('ki-new-name').value.trim();
+  const kind = $('ki-new-kind').value.trim();
+  const model = $('ki-new-model').value.trim();
+  if (!name || !kind) { toast('name + kind benoetigt'); return; }
+  const args = { name: name, kind: kind };
+  if (model) args.model = model;
+  const j = await _capRun('ki.register', args);
+  if (j.executed && j.result && j.result.success) {
+    toast('✓ KI registriert: ' + name);
+    $('ki-new-name').value = '';
+    $('ki-new-kind').value = '';
+    $('ki-new-model').value = '';
+    loadKiList();
+  } else if (j.approval_id) {
+    toast('🔐 Approval #' + j.approval_id + ' — im Chat bestaetigen');
+  } else {
+    toast('Fehler: ' + ((j.result && j.result.error) || j.error || '?'));
+  }
+}
+
+async function kiUnregister(name) {
+  if (!confirm('KI "' + name + '" entfernen?')) return;
+  const j = await _capRun('ki.unregister', {name: name});
+  if (j.executed && j.result && j.result.success) {
+    toast('🗑 ' + name + ' entfernt');
+    loadKiList();
+  } else if (j.approval_id) {
+    toast('🔐 Approval #' + j.approval_id + ' — im Chat bestaetigen');
+  } else {
+    toast('Fehler: ' + ((j.result && j.result.error) || j.error || '?'));
+  }
+}
+
+async function kiSwarmToggle(action) {
+  const j = await _capRun('ki.swarm_toggle', {action: action});
+  if (j.executed && j.result && j.result.success) {
+    toast('🐝 Swarm-Mode = ' + action.toUpperCase());
+    loadKiList();
+  } else if (j.approval_id) {
+    toast('🔐 Approval #' + j.approval_id + ' — im Chat bestaetigen');
+  } else {
+    toast('Fehler: ' + ((j.result && j.result.error) || j.error || '?'));
+  }
+}
+
+async function kiSendTest() {
+  const to = $('ki-send-to').value.trim();
+  const content = $('ki-send-content').value.trim();
+  const mt = ($('ki-send-type') && $('ki-send-type').value) || 'task';
+  if (!to || !content) { toast('recipient + content benoetigt'); return; }
+  $('ki-send-result').style.display = 'block';
+  $('ki-send-result').innerHTML = '⏳ Sende synchron an ' + to + ' …';
+  const j = await _capRun('ki.send_message',
+                            {recipient: to, content: content,
+                             message_type: mt,
+                             sender: 'nova', wait: '1'});
+  if (j.executed && j.result) {
+    const r = j.result;
+    if (r.success) {
+      $('ki-send-result').innerHTML = '✅ Antwort von ' + to + ':<br><pre style="white-space:pre-wrap;color:#88ff88">'
+        + ((r.output && r.output.response) || r.summary || '(leer)').substring(0,2000) + '</pre>';
+    } else {
+      $('ki-send-result').innerHTML = '⚠️ Fehler: ' + (r.error || '?');
+    }
+  } else if (j.approval_id) {
+    $('ki-send-result').innerHTML = '🔐 Approval #' + j.approval_id + ' offen — im Chat bestaetigen';
+  } else {
+    $('ki-send-result').innerHTML = '⚠️ ' + (j.error || '?');
+  }
+}
+
+async function kiInbox() {
+  try {
+    const r = await fetch('/ki/messages?limit=30');
+    const j = await r.json();
+    const msgs = j.messages || [];
+    let html = '<strong>📬 Inbox (' + msgs.length + ' Nachrichten):</strong><br>';
+    if (msgs.length === 0) {
+      html += '<span style="color:#6b7080">noch leer</span>';
+    } else {
+      msgs.forEach(m => {
+        const st = (m.status || '?');
+        const stCol = st === 'replied' ? '#88ff88'
+                       : (st === 'failed' ? '#ff7766'
+                         : (st === 'processing' ? '#ffaa44' : '#88aaff'));
+        const ts = (m.timestamp || m.created_at || '').substring(0,16);
+        html += '<div style="padding:4px 0;border-bottom:1px dashed #2c3354">'
+              + '<span style="color:#6b7080;font-size:11px">[' + ts + ']</span> '
+              + (m.sender_ki || m.from_ki || '?') + ' → '
+              + (m.recipient_ki || m.to_ki || '?')
+              + ' <span style="color:#6b7080;font-size:11px">['
+              + (m.message_type || m.kind || '?') + ']</span>'
+              + ' <span style="color:' + stCol + ';font-size:11px">[' + st + ']</span>';
+        if (m.reply_to_id) {
+          html += ' <span style="color:#6b7080;font-size:11px">⮌ '
+                + m.reply_to_id + '</span>';
+        }
+        html += '<br><span style="color:#88aaff;font-size:11px">↳ '
+              + (m.content || '').substring(0,140).replace(/</g,'&lt;') + '</span>';
+        if (m.response_text) {
+          html += '<br><span style="color:#88ff88;font-size:11px">✓ '
+                + (m.response_text || '').substring(0,140).replace(/</g,'&lt;') + '</span>';
+        }
+        html += '</div>';
+      });
+    }
+    $('ki-inbox').innerHTML = html;
+    $('ki-inbox').style.display = 'block';
+  } catch(e) { toast('Fehler: ' + e.message); }
+}
+
+async function kiAudit() {
+  try {
+    const r = await fetch('/ki/audit?limit=30');
+    const j = await r.json();
+    const items = j.audit || [];
+    let html = '<strong>📜 Audit-Log (' + items.length + '):</strong><br>';
+    if (items.length === 0) {
+      html += '<span style="color:#6b7080">noch leer</span>';
+    } else {
+      items.forEach(a => {
+        html += '<div style="padding:2px 0;color:#88aaff;font-size:11px">'
+              + '[' + (a.ts||'').substring(0,19) + '] '
+              + '<strong>' + (a.action||'?') + '</strong>'
+              + (a.ki ? ' ki=' + a.ki : '')
+              + (a.msg_id ? ' msg=' + a.msg_id.substring(0,10) : '')
+              + '</div>';
+      });
+    }
+    $('ki-inbox').innerHTML = html;
+    $('ki-inbox').style.display = 'block';
+  } catch(e) { toast('Fehler: ' + e.message); }
+}
+
+function showLegacySplashHint() {
+  alert('Der "Hier beginnt die Zukunft" Splash ist als Boot-Splash v2 in der Haupt-UI integriert. Mit den UI-Einstellungen kannst du Look und Menüführung anpassen — speichere mit dem Button unten.');
+}
+
+document.querySelectorAll('.pref-field').forEach(el => {
+  el.addEventListener('change', markDirty);
+  el.addEventListener('input', markDirty);
+});
+
+// Stimmungs-Chips → CSS-Variablen + hidden field
+(function(){
+  const chips = document.querySelectorAll('.mood-chip');
+  const field = document.getElementById('ui-mood');
+  const moods = {
+    calm: { accent: '#8eb6ff', mood: '#7c6cff' },
+    focus: { accent: '#5ddea0', mood: '#2a8f6a' },
+    warm: { accent: '#ffb84d', mood: '#ff7a59' },
+    neon: { accent: '#3ae0d0', mood: '#b984ff' }
+  };
+  function apply(m) {
+    const c = moods[m] || moods.calm;
+    document.documentElement.style.setProperty('--accent', c.accent);
+    document.documentElement.style.setProperty('--mood', c.mood);
+    document.documentElement.style.setProperty('--glow', c.accent + '55');
+    if (field) field.value = m;
+    chips.forEach(ch => ch.classList.toggle('on', ch.dataset.mood === m));
+    try { localStorage.setItem('nova_ui_mood', m); } catch(e){}
+    markDirty();
+  }
+  chips.forEach(ch => ch.addEventListener('click', () => apply(ch.dataset.mood)));
+  let start = 'calm';
+  try { start = localStorage.getItem('nova_ui_mood') || 'calm'; } catch(e){}
+  apply(start);
+})();
+
+// Sanfte UI-Töne (optional)
+window.novaUiBeep = function(kind) {
+  try {
+    if (!document.getElementById('ui-sounds') || !document.getElementById('ui-sounds').checked) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = kind === 'err' ? 220 : (kind === 'ok' ? 660 : 440);
+    g.gain.value = 0.04; o.start();
+    setTimeout(() => { o.stop(); ctx.close(); }, 120);
+  } catch(e){}
+};
+
+loadStats();
+loadWatches();
+loadKeysStatus();
+loadPrefs();
+loadFeatures();
+loadKiList();
+</script>
+<script src="/static/nova_help_widget.js" defer></script>
+</body>
+</html>

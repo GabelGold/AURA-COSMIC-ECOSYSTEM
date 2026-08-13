@@ -1,0 +1,29 @@
+{
+  "id": "test-7-ckpt",
+  "ts": "2026-06-10T14:36:44.897881",
+  "working_memory": [
+    {
+      "role": "user",
+      "content": "Message 1",
+      "metadata": {},
+      "ts": "2026-06-10T14:36:44.897881"
+    },
+    {
+      "role": "kernel",
+      "content": "Response 1",
+      "metadata": {},
+      "ts": "2026-06-10T14:36:44.897881"
+    },
+    {
+      "role": "user",
+      "content": "Message 2",
+      "metadata": {},
+      "ts": "2026-06-10T14:36:44.897881"
+    }
+  ],
+  "facts": {
+    "test": "value_A"
+  },
+  "current_tokens": 6,
+  "max_tokens": 6000
+}

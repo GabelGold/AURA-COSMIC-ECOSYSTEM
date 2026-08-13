@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Time-Machine</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--ok:#44dd88
+/* === NOVA OS UI CONSISTENCY LAYER (keeps exactly your liked glass/neon dark style everywhere) === */
+:root{--glass-bg:rgba(15,18,38,.72);--glass-border:rgba(224,230,248,.18);--radius:14px;--shadow:0 10px 40px rgba(0,0,0,.45);--trans:all .15s cubic-bezier(.4,0,.2,1)}
+.window,.modal,.dialog,.panel,.card,.fut-card,[class*=window],[class*=modal],[class*=dialog],[class*=card],[class*=panel]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(22px)saturate(1.1);color:var(--fg);transition:var(--trans);font-family:inherit}
+.menu,.context-menu,.nav,.bar,[class*=menu],[class*=nav]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:calc(var(--radius)-4px);box-shadow:var(--shadow);backdrop-filter:blur(18px);color:var(--fg)}
+.btn,button,[class*=btn]{background:rgba(136,170,255,.12);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px;transition:var(--trans)}
+.btn:hover,button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.hdr,.header,[class*=hdr]{border-bottom:1px solid var(--glass-border);font-weight:600;color:var(--fg)}
+input,select,textarea,.input{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.accent,[class*=accent]{color:var(--accent)!important}.ok,[class*=ok]{color:var(--ok)!important}.warn,[class*=warn]{color:var(--warn)!important}.err,[class*=err]{color:var(--err)!important}
+;--warn:#ffaa44;--err:#ff6080;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1100px;margin:0 auto}
+h1{margin:0 0 6px;font-size:24px}
+.subtitle{color:var(--muted);font-size:13px;margin:0 0 20px}
+.hdr{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:24px;flex-wrap:wrap}
+.nav{display:flex;gap:8px}
+.nav a{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2)}
+.slider-box{background:var(--bg2);border:1px solid rgba(136,170,255,0.2);border-radius:12px;padding:20px;margin-bottom:24px}
+.date-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.date-row input[type=date]{padding:8px 12px;background:rgba(136,170,255,0.05);color:var(--fg);border:1px solid rgba(136,170,255,0.2);border-radius:6px;font-size:15px;font-family:inherit}
+.btn{padding:6px 12px;background:rgba(136,170,255,0.15);color:var(--accent);border:1px solid rgba(136,170,255,0.3);border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit}
+.btn:hover{background:rgba(136,170,255,0.25)}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+.slider-row label{font-size:11px;color:var(--muted)}
+section{margin-bottom:24px;background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:12px;padding:16px}
+section h2{margin:0 0 12px;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.kpi{background:rgba(136,170,255,0.05);border-radius:8px;padding:12px}
+.kpi .label{font-size:11px;color:var(--muted);text-transform:uppercase}
+.kpi .value{font-size:24px;font-weight:600;color:var(--accent);margin-top:3px}
+.entity-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(136,170,255,0.1);border-radius:14px;margin:3px 4px 3px 0;font-size:12px}
+.entity-pill.new{background:rgba(68,221,136,0.15);color:var(--ok);border:1px solid rgba(68,221,136,0.3)}
+.turn{padding:8px 10px;background:rgba(136,170,255,0.04);border-left:3px solid rgba(136,170,255,0.4);margin-bottom:6px;font-size:12px;border-radius:0 6px 6px 0}
+.turn .role{font-weight:600;font-size:11px;color:var(--accent)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+</style></head><body>
+<div class="hdr">
+  <div>
+    <h1>⏰ Time-Machine</h1>
+    <p class="subtitle">Was wusste NOVA an einem bestimmten Tag?</p>
+  </div>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/brief">🌅 Brief</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/calendar/page">📅 Kalender</a>
+  </div>
+</div>
+
+<div class="slider-box">
+  <div class="date-row">
+    <input type="date" id="date-picker">
+    <div>
+      <button class="btn" onclick="jump('first')">⏮ Anfang</button>
+      <button class="btn" onclick="jump(-7)">−7d</button>
+      <button class="btn" onclick="jump(-1)">−1d</button>
+      <button class="btn" onclick="jump(1)">+1d</button>
+      <button class="btn" onclick="jump(7)">+7d</button>
+      <button class="btn" onclick="jump('last')">⏭ Heute</button>
+    </div>
+  </div>
+  <div class="slider-row">
+    <label id="range-min">…</label>
+    <input type="range" id="slider" min="0" max="1" value="1">
+    <label id="range-max">…</label>
+  </div>
+</div>
+
+<section>
+  <h2>📊 Memory-Stand</h2>
+  <div class="row" id="kpis"></div>
+</section>
+
+<section>
+  <h2>🆕 Neu erkannte Entitäten am Tag</h2>
+  <div id="new-entities"></div>
+</section>
+
+<section>
+  <h2>🔥 Top-Entitäten (alle Mentions bis zu diesem Tag)</h2>
+  <div id="top-entities"></div>
+</section>
+
+<section>
+  <h2>💬 Turns an dem Tag</h2>
+  <div id="day-turns"></div>
+</section>
+
+<script>
+let firstDay = null, lastDay = null;
+
+async function init() {
+  const r = await fetch('/memory/range');
+  const j = await r.json();
+  firstDay = j.first_day;
+  lastDay = j.last_day || new Date().toISOString().slice(0,10);
+  document.getElementById('range-min').textContent = firstDay || '?';
+  document.getElementById('range-max').textContent = lastDay || '?';
+  // Slider: 0..N Tage
+  if (firstDay && lastDay) {
+    const days = Math.max(0, daysBetween(firstDay, lastDay));
+    document.getElementById('slider').max = days;
+    document.getElementById('slider').value = days;
+  }
+  document.getElementById('date-picker').value = lastDay;
+  document.getElementById('date-picker').min = firstDay || '';
+  document.getElementById('date-picker').max = lastDay || '';
+  document.getElementById('date-picker').onchange = (e) => loadDate(e.target.value);
+  document.getElementById('slider').oninput = (e) => {
+    const offset = parseInt(e.target.value);
+    if (!firstDay) return;
+    const d = new Date(firstDay);
+    d.setDate(d.getDate() + offset);
+    const iso = d.toISOString().slice(0,10);
+    document.getElementById('date-picker').value = iso;
+    loadDate(iso);
+  };
+  loadDate(lastDay);
+}
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b) - new Date(a)) / (24*3600*1000));
+}
+
+function jump(target) {
+  let date;
+  if (target === 'first') date = firstDay;
+  else if (target === 'last') date = lastDay;
+  else {
+    const cur = document.getElementById('date-picker').value;
+    const d = new Date(cur);
+    d.setDate(d.getDate() + target);
+    date = d.toISOString().slice(0,10);
+    if (firstDay && date < firstDay) date = firstDay;
+    if (lastDay && date > lastDay) date = lastDay;
+  }
+  document.getElementById('date-picker').value = date;
+  // Update slider
+  if (firstDay) {
+    document.getElementById('slider').value = daysBetween(firstDay, date);
+  }
+  loadDate(date);
+}
+
+async function loadDate(date) {
+  const r = await fetch('/memory/snapshot?date=' + date);
+  const d = await r.json();
+  // KPIs
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="label">Turns total</div><div class="value">${d.memory_age.turns_total}</div></div>
+    <div class="kpi"><div class="label">Turns am Tag</div><div class="value">${d.memory_age.turns_on_day}</div></div>
+    <div class="kpi"><div class="label">Mood-Marker</div><div class="value">${d.mood_on_day?.n || 0}</div></div>
+    <div class="kpi"><div class="label">Suggestions</div><div class="value">${(d.suggestions_on_day||[]).length}</div></div>
+  `;
+  // New Entities
+  const newE = d.new_entities_today || [];
+  document.getElementById('new-entities').innerHTML = newE.length === 0 ?
+    '<div class="empty">Keine neuen Entitäten an diesem Tag.</div>' :
+    newE.map(e => `<span class="entity-pill new">✨ ${escapeHtml(e.display_name)} <small style="opacity:0.6">·${e.type}</small></span>`).join('');
+  // Top Entities
+  const topE = d.top_entities_to_date || [];
+  document.getElementById('top-entities').innerHTML = topE.length === 0 ?
+    '<div class="empty">Keine Entitäten.</div>' :
+    topE.map(e => `<span class="entity-pill">${escapeHtml(e.display_name)} <small style="opacity:0.6">${e.n}× ·${e.type}</small></span>`).join('');
+  // Day-Turns
+  const turns = d.day_turns || [];
+  document.getElementById('day-turns').innerHTML = turns.length === 0 ?
+    '<div class="empty">Keine Turns an diesem Tag.</div>' :
+    turns.slice(0,20).map(t => `
+      <div class="turn">
+        <span class="role">${t.role.toUpperCase()}</span>
+        <span style="color:var(--muted);font-size:10px;margin-left:8px">${(t.timestamp||'').slice(11,16)}</span>
+        <div>${escapeHtml(t.content.slice(0,300))}${t.content.length>300?'…':''}</div>
+      </div>
+    `).join('');
+}
+
+function escapeHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+init();
+</script></body></html>

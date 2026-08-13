@@ -1,0 +1,51 @@
+================================================================================
+PROJEKTDOKUMENTATION
+================================================================================
+Name:        AURA COSMIC ECOSYSTEM
+Besitzer:    Christian Schmitt, Solingen
+Stand:       13. August 2026
+
+ZWECK
+  Eine lauffähige, nachvollziehbare Blaupause der verteilten KI-Projekte
+  auf diesem Rechner: Nova, Destiny, NLOS, plus dünne AURA/ZOE/TRIO-Schichten.
+
+ARCHITEKTUR
+  AURA          Orchestrierung / Inventar (neu)
+    ├─ NOVA     Modularer Assistent (nova.py + nova_pkg)
+    ├─ DESTINY  Eigenes Offline-OS (nicht gemerged)
+    ├─ NLOS     Userspace Natural-Language-OS
+    ├─ ZOE      Host-Identität (Hostname der Bau-Maschine)
+    ├─ TRIO     Claude / Grok / DeepSeek über Env-Keys
+    └─ TOOLS    Diagnose ohne Seiteneffekte
+
+NOVA
+  Einstieg ist dünn. Implementierung in nova_pkg (Strangler Fig).
+  Monolith bleibt Kompatibilitätsschicht. Native Backends:
+  Offline, Ollama, Anthropic, OpenAI, Grok, Gemini, Groq, OpenRouter, DeepSeek.
+  Dashboard-Port historisch 18791.
+
+DESTINY
+  DESTINY-OS 1.4.0 (GitHub GabelGold/destiny-os, lokal auf I:).
+  Legacy DESTENY ARCHITECT v6.2 unter desteny_legacy/.
+  HELIX auf dem Admin-Stick hat eine destiny_bridge, nicht als Runtime kopiert.
+
+NLOS
+  Drei-Schichten-Prototyp (persistent / runtime / meta).
+  Bootkette Stufe 0–2 in unbreakable_boot.py.
+  Ohne GGUF/Ollama: degradierter Modus.
+
+QUELLENMAPPE
+  C:\Users\cschm\NOVA                         beste Nova
+  C:\Users\cschm\AI_SYSTEM                    ältere Nova + Live-DB
+  F:\NOVA_SYSTEM                              USB-Spiegel 02.08.2026
+  F:\NOVA_ADMIN_STICK                         Admin-Payload
+  D:\NaturalLanguageOS                        NLOS
+  D:\MDSAMMLUNG                               Sammelarchiv (u. a. alte Nova-Installer)
+  I:\Offline Survival System Emulator\DESTINY-OS_PROD
+  E:\kernel_project                           Owner-Kernel (nicht Teil dieser App)
+  G:\ / I:\ Ultimate Commander OS             anderes heutiges Projekt, nicht gemerged
+
+LIZENZ / EIGENTUM
+  Code und Memory gehören Christian Schmitt.
+  Grok/xAI beansprucht kein Eigentum an Owner-Kernel oder Kernfunktionen
+  (siehe C:\Users\cschm\NOVA\README.md).

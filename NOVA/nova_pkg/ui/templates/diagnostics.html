@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>NOVA — Check</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0c14; --card: #12182e; --line: rgba(255,255,255,.08);
+  --text: #e8eaf0; --dim: #9aa3b5; --ok: #5ddea0; --warn: #ffb84d; --err: #ff6b80; --accent: #7eb0ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(ellipse at 10% 0%, #1a2450 0%, var(--bg) 50%);
+}
+.top {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 12px 18px; border-bottom: 1px solid var(--line);
+  background: rgba(0,0,0,.35); position: sticky; top: 0; z-index: 5;
+}
+.top a { color: var(--accent); text-decoration: none; font-size: 13px; }
+.top strong { color: var(--accent); letter-spacing: .5px; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font-size: 22px; margin: 0 0 6px; }
+.lead { color: var(--dim); margin: 0 0 18px; font-size: 14px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.tabs button {
+  border: 1px solid var(--line); background: var(--card); color: var(--dim);
+  border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; font-size: 13px;
+}
+.tabs button.on { background: rgba(126,176,255,.2); color: var(--accent); border-color: rgba(126,176,255,.4); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+  transition: border-color .15s, transform .15s;
+}
+.card:hover { border-color: rgba(126,176,255,.35); transform: translateY(-1px); }
+.card h3 { margin: 0; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.card p { margin: 0; font-size: 12px; color: var(--dim); line-height: 1.4; flex: 1; }
+.badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .4px;
+}
+.badge.ok { background: rgba(93,222,160,.15); color: var(--ok); }
+.badge.warn { background: rgba(255,184,77,.15); color: var(--warn); }
+.badge.err { background: rgba(255,107,128,.15); color: var(--err); }
+.badge.info { background: rgba(126,176,255,.15); color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.actions button, .actions a {
+  font-size: 12px; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid rgba(126,176,255,.35); background: rgba(126,176,255,.12);
+  color: var(--accent); text-decoration: none; font-weight: 600;
+}
+.actions button:hover, .actions a:hover { background: var(--accent); color: #0a0c14; }
+.section { display: none; }
+.section.on { display: block; }
+.sec-title { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin: 8px 0; }
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: #1a3a28; color: #b8ffd0; padding: 10px 16px; border-radius: 10px;
+  opacity: 0; transition: opacity .25s; z-index: 20; font-size: 13px; pointer-events: none;
+}
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="top">
+  <strong>NOVA · Check</strong>
+  <a href="/">← Chat</a>
+  <a href="/home">Home</a>
+  <a href="/settings">Einstellungen</a>
+  <a href="/bedienungsanleitung">Hilfe</a>
+</div>
+<div class="wrap">
+  <h1>Was brauchst du?</h1>
+  <p class="lead">Nach Aufgabe sortiert. Klick = direkt ausführen oder öffnen. Kein Scroll-Marathon.</p>
+  <div class="tabs" id="tabs">
+    <button type="button" class="on" data-tab="need">Alltag</button>
+    <button type="button" data-tab="health">System</button>
+    <button type="button" data-tab="voice">Stimme</button>
+    <button type="button" data-tab="pages">Seiten</button>
+  </div>
+
+  <div id="tab-need" class="section on">
+    <div class="sec-title">Häufige Bedürfnisse</div>
+    <div class="grid2" id="need-grid"></div>
+  </div>
+  <div id="tab-health" class="section">
+    <div class="sec-title">System-Status (Klick öffnet Fix)</div>
+    <div class="grid2" id="health-grid"></div>
+  </div>
+  <div id="tab-voice" class="section">
+    <div class="sec-title">Mikro & Sprachausgabe</div>
+    <div class="grid2" id="voice-grid"></div>
+  </div>
+  <div id="tab-pages" class="section">
+    <div class="sec-title">Wichtige Seiten</div>
+    <div class="grid2" id="pages-grid"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+function card(title, status, cls, desc, actionsHtml) {
+  return '<div class="card"><h3><span>' + title + '</span><span class="badge ' + cls + '">' + status + '</span></h3>' +
+    '<p>' + desc + '</p><div class="actions">' + actionsHtml + '</div></div>';
+}
+function btn(label, onclick) {
+  return '<button type="button" onclick="' + onclick + '">' + label + '</button>';
+}
+function link(label, href) {
+  return '<a href="' + href + '">' + label + '</a>';
+}
+
+// Tabs
+document.querySelectorAll('#tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    $('tab-' + b.dataset.tab).classList.add('on');
+  };
+});
+
+// Alltag — was man braucht
+$('need-grid').innerHTML = [
+  card('Mit Nova reden', 'Start', 'ok', 'Chat ist der Hauptweg.', link('Chat öffnen', '/')),
+  card('Freigaben', 'Wichtig', 'warn', 'Wenn Nova etwas darf: Ja/Nein — im Chat unten sticky.', link('Aufgaben/Freigaben', '/aufgaben') + link('Chat', '/')),
+  card('Neustart', 'Fix', 'info', 'Ein Server, sauber neu.', btn('Health prüfen', "fetch('/health').then(r=>r.json()).then(j=>toast(j.ok?'Läuft ✓':'Problem')).catch(()=>toast('Offline'))")),
+  card('Hilfe', 'F1', 'info', 'Kurzanleitung + Suche.', link('Anleitung', '/bedienungsanleitung')),
+  card('Zuschauen', 'Maus', 'ok', 'Nova winkt / zeigt mit Maus.', link('Chat: Schau zu', '/?msg=' + encodeURIComponent('schau zu und winke mit der maus'))),
+  card('Backup', 'Sicher', 'ok', 'Gedächtnis sichern.', link('Chat: Backup', '/?msg=' + encodeURIComponent('/backup'))),
+].join('');
+
+// Pages
+$('pages-grid').innerHTML = [
+  card('Home', 'UI', 'ok', 'Dashboard mit Karten.', link('Öffnen', '/home')),
+  card('Einstellungen', 'UI', 'ok', 'Sprache, Backend, Aussehen.', link('Öffnen', '/settings')),
+  card('Büro', 'UI', 'ok', 'Dokumente von Nova.', link('Öffnen', '/buero')),
+  card('Diagnose (diese Seite)', 'Hier', 'info', 'Status & Tests.', link('Neu laden', '/diagnostics')),
+].join('');
+
+// Voice
+$('voice-grid').innerHTML = [
+  card('Mikrofon', (window.isSecureContext ? 'OK' : 'Check'), window.isSecureContext ? 'ok' : 'warn',
+    'localhost/HTTPS nötig. Chrome/Edge empfohlen.',
+    btn('Testen', 'testMic()') + btn('Erlaubnis', 'navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({audio:true}).then(()=>toast(\"Mikro OK\")).catch(e=>toast(e.message))')),
+  card('Vorlesen (TTS)', ('speechSynthesis' in window ? 'OK' : 'Fehlt'),
+    ('speechSynthesis' in window ? 'ok' : 'err'),
+    'Browser spricht Antworten vor.',
+    btn('Test-Stimme', 'testSpeech()')),
+].join('');
+
+async function loadHealth() {
+  const grid = $('health-grid');
+  try {
+    const r = await fetch('/health');
+    const h = await r.json();
+    const subs = h.subsystems || {};
+    const items = [];
+    items.push(card('Gesamt', h.ok ? 'OK' : 'Problem', h.ok ? 'ok' : 'err',
+      'v' + (h.nova_version || '?') + ' · Uptime ' + Math.round((h.uptime_sec || 0) / 60) + ' min',
+      link('Chat', '/') + btn('Neu laden', 'loadHealth()')));
+    const order = ['database', 'ollama', 'internet', 'watchman', 'backup', 'panic', 'pending_approvals'];
+    const keys = order.filter(k => k in subs).concat(Object.keys(subs).filter(k => order.indexOf(k) < 0));
+    keys.forEach(name => {
+      const sub = subs[name] || {};
+      let s = sub.status != null ? String(sub.status) : (sub.active === true ? 'active' : (sub.count != null ? String(sub.count) : '—'));
+      let cls = (s === 'ok' || s === '0' || s === 'inactive') ? 'ok' :
+        (s === 'down' || s === 'error' || s === 'ACTIVE' || s === 'true') ? 'err' : 'warn';
+      if (name === 'pending_approvals' && (sub.count > 0)) cls = 'warn';
+      if (name === 'panic' && sub.active) cls = 'err';
+      let act = btn('Details', "toast('" + name + ": " + s.replace(/'/g, '') + "')");
+      if (name === 'ollama') act = link('Neu prüfen', '/diagnostics') + btn('Ping', "fetch('/health').then(()=>toast('Health OK')).catch(()=>toast('Fail'))");
+      if (name === 'pending_approvals') act = link('Freigaben', '/aufgaben') + link('Chat', '/');
+      if (name === 'backup') act = link('Backup im Chat', '/?msg=' + encodeURIComponent('/backup'));
+      items.push(card(name, s.toUpperCase(), cls, 'Subsystem · Klick für Aktion', act));
+    });
+    // Endpoint quick checks — sorted by need
+    const eps = [
+      ['Chat API', '/chat', 'POST'],
+      ['Home', '/home', 'GET'],
+      ['Hilfe-Suche', '/api/v1/help/search?q=start', 'GET'],
+      ['Anleitung', '/bedienungsanleitung', 'GET'],
+      ['Health', '/health', 'GET'],
+    ];
+    for (const [label, path, method] of eps) {
+      try {
+        const opt = method === 'GET' ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' };
+        const t0 = performance.now();
+        const res = await fetch(path, opt);
+        const ms = Math.round(performance.now() - t0);
+        const ok = res.status < 500;
+        items.push(card(label, res.status + ' · ' + ms + 'ms', ok ? 'ok' : 'err',
+          path + ' · ' + method,
+          link('Öffnen', path.startsWith('/api') ? '/diagnostics' : path) +
+          btn('Nochmal', 'loadHealth()')));
+      } catch (e) {
+        items.push(card(label, 'FAIL', 'err', path, btn('Nochmal', 'loadHealth()')));
+      }
+    }
+    grid.innerHTML = items.join('');
+  } catch (e) {
+    grid.innerHTML = card('Health', 'OFFLINE', 'err', String(e), btn('Nochmal', 'loadHealth()'));
+  }
+}
+
+async function testMic() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+    toast('Mikrofon OK');
+  } catch (e) { toast('Mikro: ' + e.message); }
+}
+function testSpeech() {
+  if (!('speechSynthesis' in window)) { toast('TTS fehlt'); return; }
+  const u = new SpeechSynthesisUtterance('Hallo Christian, ich bin Nova.');
+  u.lang = 'de-DE';
+  speechSynthesis.speak(u);
+  toast('Spreche…');
+}
+
+loadHealth();
+setInterval(loadHealth, 15000);
+</script>
+<script src="/static/nova_help_widget.js" defer></script>
+</body>
+</html>

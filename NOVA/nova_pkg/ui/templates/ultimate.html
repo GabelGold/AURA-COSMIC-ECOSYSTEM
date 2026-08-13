@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA · Launchpad</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-1: #0b0e22;
+    --bg-2: #1a1339;
+    --bg-3: #2a1c52;
+    --bg-glass: rgba(20, 28, 60, 0.42);
+    --bg-glass-hi: rgba(40, 52, 96, 0.55);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hi: rgba(136, 170, 255, 0.25);
+    --accent: #6b9eff;
+    --accent-2: #88aaff;
+    --ok: #44dd88;
+    --warn: #ffaa44;
+    --err: #ff6b80;
+    --text: #e4e6eb;
+    --text-dim: #8a92a8;
+    --shadow-card: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; color: var(--text);
+    font-family: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg-1); overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse at 12% 8%, #2a2466 0%, transparent 45%),
+      radial-gradient(ellipse at 90% 88%, #3a1d72 0%, transparent 50%),
+      linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 60%, var(--bg-3) 100%);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: 100vh;
+  }
+  .sidebar {
+    background: rgba(7, 9, 26, 0.55);
+    backdrop-filter: blur(28px) saturate(180%);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 18px 14px; overflow: hidden;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 8px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px; flex-shrink: 0;
+  }
+  .brand .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, #6b9eff, #4a7eff);
+    box-shadow: 0 0 14px rgba(107,158,255,0.7);
+  }
+  .brand h1 {
+    margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 4px;
+    background: linear-gradient(135deg, #88aaff, #6b9eff 50%, #aa88ff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand .sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--text-dim); padding: 0 8px 8px; flex-shrink: 0;
+  }
+  .pages-nav {
+    flex-shrink: 0; margin-bottom: 10px;
+  }
+  .page-btn {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; padding: 10px 12px; margin: 2px 0;
+    border-radius: 10px; border: none; background: transparent;
+    color: var(--text); font-size: 14px; font-family: inherit;
+    cursor: pointer; text-align: left;
+  }
+  .page-btn:hover { background: var(--bg-glass-hi); }
+  .page-btn.active {
+    background: linear-gradient(90deg, rgba(107,158,255,0.18), rgba(107,158,255,0.05));
+    color: var(--accent-2);
+    border-left: 2px solid var(--accent);
+    padding-left: 10px;
+  }
+  .page-btn .cnt {
+    margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-dim);
+  }
+  .page-btn.active .cnt { color: var(--accent-2); }
+  .page-actions {
+    display: flex; gap: 6px; padding: 6px 4px 12px; flex-shrink: 0;
+  }
+  .mini {
+    flex: 1; font-size: 12px; font-weight: 600; padding: 8px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(107,158,255,0.1); color: var(--accent-2);
+    cursor: pointer; font-family: inherit;
+  }
+  .mini:hover { background: rgba(107,158,255,0.2); }
+  .mini.danger { color: var(--err); background: rgba(255,107,128,0.08); }
+
+  .lib-wrap {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+    border-top: 1px solid var(--border); padding-top: 12px;
+  }
+  .lib-search {
+    width: 100%; margin-bottom: 8px;
+    background: rgba(20,28,60,0.55); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 12px; color: var(--text);
+    font-size: 13px; font-family: inherit; outline: none;
+  }
+  .lib-search:focus { border-color: var(--border-hi); }
+  .lib-list {
+    flex: 1; overflow-y: auto; min-height: 0;
+  }
+  .lib-list::-webkit-scrollbar { width: 6px; }
+  .lib-list::-webkit-scrollbar-thumb {
+    background: rgba(136,170,255,0.2); border-radius: 3px;
+  }
+  .lib-item {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; padding: 8px 10px; margin: 2px 0;
+    border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--text);
+    font-size: 13px; font-family: inherit; cursor: grab; text-align: left;
+  }
+  .lib-item:hover { background: var(--bg-glass-hi); border-color: var(--border); }
+  .lib-item .ic { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+  .lib-item .nm {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .lib-item .add {
+    opacity: 0; font-size: 11px; font-weight: 700; color: var(--accent-2);
+    border: none; background: none; cursor: pointer; font-family: inherit; padding: 2px 4px;
+  }
+  .lib-item:hover .add { opacity: 1; }
+  .lib-empty {
+    font-size: 12px; color: var(--text-dim); padding: 12px 8px; line-height: 1.4;
+  }
+
+  .side-foot {
+    flex-shrink: 0; padding-top: 12px; margin-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-dim);
+  }
+  .side-foot a { color: var(--accent-2); text-decoration: none; margin-right: 10px; }
+
+  /* main */
+  .main { display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }
+  .topbar {
+    flex-shrink: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 16px 24px 10px;
+  }
+  .topbar h2 {
+    font-size: 22px; font-weight: 600; white-space: nowrap;
+  }
+  .topbar h2 input {
+    font: inherit; font-size: 22px; font-weight: 600;
+    background: transparent; border: 1px dashed transparent; color: var(--text);
+    border-radius: 8px; padding: 2px 6px; max-width: 220px;
+  }
+  .topbar h2 input:hover, .topbar h2 input:focus {
+    border-color: var(--border-hi); outline: none; background: var(--bg-glass);
+  }
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap; flex: 1;
+  }
+  .tab {
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg-glass);
+    color: var(--text-dim); cursor: pointer; font-family: inherit;
+  }
+  .tab.active {
+    color: #fff; border-color: var(--border-hi);
+    background: rgba(107,158,255,0.22);
+  }
+  .btn {
+    font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: rgba(107,158,255,0.12);
+    color: var(--accent-2); cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(107,158,255,0.22); border-color: var(--border-hi); }
+  .btn.on {
+    background: rgba(68, 221, 136, 0.15); border-color: rgba(68,221,136,0.35); color: var(--ok);
+  }
+
+  .hint {
+    flex-shrink: 0; padding: 0 24px 10px;
+    font-size: 13px; color: var(--text-dim); line-height: 1.4;
+  }
+
+  .board-wrap {
+    flex: 1; min-height: 0; padding: 0 24px 24px; display: flex; flex-direction: column;
+  }
+  .board {
+    flex: 1; min-height: 180px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+    padding: 16px;
+    overflow-y: auto;
+    position: relative;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .board.drag-over {
+    border-color: var(--accent);
+    background: rgba(107, 158, 255, 0.1);
+    box-shadow: 0 0 0 2px rgba(107,158,255,0.25), var(--shadow-card);
+  }
+  .board::-webkit-scrollbar { width: 8px; }
+  .board::-webkit-scrollbar-thumb {
+    background: rgba(136,170,255,0.2); border-radius: 4px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    min-height: 80px;
+  }
+  .tile {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    min-height: 112px; padding: 14px;
+    border-radius: 14px;
+    background: rgba(12, 16, 40, 0.55);
+    border: 1px solid var(--border);
+    cursor: pointer; text-align: left; color: var(--text);
+    font-family: inherit; position: relative;
+    transition: transform 0.12s, border-color 0.12s, background 0.12s;
+  }
+  .tile:hover, .tile:focus-visible {
+    background: var(--bg-glass-hi);
+    border-color: var(--border-hi);
+    transform: translateY(-2px);
+    outline: none;
+  }
+  body.edit .tile { cursor: grab; }
+  body.edit .tile.dragging { opacity: 0.45; }
+  .tile .icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    background: rgba(107, 158, 255, 0.12);
+    border: 1px solid rgba(136, 170, 255, 0.12);
+  }
+  .tile .name {
+    font-size: 14px; font-weight: 600; line-height: 1.3; word-break: break-word;
+  }
+  .tile .tag { font-size: 11px; color: var(--text-dim); }
+  .tile .rm {
+    display: none; position: absolute; top: 8px; right: 8px;
+    width: 26px; height: 26px; border-radius: 8px;
+    border: 1px solid var(--border); background: rgba(0,0,0,0.35);
+    color: var(--err); font-size: 14px; cursor: pointer; font-family: inherit;
+    align-items: center; justify-content: center;
+  }
+  body.edit .tile .rm { display: flex; }
+  .tile .rm:hover { background: rgba(255,107,128,0.2); }
+
+  .drop-banner {
+    display: none; pointer-events: none;
+    position: absolute; inset: 12px; border-radius: 14px;
+    border: 2px dashed var(--accent);
+    background: rgba(107,158,255,0.08);
+    align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; color: var(--accent-2);
+    z-index: 5; text-align: center; padding: 20px;
+  }
+  .board.drag-over .drop-banner { display: flex; }
+
+  .empty {
+    grid-column: 1 / -1;
+    padding: 40px 20px; text-align: center;
+    color: var(--text-dim); font-size: 14px; line-height: 1.55;
+  }
+  .empty strong { color: var(--text); font-weight: 600; }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: rgba(12,16,40,0.96); border: 1px solid var(--border-hi);
+    color: var(--text); padding: 12px 20px; border-radius: 12px;
+    font-size: 14px; opacity: 0; transition: opacity 0.2s; z-index: 50;
+    pointer-events: none; max-width: min(90vw, 440px); text-align: center;
+  }
+  #toast.show { opacity: 1; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .sidebar { max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>N O V A</h1>
+        <div class="sub">Launchpad · deine Auswahl</div>
+      </div>
+    </div>
+
+    <div class="label">Seiten</div>
+    <div class="pages-nav" id="pages-nav"></div>
+    <div class="page-actions">
+      <button type="button" class="mini" id="btn-add-page" title="Neue Seite">+ Seite</button>
+      <button type="button" class="mini danger" id="btn-del-page" title="Seite löschen">Löschen</button>
+    </div>
+
+    <div class="lib-wrap">
+      <div class="label">Bibliothek · hier klicken oder ziehen</div>
+      <input class="lib-search" id="lib-q" type="search" placeholder="In Bibliothek suchen…" />
+      <div class="lib-list" id="lib-list"></div>
+    </div>
+
+    <div class="side-foot">
+      <a href="/">Chat</a>
+      <a href="/home">Start</a>
+      <a href="/live_check">Live-Check</a>
+      <a href="/bedienungsanleitung">Hilfe</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h2><input id="page-name" type="text" maxlength="32" title="Seitenname ändern" /></h2>
+      <div class="tabs" id="tabs"></div>
+      <button type="button" class="btn" id="btn-edit">Anordnen</button>
+      <button type="button" class="btn" id="btn-reset" title="Seiten auf Standard zurücksetzen">Reset</button>
+    </div>
+    <div class="hint" id="hint">
+      Programme vom <strong>Desktop hierher ziehen</strong> · oder aus der Bibliothek links auf die Seite legen.
+      Mit <strong>Anordnen</strong> sortieren und entfernen. Bis zu 6 Seiten.
+    </div>
+    <div class="board-wrap">
+      <div class="board" id="board" aria-label="Seiten-Inhalt">
+        <div class="drop-banner">Programme loslassen · werden auf diese Seite gelegt</div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  let layout = { pages: [], library: [], active_page: null };
+  let editMode = false;
+  let dragTileId = null;
+  let dragFrom = null; /* 'page' | 'library' */
+
+  const board = document.getElementById('board');
+  const grid = document.getElementById('grid');
+  const libList = document.getElementById('lib-list');
+  const libQ = document.getElementById('lib-q');
+  const pageName = document.getElementById('page-name');
+
+  function toast(m) {
+    const el = document.getElementById('toast');
+    el.textContent = m;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function activePage() {
+    const id = layout.active_page;
+    return (layout.pages || []).find(p => p.id === id) || (layout.pages || [])[0] || null;
+  }
+
+  async function apiLayout(body) {
+    const r = await fetch('/api/v1/ultimate/layout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || { action: 'get' })
+    });
+    return r.json();
+  }
+
+  async function load() {
+    try {
+      const r = await fetch('/api/v1/ultimate/layout', { credentials: 'same-origin' });
+      const j = await r.json();
+      if (!j.ok && j.ok !== undefined && j.pages === undefined) {
+        toast(j.error || 'Layout laden fehlgeschlagen');
+        return;
+      }
+      layout = j;
+      if (!layout.active_page && layout.pages && layout.pages[0]) {
+        layout.active_page = layout.pages[0].id;
+      }
+      render();
+    } catch (e) {
+      toast('Server offline — Layout nicht geladen');
+    }
+  }
+
+  function renderPagesNav() {
+    const nav = document.getElementById('pages-nav');
+    const tabs = document.getElementById('tabs');
+    const pages = layout.pages || [];
+    nav.innerHTML = pages.map(p =>
+      '<button type="button" class="page-btn' + (p.id === layout.active_page ? ' active' : '') +
+      '" data-id="' + esc(p.id) + '">' +
+      '<span>' + esc(p.name) + '</span>' +
+      '<span class="cnt">' + (p.count != null ? p.count : (p.tiles || []).length) + '</span></button>'
+    ).join('');
+    tabs.innerHTML = pages.map(p =>
+      '<button type="button" class="tab' + (p.id === layout.active_page ? ' active' : '') +
+      '" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>'
+    ).join('');
+
+    nav.querySelectorAll('.page-btn').forEach(b => {
+      b.onclick = () => switchPage(b.dataset.id);
+    });
+    tabs.querySelectorAll('.tab').forEach(b => {
+      b.onclick = () => switchPage(b.dataset.id);
+    });
+
+    const p = activePage();
+    pageName.value = p ? (p.name || '') : '';
+  }
+
+  async function switchPage(id) {
+    layout.active_page = id;
+    render();
+    try {
+      await apiLayout({ action: 'set_active', page_id: id });
+    } catch (_) {}
+  }
+
+  function renderGrid() {
+    const p = activePage();
+    const tiles = (p && p.tiles) || [];
+    if (!tiles.length) {
+      grid.innerHTML =
+        '<div class="empty">' +
+        '<strong>Diese Seite ist noch leer.</strong><br><br>' +
+        '• Datei oder Verknüpfung vom <strong>Desktop hierher ziehen</strong><br>' +
+        '• Oder links in der Bibliothek auf <strong>+ </strong> klicken<br>' +
+        '• Mit „Anordnen“ sortieren und entfernen' +
+        '</div>';
+      return;
+    }
+    grid.innerHTML = tiles.map(t =>
+      '<div class="tile" role="button" tabindex="0" draggable="true" data-id="' + esc(t.id) + '" title="' + esc(t.name) + '">' +
+      '<button type="button" class="rm" data-rm="' + esc(t.id) + '" title="Von Seite entfernen" aria-label="Entfernen">×</button>' +
+      '<div class="icon" aria-hidden="true">' + (t.icon || '◆') + '</div>' +
+      '<div class="name">' + esc(t.name) + '</div>' +
+      '<div class="tag">' + esc(t.category || '') + '</div></div>'
+    ).join('');
+
+    grid.querySelectorAll('.tile').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('.rm')) return;
+        if (editMode) return;
+        launch(el.dataset.id);
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (!editMode) launch(el.dataset.id);
+        }
+      });
+      el.addEventListener('dragstart', e => {
+        dragTileId = el.dataset.id;
+        dragFrom = 'page';
+        el.classList.add('dragging');
+        e.dataTransfer.setData('text/plain', el.dataset.id);
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        dragTileId = null;
+        dragFrom = null;
+      });
+    });
+    grid.querySelectorAll('.rm').forEach(btn => {
+      btn.addEventListener('click', async e => {
+        e.stopPropagation();
+        const p = activePage();
+        if (!p) return;
+        await apiLayout({ action: 'remove_tile', page_id: p.id, tile_id: btn.dataset.rm });
+        toast('Entfernt → Bibliothek');
+        await load();
+      });
+    });
+  }
+
+  function renderLibrary() {
+    const qq = (libQ.value || '').toLowerCase().trim();
+    let lib = layout.library || [];
+    if (qq) {
+      const toks = qq.split(/\s+/);
+      lib = lib.filter(t => {
+        const blob = (t.name + ' ' + t.category + ' ' + (t.tags || []).join(' ')).toLowerCase();
+        return toks.every(x => blob.includes(x));
+      });
+    }
+    if (!lib.length) {
+      libList.innerHTML = '<div class="lib-empty">Bibliothek leer oder alles schon auf Seiten.<br>Desktop-Dateien auf die Fläche ziehen.</div>';
+      return;
+    }
+    libList.innerHTML = lib.map(t =>
+      '<div class="lib-item" draggable="true" data-id="' + esc(t.id) + '" title="' + esc(t.name) + '">' +
+      '<span class="ic">' + (t.icon || '◆') + '</span>' +
+      '<span class="nm">' + esc(t.name) + '</span>' +
+      '<button type="button" class="add" data-add="' + esc(t.id) + '">+</button></div>'
+    ).join('');
+
+    libList.querySelectorAll('.lib-item').forEach(el => {
+      el.addEventListener('dragstart', e => {
+        dragTileId = el.dataset.id;
+        dragFrom = 'library';
+        e.dataTransfer.setData('text/plain', el.dataset.id);
+        e.dataTransfer.effectAllowed = 'copyMove';
+      });
+      el.addEventListener('dragend', () => {
+        dragTileId = null;
+        dragFrom = null;
+      });
+    });
+    libList.querySelectorAll('.add').forEach(btn => {
+      btn.addEventListener('click', async e => {
+        e.stopPropagation();
+        const p = activePage();
+        if (!p) return;
+        const r = await apiLayout({ action: 'add_tile', page_id: p.id, tile_id: btn.dataset.add });
+        if (r.ok) toast('Hinzugefügt');
+        else toast(r.error || 'Fehler');
+        await load();
+      });
+    });
+  }
+
+  function render() {
+    renderPagesNav();
+    renderGrid();
+    renderLibrary();
+    document.body.classList.toggle('edit', editMode);
+    document.getElementById('btn-edit').classList.toggle('on', editMode);
+    document.getElementById('btn-edit').textContent = editMode ? 'Fertig' : 'Anordnen';
+  }
+
+  async function launch(id) {
+    toast('Öffne…');
+    try {
+      const r = await fetch('/api/v1/ultimate/launch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id })
+      });
+      const j = await r.json();
+      toast(j.ok ? ('✓ ' + ((j.tile && j.tile.name) || id)) : ('✗ ' + (j.error || '')));
+    } catch (e) { toast('✗ ' + e.message); }
+  }
+
+  /* reorder within page via drop on tile */
+  grid.addEventListener('dragover', e => {
+    if (!dragTileId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  });
+  grid.addEventListener('drop', async e => {
+    if (!dragTileId || dragFrom === null) return;
+    // only internal if no files
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) return;
+    e.preventDefault();
+    const p = activePage();
+    if (!p) return;
+    const target = e.target.closest('.tile');
+    const ids = ((p.tiles || []).map(t => t.id)).filter(id => id !== dragTileId);
+    let idx = ids.length;
+    if (target && target.dataset.id) {
+      idx = ids.indexOf(target.dataset.id);
+      if (idx < 0) idx = ids.length;
+    }
+    if (dragFrom === 'library') {
+      await apiLayout({ action: 'add_tile', page_id: p.id, tile_id: dragTileId, index: idx });
+    } else {
+      ids.splice(idx, 0, dragTileId);
+      await apiLayout({ action: 'set_tiles', page_id: p.id, tile_ids: ids });
+    }
+    dragTileId = null;
+    dragFrom = null;
+    await load();
+  });
+
+  /* Desktop / Explorer drop onto board */
+  function isFileDrag(e) {
+    const types = e.dataTransfer && e.dataTransfer.types;
+    if (!types) return false;
+    return Array.from(types).includes('Files');
+  }
+  board.addEventListener('dragenter', e => {
+    if (isFileDrag(e) || dragTileId) {
+      e.preventDefault();
+      board.classList.add('drag-over');
+    }
+  });
+  board.addEventListener('dragover', e => {
+    if (isFileDrag(e) || dragTileId) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = isFileDrag(e) ? 'copy' : 'move';
+      board.classList.add('drag-over');
+    }
+  });
+  board.addEventListener('dragleave', e => {
+    if (!board.contains(e.relatedTarget)) board.classList.remove('drag-over');
+  });
+  board.addEventListener('drop', async e => {
+    e.preventDefault();
+    board.classList.remove('drag-over');
+    const p = activePage();
+    if (!p) return;
+
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) {
+      const names = [];
+      const paths = [];
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        names.push(f.name);
+        // Chromium/Electron may expose path
+        if (f.path) paths.push(f.path);
+      }
+      let r;
+      if (paths.length) {
+        // add each path
+        let n = 0;
+        for (const path of paths) {
+          const one = await apiLayout({ action: 'add_path', path: path, page_id: p.id });
+          if (one.ok) n++;
+        }
+        toast(n ? (n + ' Programm(e) hinzugefügt') : 'Pfad nicht erkannt');
+      } else {
+        r = await apiLayout({ action: 'drop', page_id: p.id, names: names });
+        if (r.ok) toast(r.count + ' von Desktop hinzugefügt');
+        else toast((r.errors && r.errors[0] && r.errors[0].error) || r.error || 'Nicht gefunden — Datei muss auf dem Desktop liegen');
+      }
+      await load();
+      return;
+    }
+
+    if (dragTileId) {
+      if (dragFrom === 'library') {
+        await apiLayout({ action: 'add_tile', page_id: p.id, tile_id: dragTileId });
+        toast('Hinzugefügt');
+      }
+      dragTileId = null;
+      dragFrom = null;
+      await load();
+    }
+  });
+
+  document.getElementById('btn-edit').onclick = () => {
+    editMode = !editMode;
+    render();
+    toast(editMode ? 'Anordnen: ziehen · × entfernt' : 'Fertig');
+  };
+
+  document.getElementById('btn-add-page').onclick = async () => {
+    const r = await apiLayout({ action: 'add_page' });
+    if (r.ok) {
+      toast('Neue Seite');
+      await load();
+      if (r.page && r.page.id) await switchPage(r.page.id);
+    } else toast(r.error || 'Max. Seiten erreicht');
+  };
+
+  document.getElementById('btn-del-page').onclick = async () => {
+    const p = activePage();
+    if (!p) return;
+    if (!confirm('Seite „' + p.name + '“ löschen? Apps landen wieder in der Bibliothek.')) return;
+    const r = await apiLayout({ action: 'remove_page', page_id: p.id });
+    if (r.ok) { toast('Seite gelöscht'); await load(); }
+    else toast(r.error || 'Fehler');
+  };
+
+  document.getElementById('btn-reset').onclick = async () => {
+    if (!confirm('Layout zurücksetzen? Deine Seiten-Anordnung geht verloren.')) return;
+    await apiLayout({ action: 'reset' });
+    toast('Standard wiederhergestellt');
+    editMode = false;
+    await load();
+  };
+
+  let nameTimer;
+  pageName.addEventListener('input', () => {
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(async () => {
+      const p = activePage();
+      if (!p) return;
+      await apiLayout({ action: 'rename_page', page_id: p.id, name: pageName.value });
+      await load();
+    }, 400);
+  });
+
+  libQ.addEventListener('input', () => renderLibrary());
+
+  load();
+})();
+</script>
+</body>
+</html>

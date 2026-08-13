@@ -1,0 +1,30 @@
+AURA ECO TEST REPORT — 2026-08-13
+=================================
+Host: Zoe  Python: 3.11.15
+Trees: I:\AURA_ECO_MAIN  G:\AURA_ECO_BACKUP
+
+Live Nova (C:\Users\cschm\NOVA) PID python --serve --port 18791
+  DB: C:\Users\cschm\NOVA\data\nova_memory.sqlite ~211 MB, 97 tables
+  / and /health = 200  (untouched throughout)
+
+I:\AURA_ECO_MAIN
+  compileall                         PASS
+  TOOLS\live_check.py                PASS
+  TOOLS\health_check.py              PASS
+  AURA\aura_core.py status           PASS
+  AURA\a2a_economy.py                PASS
+  TRIO claude without key            PASS (graceful)
+  import nova                        PASS 9.0.0-modular
+  NLOS unbreakable_boot              PASS degraded (no Mistral GGUF)
+  nova.py --serve --port 18793       PASS HTTP 200, 65806 bytes
+  live 18791 after stop              PASS 200
+
+Fixes this round
+  --force-serve rejected by argparse → NOVA_ALLOW_MULTI_SERVE + port 18793
+  NLOS memory demand_paging/virtual_memory stubs restored from .bak
+  NLOS PROJECT_ROOT relative
+
+Not claimed
+  Full NLOS with Ollama
+  Destiny Streamlit
+  Trio live API calls

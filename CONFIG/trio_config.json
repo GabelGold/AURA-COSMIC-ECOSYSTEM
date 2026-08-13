@@ -1,0 +1,6 @@
+{
+  "claude_env": "ANTHROPIC_API_KEY",
+  "grok_env": "XAI_API_KEY",
+  "deepseek_env": "DEEPSEEK_API_KEY",
+  "note": "Canonical file is TRIO/trio_config.json"
+}

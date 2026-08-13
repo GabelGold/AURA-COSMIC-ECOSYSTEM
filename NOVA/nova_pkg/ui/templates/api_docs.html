@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>NOVA — API-Doku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px;
+    background: radial-gradient(circle at 30% 10%, #1a2050 0%, transparent 50%), #07091a;
+    color: #e4e6eb;
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5; min-height: 100vh; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { color: #6b9eff; letter-spacing: 3px; font-size: 18px; margin-bottom: 4px; }
+  .sub { color: #6b7080; font-size: 13px; margin-bottom: 24px; }
+  .group { background: rgba(20, 28, 60, 0.45);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 18px 22px; margin: 14px 0; }
+  .group h2 { font-size: 13px; color: #88aaff; text-transform: uppercase;
+    letter-spacing: 2.5px; margin: 0 0 12px; padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .route { display: grid; grid-template-columns: 70px 1fr; gap: 12px;
+    padding: 8px 0; font-size: 13px; align-items: baseline; }
+  .route + .route { border-top: 1px dashed rgba(255,255,255,0.05); }
+  .method { font-family: ui-monospace, Consolas, monospace; font-size: 10px;
+    font-weight: 700; padding: 2px 8px; border-radius: 5px; text-align: center;
+    min-width: 60px; }
+  .method.GET { background: rgba(68,221,136,0.15); color: #44dd88; }
+  .method.POST { background: rgba(107,158,255,0.15); color: #88aaff; }
+  .method.DELETE { background: rgba(255,107,128,0.15); color: #ff6b80; }
+  .path { font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+    color: #ffcc88; }
+  .path .var { color: #aa88ff; }
+  .desc { color: #b8becc; font-size: 12px; margin-top: 3px; }
+  .nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .nav a { font-size: 11px; padding: 5px 11px; border-radius: 8px;
+    background: rgba(107,158,255,0.12); color: #88aaff;
+    text-decoration: none; border: 1px solid rgba(136,170,255,0.18); }
+  .nav a:hover { background: rgba(107,158,255,0.22); }
+  .stats { background: rgba(20, 28, 60, 0.4); padding: 12px 18px;
+    border-radius: 12px; font-size: 12px; color: #b8becc; margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.08); }
+  .stats b { color: #88aaff; }
+  code { background: rgba(31,36,56,0.6); padding: 1px 6px; border-radius: 4px;
+    font-size: 11px; color: #ffcc88; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NOVA · API-DOKU</h1>
+  <div class="sub">Alle HTTP-Endpoints fuer Integration, Automatisierung, externe Clients.</div>
+  <div class="nav">
+    <a href="/home">🏠 Home</a>
+    <a href="/">💬 Chat</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/settings">⚙️ Settings</a>
+    <a href="/api/docs.json">📋 JSON</a>
+    <a href="/hilfe">📖 Handbuch</a>
+  </div>
+  <div class="stats">
+    <b id="route-count">…</b> Endpoints · <b>Base-URL:</b> <code>http://127.0.0.1:18791</code>
+    · <b>Authentication:</b> none (loopback-only)
+    · <b>CORS:</b> permissive fuer localhost
+  </div>
+  <div id="content">Lade …</div>
+</div>
+<script>
+async function load() {
+  const r = await fetch('/api/docs.json');
+  const j = await r.json();
+  document.getElementById('route-count').textContent = j.count;
+  const groups = {};
+  for (const ep of j.endpoints) {
+    (groups[ep.group] = groups[ep.group] || []).push(ep);
+  }
+  const order = ["Pages", "Chat", "OpenAI-API", "Memory", "Tools", "Vorschlaege", "Plugins", "Config", "Files", "PWA", "System"];
+  const html = order.map(g => {
+    if (!groups[g]) return '';
+    return '<div class="group"><h2>' + g + '</h2>' +
+      groups[g].map(ep => {
+        const p = ep.path.replace(/\{(\w+)\}/g, '<span class="var">{$1}</span>');
+        return '<div class="route"><span class="method ' + ep.method + '">' + ep.method + '</span>' +
+          '<div><div class="path">' + p + '</div><div class="desc">' + ep.desc + '</div></div></div>';
+      }).join('') + '</div>';
+  }).join('');
+  document.getElementById('content').innerHTML = html;
+}
+load();
+</script>
+</body>
+</html>

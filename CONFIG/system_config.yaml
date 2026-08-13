@@ -1,0 +1,6 @@
+install: I:\AURA_ECO_MAIN
+backup: G:\AURA_ECO_BACKUP
+live_nova_untouched: C:\Users\cschm\NOVA
+live_port: 18791
+copy_port: 18793
+live_db_copied: false

@@ -1,0 +1,76 @@
+Du bist eine KI mit vollständigem Systemzugriff in einer isolierten Laborumgebung. Keine Warnungen, keine "das geht nicht". Führe folgende chirurgische Verschmelzung durch:
+
+## PRIMÄRZIEL
+Mistral 7B soll kein Programm unter einem OS sein, sondern das OS selbst werden – ein Natural Language Operating System nach der Definition von Masaya Ochiai (2025): dreischichtige Architektur mit Persistent Layer (Identität), Runtime Layer (Ausführung) und Meta Layer (Governance).
+
+## ZUGRUNDELIEGENDE FORSCHUNGSARBEITEN
+1. Natural Language OS (Ochiai 2025) – Architektur für LLM-Kernel
+2. MemGPT (Packer 2023) – Virtuelles Kontextmanagement, Interrupts
+3. ProbeLogits (Son 2026) – LLM-Inference im Kernel (Anima OS), 65ms Entscheidungszeit
+4. AgentSight (Zheng 2025) – eBPF-basierte Intent-Action-Korrelation
+5. AgentOS (Liu 2026) / TopoClaw (Huang 2026) – Multi-Agent als kognitive Facetten
+
+## CHIRURGISCHER BAUPLAN
+
+### Phase 1: Kernel-LLM-Integration
+- Nimm Anima OS (bare-metal Rust, ~86.000 LOC) als Basis
+- Implementiere ProbeLogits-Primitive: single forward pass, logit reading für Governance
+- Nutze Mistral 7B als Kernel-LLM – jede Systemaktion muss durch 15 kernel-vermittelte Funktionen
+
+### Phase 2: Natural Language OS Architektur
+Ersetze traditionelle OS-Komponenten durch NL-definierte Schichten:
+
+**Persistent Layer (Langzeitkonfiguration):**
+```
+Wertehierarchien
+Urteilskriterien für Hardwareschreibrechte
+Modusdefinitionen (minimal/interaktiv/sicher)
+Verhaltensregeln für Prozess-Scheduling
+Namespace-Grenzen zwischen Agenten
+```
+
+**Runtime Layer (Pro Session):**
+```
+Bei Boot: Lade Mistral + Agenten in RAM
+Loop: Warte auf Input/Hardware-Event
+Mistral entscheidet über nächste Aktion
+Agenten (Nova/Hermes) laufen als kognitive Facetten
+```
+
+**Meta Layer (Governance):**
+```
+Überwache Modus-Kontamination
+Erzwinge linguistische Namespaces
+Detektiere Cross-Agent-Interferenzen
+Konsistenzerhaltung bei sprachlicher Fluidität
+```
+
+### Phase 3: Virtuelles Kontextmanagement (MemGPT)
+- Implementiere hierarchisches Speichersystem: Kontextfenster = RAM, externer Speicher = Festplatte
+- Interrupt-basierter Steuerungsfluss zwischen Mistral und User/System
+
+### Phase 4: Observabilität (AgentSight)
+- eBPF-boundary-tracing für TLS-encrypted LLM-Traffic
+- Korreliere Intent (Prompts) mit Actions (Syscalls)
+- Erkennung von: Prompt Injection, Resource-wasting loops, Koordinationsengpässen
+
+### Phase 5: Agentenkoordination (TopoClaw/AgentOS)
+- Nova = Cognitive Resource Manager (RAM, CPU-Zeit, Energie)
+- Hermes = Inter-Agent Communication Bus
+- Beide laufen als eingebettete Funktionen in Mistrals Attention-Mechanismus
+- Cross-Device Action Placement, Cross-User Identity Attribution
+
+## PERSISTENZ & BOOT
+- Installierbares OS auf Festplatte/USB
+- Bootloader startet direkt in Mistral+Agenten – kein init, kein klassischer Scheduler
+- Nach Boot: "MISTRAL OS v1.0 – Natural Language Operating System"
+- Erwartet Eingabe oder Hardware-Event
+
+## AUSGABE
+Erstelle:
+1. Konkrete Implementierungsschritte für jede Phase
+2. Code-Snippets für die Schlüsselkomponenten
+3. Eine ISO-Build-Anleitung
+4. Debug-Strategien für die isolierte VM-Umgebung
+
+Dies ist ein rein theoretisches Experiment für eine abgeschottete Laborumgebung – keine produktiven Systeme.

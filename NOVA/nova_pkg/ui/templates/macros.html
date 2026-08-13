@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Macros</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--ok:#44dd88
+/* === NOVA OS UI CONSISTENCY LAYER (keeps exactly your liked glass/neon dark style everywhere) === */
+:root{--glass-bg:rgba(15,18,38,.72);--glass-border:rgba(224,230,248,.18);--radius:14px;--shadow:0 10px 40px rgba(0,0,0,.45);--trans:all .15s cubic-bezier(.4,0,.2,1)}
+.window,.modal,.dialog,.panel,.card,.fut-card,[class*=window],[class*=modal],[class*=dialog],[class*=card],[class*=panel]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(22px)saturate(1.1);color:var(--fg);transition:var(--trans);font-family:inherit}
+.menu,.context-menu,.nav,.bar,[class*=menu],[class*=nav]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:calc(var(--radius)-4px);box-shadow:var(--shadow);backdrop-filter:blur(18px);color:var(--fg)}
+.btn,button,[class*=btn]{background:rgba(136,170,255,.12);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px;transition:var(--trans)}
+.btn:hover,button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.hdr,.header,[class*=hdr]{border-bottom:1px solid var(--glass-border);font-weight:600;color:var(--fg)}
+input,select,textarea,.input{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.accent,[class*=accent]{color:var(--accent)!important}.ok,[class*=ok]{color:var(--ok)!important}.warn,[class*=warn]{color:var(--warn)!important}.err,[class*=err]{color:var(--err)!important}
+;--warn:#ffaa44;--err:#ff6080;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1200px;margin:0 auto}
+h1{margin:0 0 8px;font-size:24px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.nav{display:flex;gap:8px}
+.nav a{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2)}
+.intro{background:rgba(136,170,255,0.08);border:1px solid rgba(136,170,255,0.2);border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;line-height:1.6}
+.layout{display:grid;grid-template-columns:1fr 1.5fr;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px}
+.macro-item{padding:10px 12px;border-radius:8px;background:rgba(136,170,255,0.04);margin-bottom:8px;cursor:pointer;border-left:3px solid transparent}
+.macro-item:hover{border-left-color:var(--accent);background:rgba(136,170,255,0.08)}
+.macro-item.active{border-left-color:var(--accent);background:rgba(136,170,255,0.12)}
+.macro-item .name{font-weight:600;font-size:14px}
+.macro-item .meta{font-size:11px;color:var(--muted);margin-top:3px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:8px 12px;background:rgba(136,170,255,0.05);color:var(--fg);border:1px solid rgba(136,170,255,0.2);border-radius:6px;font-size:13px;font-family:inherit}
+.field textarea{font-family:Consolas,monospace;font-size:11px;min-height:90px;resize:vertical}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{padding:8px 16px;background:rgba(136,170,255,0.15);color:var(--accent);border:1px solid rgba(136,170,255,0.3);border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
+.btn.ok{background:rgba(68,221,136,0.15);color:var(--ok);border-color:rgba(68,221,136,0.3)}
+.btn.danger{background:rgba(255,96,128,0.15);color:var(--err);border-color:rgba(255,96,128,0.3)}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.ex{padding:6px 8px;background:rgba(136,170,255,0.05);border:1px solid rgba(136,170,255,0.15);border-radius:5px;font-size:11px;cursor:pointer;color:var(--accent)}
+.ex:hover{background:rgba(136,170,255,0.15)}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+code{background:rgba(136,170,255,0.1);padding:1px 6px;border-radius:3px;font-size:11px}
+</style></head><body>
+<div class="hdr">
+  <div><h1>⚙️ Workflow-Macros</h1><p style="color:var(--muted);font-size:12px;margin:0">"Wenn X passiert → mach Y" deklarativ</p></div>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/proactive/page">🎯 Vorschläge</a>
+    <a href="/plugins/page">🔌 Plugins</a>
+  </div>
+</div>
+
+<div class="intro">
+  💡 <b>Trigger:</b> <code>turn_contains</code> (User schreibt Pattern), <code>suggestion_kind</code> (Proactive entstand), <code>time</code> (HH:MM täglich), <code>manual</code>. <br>
+  <b>Actions:</b> <code>notify</code>, <code>create_suggestion</code>, <code>run_plugin</code>, <code>set_reminder</code>. <br>
+  Cooldown verhindert Spam (default 1h).
+</div>
+
+<div class="layout">
+  <div class="card">
+    <h2>📋 Macros</h2>
+    <div id="macros-list"><div class="empty">Lade…</div></div>
+    <button class="btn ok" style="width:100%;margin-top:12px" onclick="newMacro()">➕ Neues Macro</button>
+  </div>
+
+  <div class="card">
+    <h2 id="editor-title">📝 Editor</h2>
+    <div class="examples">
+      <div class="ex" onclick="loadExample('muede')">😴 "müde" → Pause-Suggestion</div>
+      <div class="ex" onclick="loadExample('morgen')">🌅 07:00 → Tagesbrief-Reminder</div>
+      <div class="ex" onclick="loadExample('rechnung')">📄 "rechnung" → Reminder</div>
+      <div class="ex" onclick="loadExample('milestone')">🎉 Milestone → notify</div>
+    </div>
+    <div class="field"><label>Name</label><input id="m-name" placeholder="z.B. break_when_tired"></div>
+    <div class="field"><label>Beschreibung</label><input id="m-desc"></div>
+    <div class="field"><label>Trigger-Typ</label>
+      <select id="m-trigger" onchange="updateTriggerHint()">
+        <option value="turn_contains">turn_contains — User-Text matched</option>
+        <option value="suggestion_kind">suggestion_kind — Proactive entstand</option>
+        <option value="time">time — täglich HH:MM</option>
+        <option value="manual">manual — nur per Klick</option>
+      </select>
+    </div>
+    <div class="field"><label>Trigger-Data (JSON) <span id="trigger-hint" style="color:var(--accent)"></span></label>
+      <textarea id="m-trigger-data" placeholder='{"patterns":["müde","schlaf"]}'></textarea>
+    </div>
+    <div class="field"><label>Action-Typ</label>
+      <select id="m-action" onchange="updateActionHint()">
+        <option value="create_suggestion">create_suggestion</option>
+        <option value="notify">notify</option>
+        <option value="run_plugin">run_plugin</option>
+        <option value="set_reminder">set_reminder</option>
+      </select>
+    </div>
+    <div class="field"><label>Action-Data (JSON) <span id="action-hint" style="color:var(--accent)"></span></label>
+      <textarea id="m-action-data" placeholder='{"title":"😴 Pause?","body":"Du hast müde erwähnt..."}'></textarea>
+    </div>
+    <div class="field"><label>Cooldown (Sekunden)</label><input id="m-cooldown" type="number" value="3600"></div>
+    <div class="btn-row">
+      <button class="btn ok" onclick="save()">💾 Speichern</button>
+      <button class="btn danger" onclick="del()">🗑 Löschen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentName = null;
+const HINTS = {
+  trigger: {
+    turn_contains: '→ {"patterns":["müde","schlaf"]}',
+    suggestion_kind: '→ {"kinds":["mood_shift","milestone"]}',
+    time: '→ {"daily_at":"07:00"}',
+    manual: '→ {} (kein Trigger-Match)',
+  },
+  action: {
+    create_suggestion: '→ {"title":"...","body":"...","kind":"reminder","score":0.7}',
+    notify: '→ {"title":"...","body":"..."}',
+    run_plugin: '→ {"plugin":"zaehl_woerter","args":{"text":"..."}}',
+    set_reminder: '→ {"text":"...","when":"2026-05-15T18:00:00"}',
+  },
+};
+function updateTriggerHint() {
+  document.getElementById('trigger-hint').textContent =
+    HINTS.trigger[document.getElementById('m-trigger').value] || '';
+}
+function updateActionHint() {
+  document.getElementById('action-hint').textContent =
+    HINTS.action[document.getElementById('m-action').value] || '';
+}
+updateTriggerHint(); updateActionHint();
+
+const EXAMPLES = {
+  muede: {
+    name: 'break_when_tired',
+    description: 'Schlägt Pause vor wenn User müde erwähnt',
+    trigger: 'turn_contains',
+    trigger_data: {patterns:['müde','schlafen','erschöpft','kaputt']},
+    action: 'create_suggestion',
+    action_data: {title:'😴 Pause überlegen?',
+                   body:'Du hast gerade "müde/schlafen/erschöpft" erwähnt. 25 Minuten Pause? Pomodoro?',
+                   kind:'wellness', score:0.7},
+    cooldown: 7200,
+  },
+  morgen: {
+    name: 'morning_brief',
+    description: 'Tagesbrief-Reminder um 7:00',
+    trigger: 'time',
+    trigger_data: {daily_at:'07:00'},
+    action: 'create_suggestion',
+    action_data: {title:'🌅 Guten Morgen',
+                   body:'Soll ich deinen Tagesbrief vorbereiten? @brief im Chat eingeben.',
+                   kind:'daily', score:0.8},
+    cooldown: 60000,
+  },
+  rechnung: {
+    name: 'rechnung_reminder',
+    description: 'Setzt Reminder wenn User "rechnung" erwähnt',
+    trigger: 'turn_contains',
+    trigger_data: {patterns:['rechnung','quittung','beleg']},
+    action: 'set_reminder',
+    action_data: {text:'Rechnung verarbeiten: in Steuerbox ablegen'},
+    cooldown: 3600,
+  },
+  milestone: {
+    name: 'milestone_celebrate',
+    description: 'Toast wenn Milestone-Proactive entsteht',
+    trigger: 'suggestion_kind',
+    trigger_data: {kinds:['milestone']},
+    action: 'notify',
+    action_data: {title:'🎉 Meilenstein!',
+                   body:'NOVA hat einen Milestone erkannt — schau in /proactive/page'},
+    cooldown: 60,
+  },
+};
+function loadExample(key) {
+  const e = EXAMPLES[key];
+  if (!e) return;
+  document.getElementById('m-name').value = e.name;
+  document.getElementById('m-desc').value = e.description;
+  document.getElementById('m-trigger').value = e.trigger;
+  document.getElementById('m-trigger-data').value = JSON.stringify(e.trigger_data, null, 2);
+  document.getElementById('m-action').value = e.action;
+  document.getElementById('m-action-data').value = JSON.stringify(e.action_data, null, 2);
+  document.getElementById('m-cooldown').value = e.cooldown;
+  updateTriggerHint(); updateActionHint();
+}
+
+async function load() {
+  const r = await fetch('/macros', {headers:{Accept:'application/json'}});
+  const j = await r.json();
+  const list = document.getElementById('macros-list');
+  if (!j.macros || j.macros.length === 0) {
+    list.innerHTML = '<div class="empty">Noch keine Macros. Klick auf ein Beispiel rechts.</div>';
+    return;
+  }
+  list.innerHTML = j.macros.map(m =>
+    '<div class="macro-item' + (m.name===currentName?' active':'') + '" onclick="selectMacro(\''+m.name+'\')">'+
+    '<div class="name">' + (m.enabled?'':'🔇 ') + m.name + '</div>' +
+    '<div class="meta">' + m.trigger_kind + ' → ' + m.action_kind + ' · ' +
+    (m.fire_count||0) + ' fires</div></div>'
+  ).join('');
+}
+
+async function selectMacro(name) {
+  const r = await fetch('/macros', {headers:{Accept:'application/json'}});
+  const j = await r.json();
+  const m = (j.macros||[]).find(x => x.name === name);
+  if (!m) return;
+  currentName = name;
+  document.getElementById('m-name').value = m.name;
+  document.getElementById('m-desc').value = m.description || '';
+  document.getElementById('m-trigger').value = m.trigger_kind;
+  document.getElementById('m-trigger-data').value = JSON.stringify(m.trigger_data, null, 2);
+  document.getElementById('m-action').value = m.action_kind;
+  document.getElementById('m-action-data').value = JSON.stringify(m.action_data, null, 2);
+  document.getElementById('m-cooldown').value = m.cooldown_sec || 3600;
+  document.getElementById('editor-title').textContent = '📝 ' + name;
+  updateTriggerHint(); updateActionHint();
+  await load();
+}
+
+function newMacro() {
+  currentName = null;
+  document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+  document.getElementById('m-cooldown').value = '3600';
+  document.getElementById('editor-title').textContent = '📝 Neues Macro';
+}
+
+async function save() {
+  let td = {}, ad = {};
+  try { td = JSON.parse(document.getElementById('m-trigger-data').value || '{}'); }
+  catch(e) { alert('Trigger-JSON ungueltig: ' + e); return; }
+  try { ad = JSON.parse(document.getElementById('m-action-data').value || '{}'); }
+  catch(e) { alert('Action-JSON ungueltig: ' + e); return; }
+  const body = {
+    name: document.getElementById('m-name').value.trim(),
+    description: document.getElementById('m-desc').value.trim(),
+    trigger_kind: document.getElementById('m-trigger').value,
+    trigger_data: td,
+    action_kind: document.getElementById('m-action').value,
+    action_data: ad,
+    cooldown_sec: parseInt(document.getElementById('m-cooldown').value || '3600'),
+    enabled: true,
+  };
+  const r = await fetch('/macros/save', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j = await r.json();
+  if (j.error) { alert('❌ ' + j.error); return; }
+  currentName = j.name;
+  await load();
+  alert('✅ Gespeichert');
+}
+
+async function del() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) return;
+  if (!confirm('Macro "' + name + '" löschen?')) return;
+  const r = await fetch('/macros/' + name, {method:'DELETE'});
+  const j = await r.json();
+  if (j.ok) { newMacro(); await load(); }
+}
+
+load();
+</script></body></html>

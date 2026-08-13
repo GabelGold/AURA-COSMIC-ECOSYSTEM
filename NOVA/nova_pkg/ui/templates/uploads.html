@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Uploads</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--err:#ff6080;--ok:#44dd88;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1200px;margin:0 auto}
+h1{margin:0 0 8px;font-size:24px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.nav{display:flex;gap:8px}
+.nav a, .nav button{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2);cursor:pointer}
+.nav a:hover, .nav button:hover{background:rgba(136,170,255,0.2)}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;background:rgba(136,170,255,0.08);color:var(--fg);border:1px solid rgba(136,170,255,0.2);border-radius:14px;font-size:12px;cursor:pointer}
+.filter-btn.active{background:rgba(136,170,255,0.3);color:var(--accent);border-color:var(--accent)}
+.dz{border:2px dashed rgba(136,170,255,0.4);border-radius:14px;padding:30px;text-align:center;color:var(--muted);margin-bottom:20px;cursor:pointer;transition:all 0.2s}
+.dz:hover, .dz.over{background:rgba(136,170,255,0.05);border-color:var(--accent)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.item{background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.item h3{margin:0;font-size:14px;font-weight:500;color:#e0e6f8;word-break:break-all}
+.meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.kind-badge{display:inline-block;padding:2px 8px;background:rgba(136,170,255,0.15);color:var(--accent);border-radius:10px;font-size:11px}
+.actions{display:flex;gap:6px;margin-top:8px}
+.actions button, .actions a{flex:1;padding:5px 8px;background:rgba(136,170,255,0.08);color:var(--accent);border:1px solid rgba(136,170,255,0.2);border-radius:6px;font-size:11px;cursor:pointer;text-decoration:none;text-align:center}
+.actions .del{background:rgba(255,96,128,0.08);color:var(--err);border-color:rgba(255,96,128,0.2)}
+.actions button:hover{background:rgba(136,170,255,0.2)}
+.empty{text-align:center;padding:60px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="hdr">
+  <div><h1>📎 Uploads</h1><p style="color:var(--muted);font-size:12px;margin:0" id="info">…</p></div>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/search?type=uploads">🔍 Suche</a>
+  </div>
+</div>
+
+<div class="dz" id="dropzone" onclick="document.getElementById('fileinput').click()">
+  📁 Dateien hierher ziehen oder klicken zum Hochladen<br>
+  <span style="font-size:11px">PDF · DOCX · XLSX · Bilder · Code · Text · max 50 MB</span>
+  <input type="file" id="fileinput" multiple style="display:none">
+</div>
+
+<div class="filters" id="filters">
+  <button class="filter-btn active" data-kind="">Alle</button>
+  <button class="filter-btn" data-kind="text">📄 Text</button>
+  <button class="filter-btn" data-kind="code">💻 Code</button>
+  <button class="filter-btn" data-kind="pdf">📕 PDF</button>
+  <button class="filter-btn" data-kind="image">🖼️ Bild</button>
+  <button class="filter-btn" data-kind="office">📊 Office</button>
+  <button class="filter-btn" data-kind="archive">📦 Archiv</button>
+</div>
+
+<div id="list" class="list"></div>
+
+<script>
+let currentKind = '';
+async function load() {
+  document.getElementById('info').textContent = 'Lade…';
+  const url = '/uploads' + (currentKind ? '?kind='+currentKind : '');
+  const r = await fetch(url, {headers:{Accept:'application/json'}});
+  const j = await r.json();
+  document.getElementById('info').textContent = j.count + ' Uploads gesamt';
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  if (!j.uploads || j.uploads.length === 0) {
+    list.innerHTML = '<div class="empty">Noch keine Uploads. Datei ziehen!</div>';
+    return;
+  }
+  for (const u of j.uploads) {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <span class="kind-badge">${iconForKind(u.kind)} ${u.kind}</span>
+      <h3>${u.filename}</h3>
+      <div class="meta"><span>${fmtBytes(u.size_bytes)}</span><span>${u.created_at.slice(0,16).replace('T',' ')}</span></div>
+      ${u.description ? '<div style="font-size:12px;color:#a0b0d0">'+u.description.slice(0,120)+'</div>' : ''}
+      <div class="actions">
+        <a href="/upload/${u.id}/raw" target="_blank">⬇ Download</a>
+        <button onclick="askAbout('${u.id}','${u.filename.replace(/'/g,"\\'")}')">💬 Frag</button>
+        ${u.kind === 'image' ? '<button onclick="doOCR(\''+u.id+'\',\''+u.filename.replace(/'/g,"\\'")+'\')">🧠 OCR</button>' : ''}
+        <button class="del" onclick="del('${u.id}','${u.filename.replace(/'/g,"\\'")}')">🗑</button>
+      </div>`;
+    list.appendChild(el);
+  }
+}
+
+function iconForKind(k){return{text:'📄',code:'💻',pdf:'📕',image:'🖼️',office:'📊',archive:'📦',binary:'📁'}[k]||'📎';}
+function fmtBytes(b){if(!b)return'0 B';if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';if(b<1073741824)return(b/1048576).toFixed(1)+' MB';return(b/1073741824).toFixed(2)+' GB';}
+
+async function del(id, name) {
+  if (!confirm('"' + name + '" wirklich löschen?')) return;
+  const r = await fetch('/upload/' + id, {method:'DELETE'});
+  const j = await r.json();
+  if (j.ok) load();
+  else alert(j.error || 'Fehler');
+}
+
+function askAbout(id, name) {
+  const q = prompt('Was willst du über "' + name + '" wissen?');
+  if (!q) return;
+  // Open chat with prefilled message
+  window.location.href = '/?file=' + id + '&q=' + encodeURIComponent(q);
+}
+
+async function doOCR(id, name) {
+  document.getElementById('info').textContent = '🧠 OCR läuft für "' + name + '"…';
+  try {
+    const r = await fetch('/upload/' + id + '/ocr', {method: 'POST'});
+    const j = await r.json();
+    if (j.ok) {
+      alert('🧠 OCR fertig (' + j.language + ', ' + j.char_count + ' Zeichen):\n\n' + j.text);
+      load();
+    } else {
+      alert('⚠️ OCR-Fehler: ' + (j.error || 'unbekannt'));
+    }
+  } catch (e) {
+    alert('⚠️ ' + e);
+  }
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentKind = btn.dataset.kind;
+    load();
+  };
+});
+
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('fileinput');
+fi.onchange = () => upload(fi.files);
+dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
+dz.ondragleave = e => dz.classList.remove('over');
+dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); upload(e.dataTransfer.files); };
+
+async function upload(files) {
+  for (const f of files) {
+    const fd = new FormData(); fd.append('file', f);
+    document.getElementById('info').textContent = 'Lade hoch: ' + f.name;
+    const r = await fetch('/upload', {method:'POST', body:fd});
+    const j = await r.json();
+    if (j.error) alert(j.error);
+  }
+  load();
+}
+
+load();
+</script></body></html>

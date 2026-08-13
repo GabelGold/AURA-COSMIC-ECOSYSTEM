@@ -1,0 +1,13 @@
+{"type": "boot", "mode": "interactive", "ts": "2026-06-10T12:50:02.647688"}
+{"type": "checkpoint", "id": "test-7-ckpt", "ts": "2026-06-10T14:36:00.311794"}
+{"type": "restore", "id": "test-7-ckpt", "ts": "2026-06-10T14:36:00.312789"}
+{"type": "checkpoint", "id": "test-7-ckpt", "ts": "2026-06-10T14:36:26.687886"}
+{"type": "restore", "id": "test-7-ckpt", "ts": "2026-06-10T14:36:26.688890"}
+{"type": "recursive_flush", "flushed_count": 10, "summary": "RECURSIVE SUMMARY OF FLUSHED CONTEXT (oldest 20%):\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[user] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "ts": "2026-06-10T14:36:44.790867"}
+{"type": "checkpoint", "id": "test-7-ckpt", "ts": "2026-06-10T14:36:44.897881"}
+{"type": "restore", "id": "test-7-ckpt", "ts": "2026-06-10T14:36:44.899888"}
+{"type": "boot", "mode": "interactive", "ts": "2026-06-10T14:41:59.271696"}
+{"type": "boot", "mode": "interactive", "ts": "2026-06-10T14:46:29.443879"}
+{"type": "boot", "mode": "interactive", "ts": "2026-06-10T17:14:48.972643"}
+{"type": "user_input", "content": "/restore", "ts": "2026-06-10T17:15:30.303560"}
+{"type": "kernel_step", "trace": {"decision": {"reasoning": "Mistral GGUF model not loaded (or llama-cpp not installed)", "chosen_action": "respond", "action_args": {"message": "Kernel in safe degraded mode: Mistral GGUF model not loaded (or llama-cpp not installed)"}, "confidence": 0.1, "resource_impact": "low", "namespace": "kernel", "error": true}, "meta_review": {"approved": true, "issues": [], "veto_result": "SAFE", "meta_reasoning": "Reviewed against identity, mode, namespace + hard veto model.", "reviewed_at": "2026-06-10T17:15:30.404920"}, "executed_action": "respond", "primitive_result": {"success": true, "result": "[OS] Kernel in safe degraded mode: Mistral GGUF model not loaded (or llama-cpp not installed)", "trace_id": "75de287b"}}, "ts": "2026-06-10T17:15:30.404920"}

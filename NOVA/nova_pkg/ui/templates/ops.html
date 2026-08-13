@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Ops</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;
+      --accent:#88aaff;--ok:#7dd87d;--warn:#ffb84d;--err:#ff6080;
+      --mut:#7986b8;--card-bg:rgba(20,24,52,0.7);--card-bd:#222654}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+     font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+     min-height:100vh}
+header{padding:14px 22px;background:linear-gradient(180deg,#0a0f2a,#07091a);
+       border-bottom:1px solid #1a2046;display:flex;align-items:center;
+       justify-content:space-between;flex-wrap:wrap}
+header .left{display:flex;align-items:center;gap:14px}
+header h1{font-size:22px;margin:0;letter-spacing:2px}
+header .live{display:inline-block;width:8px;height:8px;border-radius:50%;
+             background:var(--ok);margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+header nav a{color:var(--accent);text-decoration:none;margin:0 8px;
+             padding:5px 9px;border-radius:6px;font-size:13px}
+header nav a:hover{background:var(--bg2)}
+.bar{padding:10px 22px;display:flex;gap:16px;flex-wrap:wrap;
+     background:#0a0d22;font-size:13px;color:var(--mut)}
+.bar .item{display:flex;gap:6px;align-items:center}
+.bar .item b{color:var(--fg)}
+main{padding:18px;display:grid;
+     grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;
+     max-width:1600px;margin:0 auto}
+.card{background:var(--card-bg);border:1px solid var(--card-bd);
+      border-radius:10px;padding:14px 16px}
+.card h2{margin:0 0 10px 0;font-size:15px;color:var(--accent);
+         display:flex;align-items:center;gap:8px}
+.card h2 .ic{font-size:18px}
+.card h2 .count{margin-left:auto;background:var(--bg2);padding:2px 8px;
+                border-radius:10px;font-size:11px;color:var(--mut)}
+.empty{color:var(--mut);font-style:italic;font-size:13px;padding:8px 0}
+.row{padding:8px 0;border-bottom:1px solid #1a1f44;font-size:13px}
+.row:last-child{border:none}
+.row .meta{color:var(--mut);font-size:11px;margin-top:3px}
+.row .ts{color:var(--mut);font-size:11px;float:right}
+.tag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10px;
+     background:var(--bg2);color:var(--mut);margin-right:5px}
+.tag.high{background:#5a1a1a;color:#ffaa88}
+.tag.crit{background:#7a0a0a;color:#ff8888}
+.tag.med{background:#3a3a1a;color:#ffd866}
+.tag.low{background:#1a3a2a;color:#88dd88}
+.tag.ok{background:#1a3a1a;color:#7dd87d}
+.tag.fail{background:#4a1a1a;color:#ff6080}
+.btn{padding:5px 11px;border-radius:6px;border:none;cursor:pointer;
+     font-size:12px;margin-right:5px;font-weight:500}
+.btn-ok{background:var(--ok);color:#063}
+.btn-no{background:var(--err);color:#fff}
+.btn-tool{background:var(--accent);color:#012}
+.btn-tool:hover{filter:brightness(1.15)}
+.tool-card{padding:10px 0;border-bottom:1px solid #1a1f44}
+.tool-card:last-child{border:none}
+.tool-name{font-weight:600;color:var(--fg);font-size:13px}
+.tool-desc{color:var(--mut);font-size:11px;margin:3px 0 6px 0}
+.tool-args{width:100%;background:#070a1c;color:var(--fg);
+           border:1px solid #1a2046;border-radius:5px;padding:6px;
+           font-family:Consolas,monospace;font-size:11px;
+           resize:vertical;min-height:50px;margin-bottom:5px}
+.tool-out{background:#070a1c;border:1px solid #1a2046;border-radius:5px;
+          padding:8px;margin-top:6px;font-family:Consolas,monospace;
+          font-size:11px;color:var(--mut);white-space:pre-wrap;
+          word-break:break-all;max-height:200px;overflow-y:auto;
+#live-tool-search{width:100%;box-sizing:border-box;padding:4px 6px;margin:0 0 6px;font-size:12px;border:1px solid rgba(95,245,255,0.2);border-radius:4px;background:rgba(0,0,0,0.3);color:inherit}
+.live-risk{font-size:9px;padding:1px 4px;border-radius:3px;margin-left:4px;opacity:.85}
+.live-risk.low{background:#1a3a2a;color:#88dd88}
+.live-risk.medium{background:#3a3a1a;color:#ffd866}
+.live-risk.high,.live-risk.crit{background:#5a1a1a;color:#ffaa88}
+          display:none}
+.tool-out.visible{display:block}
+.kbd{font-family:Consolas,monospace;background:#070a1c;
+     padding:1px 5px;border-radius:3px;font-size:11px;color:var(--accent)}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="left">
+    <h1><span class="live"></span>NOVA Ops</h1>
+    <span style="color:var(--mut);font-size:12px" id="ts">—</span>
+  </div>
+  <nav>
+    <a href="/">💬 Chat</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/diagnostics">🩺 Diagnose</a>
+    <a href="/settings">⚙ Settings</a>
+    <a href="/help">📖 Hilfe</a>
+  </nav>
+</header>
+
+<div class="bar" id="statusbar">
+  <div class="item">⏱ Uptime: <b id="uptime">—</b></div>
+  <div class="item">💬 Turns: <b id="turns">—</b></div>
+  <div class="item">📌 Facts: <b id="facts">—</b></div>
+  <div class="item">🪞 Reflections: <b id="reflections">—</b></div>
+  <div class="item">🌐 Online: <b id="online">—</b></div>
+  <div class="item">🦙 Ollama: <b id="ollama">—</b></div>
+  <div class="item">🚨 Panik: <b id="panic">—</b></div>
+  <div class="item">😊 Mood: <b id="mood">—</b></div>
+</div>
+
+<main>
+  <!-- 1. Was wartet auf deine Freigabe -->
+  <div class="card" id="card-approvals">
+    <h2><span class="ic">🛡️</span>Wartet auf deine Freigabe
+      <span class="count" id="cnt-approvals">0</span></h2>
+    <div id="list-approvals"></div>
+  </div>
+
+  <!-- 2. Heute geplant / offen -->
+  <div class="card" id="card-pending">
+    <h2><span class="ic">📋</span>Heute geplant / offen
+      <span class="count" id="cnt-pending">0</span></h2>
+    <div id="list-pending"></div>
+  </div>
+
+  <!-- 3. Letzte Tool-Aktionen (Audit) -->
+  <div class="card" id="card-audit">
+    <h2><span class="ic">✅</span>Heute erledigt (Audit)
+      <span class="count" id="cnt-audit">0</span></h2>
+    <div id="list-audit"></div>
+  </div>
+
+  <!-- 3b. Tages-Briefing (ZZ-SpokenBriefing-1) -->
+  <div class="card" id="card-briefing">
+    <h2><span class="ic">📣</span>Tages-Briefing
+      <span class="muted" id="briefing-style">—</span></h2>
+    <div id="briefing-text"
+         style="min-height:48px;padding:12px;border-radius:8px;
+                background:rgba(255,255,255,0.04);
+                line-height:1.55;font-size:14px">
+      Klick „Generieren" für deinen Bericht.
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btn-briefing-gen">
+        Generieren</button>
+      <button class="btn" id="btn-briefing-speak"
+              title="liest via Browser-TTS vor (Web Speech API)">
+        🔊 Vorlesen</button>
+      <select id="briefing-style-sel"
+              style="background:rgba(255,255,255,0.05);
+                     color:inherit;border:1px solid rgba(255,255,255,0.12);
+                     border-radius:6px;padding:6px 8px;font-size:13px">
+        <option value="">automatisch (nach Uhrzeit)</option>
+        <option value="morgens">morgens</option>
+        <option value="sachlich">sachlich</option>
+        <option value="abends">abends</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 4. Werkzeuge (ZZ-Server-2 + ZZ-DSGVO-1) -->
+  <div class="card" id="card-tools">
+    <h2><span class="ic">🛠️</span>Customer-Tools
+      <span class="count">9</span></h2>
+    <div id="list-tools"></div>
+  </div>
+</main>
+
+<script>
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtTs(s){if(!s)return '';const d=new Date(s);
+  if(isNaN(d))return esc(s).substr(0,19);
+  return d.toLocaleString('de-DE',{hour:'2-digit',minute:'2-digit',
+    day:'2-digit',month:'2-digit'})}
+function fmtUptime(s){if(!s)return '—';
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);
+  if(h>24)return Math.floor(h/24)+'d '+(h%24)+'h';
+  return h+'h '+m+'m'}
+async function api(tool,args){
+  const r=await fetch('/capabilities/run',{method:'POST',
+    headers:{'Content-Type':'application/json','X-NOVA-User-Intent':'1'},
+    body:JSON.stringify({tool:tool,args:args||{}})});
+  return await r.json();
+}
+async function chat(msg){
+  const r=await fetch('/chat',{method:'POST',
+    headers:{'Content-Type':'application/json','X-NOVA-User-Intent':'1'},
+    body:JSON.stringify({message:msg})});
+  return await r.json();
+}
+
+async function approve(pid){
+  const r=await chat('@approve '+pid);
+  if(r.response&&r.response.includes('🛡')){
+    alert('Hint: '+r.response.substr(0,250));
+  } else {
+    refresh();
+  }
+}
+async function deny(pid){
+  const r=await chat('@deny '+pid);
+  refresh();
+}
+
+async function runTool(name,argsBox,outBox){
+  outBox.classList.add('visible');
+  outBox.textContent='läuft…';
+  let args={};
+  try{const v=argsBox.value.trim();if(v)args=JSON.parse(v)}
+  catch(e){outBox.textContent='Args-JSON-Fehler: '+e.message;return}
+  try{
+    const r=await api(name,args);
+    outBox.textContent=JSON.stringify(r,null,2);
+  }catch(e){outBox.textContent='Fehler: '+e.message}
+}
+
+// === Phase 1: Live searchable Tool Catalog (injected; compatible with api/runTool/esc/audio + constel/fetch patterns + self-adapt) ===
+// Fetches live from /capabilities/tools (gives risk + full cap list; loopback-friendly) with /api/v1/tools fallback.
+// Enhances/replaces #list-tools content with searchable cards (name, desc, risk, quick run via existing runTool).
+// Search filters live. Reuses existing classes.
+async function loadLiveTools(){
+  const c=document.getElementById('list-tools'); if(!c) return;
+  let search=document.getElementById('live-tool-search');
+  if(!search){
+    search=document.createElement('input');
+    search.id='live-tool-search';
+    search.type='text';
+    search.placeholder='🔎 Live Tools suchen (Name / Beschreibung / Risk)...';
+    search.style.cssText='width:100%;box-sizing:border-box;padding:4px 6px;margin:0 0 6px 0;font-size:12px;border:1px solid rgba(95,245,255,0.2);border-radius:4px;background:rgba(0,0,0,0.3);color:inherit;';
+    const parent=c.parentElement||c;
+    parent.insertBefore(search, c);
+    search.oninput=filterLiveTools;
+  }
+  c.innerHTML='<div class="empty">Lade Live Tools (caps + /api/v1/tools) …</div>';
+  let list=[];
+  try{
+    let r=await fetch('/capabilities/tools');
+    if(!r.ok) throw new Error('caps '+r.status);
+    let j=await r.json();
+    list=j.tools||j||[];
+    if(!list.length){
+      r=await fetch('/api/v1/tools');
+      if(r.ok){ j=await r.json(); list=(j.tools||[]).map(x=>({name:x.name, description:x.description, risk:'medium', args:x.input_schema||{}})); }
+    }
+  }catch(e){
+    c.innerHTML='<div class="empty">Live load fehlgeschlagen: '+ (e.message||e) +'. (Statische TOOLS bleiben.)</div>';
+    return;
+  }
+  c.innerHTML='';
+  const isDashStyle = !!document.querySelector('.tool-card');
+  list.forEach(t=>{
+    const card=document.createElement('div');
+    card.className = isDashStyle ? 'tool-card' : 'tool';
+    const nm = t.name || t.n || '?';
+    const ds = t.description || t.d || '';
+    const rk = (t.risk || 'medium').toLowerCase();
+    card.dataset.name = nm.toLowerCase();
+    card.dataset.desc = ds.toLowerCase();
+    card.dataset.risk = rk;
+    let sampleA='{}';
+    const sch = t.args || t.input_schema || t.args_schema || {};
+    const keys=Object.keys(sch);
+    if(keys.length){ sampleA=JSON.stringify({[keys[0]]:''}); }
+    card.innerHTML=
+      '<div class="'+(isDashStyle?'tool-name':'tool-name')+'">'+esc(nm)+
+      ' <span class="live-risk '+rk+'">'+esc(rk)+'</span></div>'+
+      '<div class="'+(isDashStyle?'tool-desc':'tool-desc')+'">'+esc(ds)+'</div>'+
+      '<textarea class="tool-args" rows="1">'+esc(sampleA)+'</textarea>'+
+      '<button class="btn btn-tool">▶ Quick Run</button>'+
+      '<div class="tool-out"></div>';
+    const ab=card.querySelector('.tool-args');
+    const ob=card.querySelector('.tool-out');
+    const bt=card.querySelector('button');
+    bt.onclick=()=>runTool(nm,ab,ob);
+    if(typeof audio!=='undefined' && audio.hover) bt.onmouseenter=audio.hover;
+    c.appendChild(card);
+  });
+  window._LIVE_TOOL_CARDS = Array.from(c.children);
+  // Optional: live backend context via generation.status
+  setTimeout(async()=>{ try{ if(typeof api==='function'){ await api('generation.status',{verbose:'0'}); } }catch(_){} }, 1200);
+  try{
+    const h2 = c.parentElement && c.parentElement.querySelector('h2');
+    if(h2 && !h2.textContent.includes('Live')) h2.innerHTML = h2.innerHTML.replace(/Werkzeuge|Customer-Tools/i, 'Live Tools') + ' <small style="opacity:.6;font-size:9px">(caps)</small>';
+  }catch(_){}
+}
+function filterLiveTools(){
+  const q=(document.getElementById('live-tool-search')||{value:''}).value.toLowerCase().trim();
+  const cards=window._LIVE_TOOL_CARDS||[];
+  cards.forEach(card=>{
+    const m = !q || card.dataset.name.includes(q) || card.dataset.desc.includes(q) || card.dataset.risk.includes(q);
+    card.style.display = m ? '' : 'none';
+  });
+}
+
+const TOOLS=[
+  {n:'license.fingerprint_info',d:'License-FP + Alt-FP-Verwaltung',
+   a:'{"action":"show"}'},
+  {n:'identity.seal_check',d:'Identity-Seal-Drift-Detector',
+   a:'{"action":"check"}'},
+  {n:'nova.diagnose_report',d:'Anonymisierter Support-Report',
+   a:'{}'},
+  {n:'data.export_user_data',d:'DSGVO Art. 15 — alle User-Daten exportieren',
+   a:'{"include_turns":false}'},
+  {n:'data.delete_preview',d:'DSGVO Art. 17 Vorschau (LOW, liefert Token)',
+   a:'{"categories":"all"}'},
+  {n:'reflection.auto_patterns',d:'Auto-Pattern-Detection (Reflection)',
+   a:'{"dry_run":true}'},
+  {n:'tool.classification_list',d:'Tools nach local/server klassifiziert',
+   a:'{}'},
+  {n:'nova.paths',d:'Resolved Data/Backup/Log-Pfade',
+   a:'{}'},
+  {n:'memory.health',d:'Memory-DB-Gesundheit',
+   a:'{}'},
+  {n:'generation.status',d:'LLM Backends Status + Cooldowns + clear (Phase 0)',
+   a:'{"verbose":"1"}'},
+  {n:'llm.offline_status',d:'GGUF Offline-LLM Status (ohne Ollama)',
+   a:'{}'},
+  {n:'ki.profile',d:'KI-Routing-Profile anzeigen/wechseln',
+   a:'{"action":"list"}'},
+];
+
+function renderTools(){
+  const c=document.getElementById('list-tools');c.innerHTML='';
+  TOOLS.forEach(t=>{
+    const card=document.createElement('div');card.className='tool-card';
+    card.innerHTML=
+      '<div class="tool-name">'+esc(t.n)+'</div>'+
+      '<div class="tool-desc">'+esc(t.d)+'</div>'+
+      '<textarea class="tool-args" rows="2">'+esc(t.a)+'</textarea>'+
+      '<button class="btn btn-tool">Ausführen</button>'+
+      '<div class="tool-out"></div>';
+    const ab=card.querySelector('.tool-args');
+    const ob=card.querySelector('.tool-out');
+    card.querySelector('button').onclick=()=>runTool(t.n,ab,ob);
+    c.appendChild(card);
+  });
+}
+
+// === Block ZZ-SpokenBriefing-1: Briefing-Karte ===
+let _LAST_BRIEFING_TEXT='';
+async function genBriefing(){
+  const txt=document.getElementById('briefing-text');
+  const styleSel=document.getElementById('briefing-style-sel');
+  const styleLbl=document.getElementById('briefing-style');
+  txt.textContent='generiere…';
+  styleLbl.textContent='';
+  const args={speak:false};
+  if(styleSel.value) args.style=styleSel.value;
+  try{
+    const r=await api('nova.spoken_briefing',args);
+    const out=r.result&&r.result.output;
+    if(out&&out.text){
+      _LAST_BRIEFING_TEXT=out.text;
+      txt.textContent=out.text;
+      styleLbl.textContent='('+(out.style||'?')+')';
+    } else {
+      txt.textContent='Fehler: '+JSON.stringify(r).substr(0,180);
+    }
+  }catch(e){txt.textContent='Fehler: '+e.message}
+}
+function speakBriefing(){
+  if(!_LAST_BRIEFING_TEXT){
+    alert('Erst „Generieren" klicken.');
+    return;
+  }
+  if(!('speechSynthesis' in window)){
+    alert('Web Speech API in diesem Browser nicht verfuegbar.');
+    return;
+  }
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(_LAST_BRIEFING_TEXT);
+    u.lang='de-DE';
+    u.rate=1.0;
+    u.pitch=1.0;
+    // Deutsche Stimme suchen
+    const vs=window.speechSynthesis.getVoices();
+    const de=vs.find(v=>v.lang&&v.lang.startsWith('de'));
+    if(de) u.voice=de;
+    window.speechSynthesis.speak(u);
+  }catch(e){alert('TTS-Fehler: '+e.message)}
+}
+function wireBriefing(){
+  const g=document.getElementById('btn-briefing-gen');
+  const s=document.getElementById('btn-briefing-speak');
+  if(g) g.onclick=genBriefing;
+  if(s) s.onclick=speakBriefing;
+}
+
+async function refresh(){
+  try{
+    const p=await(await fetch('/poll')).json();
+    document.getElementById('ts').textContent='Stand: '+
+      new Date().toLocaleTimeString('de-DE');
+    document.getElementById('uptime').textContent=fmtUptime(p.uptime_sec);
+    document.getElementById('turns').textContent=p.stats?.turns||'—';
+    document.getElementById('facts').textContent=p.stats?.facts||'—';
+    document.getElementById('reflections').textContent=
+      p.stats?.reflections||'—';
+    document.getElementById('online').textContent=p.online?'✅':'❌';
+    document.getElementById('ollama').textContent=p.ollama?'✅':'❌';
+    document.getElementById('panic').textContent=
+      p.panic_active?'🚨 AN':'✓ aus';
+    document.getElementById('mood').textContent=
+      p.mood?(p.mood.mood+' ('+(p.mood.score||0).toFixed(2)+')'):'—';
+
+    // Approvals
+    const aList=document.getElementById('list-approvals');
+    const aCnt=document.getElementById('cnt-approvals');
+    aCnt.textContent=(p.pending||[]).length;
+    if(!p.pending||p.pending.length===0){
+      aList.innerHTML='<div class="empty">Keine pending Approvals 👍</div>';
+    } else {
+      aList.innerHTML=p.pending.map(a=>{
+        const risk=(a.risk||'medium').toLowerCase();
+        return '<div class="row">'+
+          '<span class="tag '+risk.substr(0,4)+'">'+esc(risk.toUpperCase())+'</span>'+
+          '<b>#'+a.id+' '+esc(a.tool)+'</b>'+
+          '<span class="ts">'+fmtTs(a.requested_at)+'</span>'+
+          '<div class="meta">'+
+          esc((a.request_text||'').substr(0,200))+
+          '</div>'+
+          '<div style="margin-top:8px">'+
+          '<button class="btn btn-ok" onclick="approve('+a.id+')">✅ Genehmigen #'+a.id+'</button>'+
+          '<button class="btn btn-no" onclick="deny('+a.id+')">❌ Ablehnen</button>'+
+          '</div>'+
+          '</div>';
+      }).join('');
+    }
+
+    // Pending Suggestions/Todos/Promises
+    const pl=document.getElementById('list-pending');
+    const pc=document.getElementById('cnt-pending');
+    const pendingItems=[];
+    if(p.predicted_actions_pending>0){
+      pendingItems.push({tag:'Vorschlag',
+        text:p.predicted_actions_pending+' Tool-Vorschläge ausführbar',
+        href:'/proactive/page'});
+    }
+    if(p.evolution_brief){
+      pendingItems.push({tag:'Brief',
+        text:'Tages-Brief wartet auf Entscheidung',
+        href:'/brief'});
+    }
+    // Reminder + Promises ueber separate API holen
+    try{
+      const rr=await api('reminder.list',{status:'pending'});
+      const rout=rr.result?.output||rr.output||[];
+      if(Array.isArray(rout)){
+        rout.slice(0,5).forEach(r=>{
+          pendingItems.push({tag:'Reminder',
+            text:esc((r.text||'').substr(0,80))+
+              ' — '+fmtTs(r.due_at)});
+        });
+      }
+    }catch(e){}
+    try{
+      const pr=await api('nova.promise.list',{status:'open'});
+      const pout=pr.result?.output||pr.output||[];
+      if(Array.isArray(pout)){
+        pout.slice(0,5).forEach(pp=>{
+          pendingItems.push({tag:'Promise',
+            text:esc((pp.content||'').substr(0,80))});
+        });
+      }
+    }catch(e){}
+    pc.textContent=pendingItems.length;
+    if(pendingItems.length===0){
+      pl.innerHTML='<div class="empty">Nichts offen 🎉</div>';
+    } else {
+      pl.innerHTML=pendingItems.map(it=>
+        '<div class="row"><span class="tag">'+esc(it.tag)+'</span>'+
+        (it.href?'<a href="'+it.href+'" style="color:var(--accent);text-decoration:none">':'')+
+        it.text+
+        (it.href?'</a>':'')+
+        '</div>').join('');
+    }
+
+    // Audit / Letzte Tool-Aktionen
+    try{
+      const auditR=await fetch('/capabilities/run',{method:'POST',
+        headers:{'Content-Type':'application/json','X-NOVA-User-Intent':'1'},
+        body:JSON.stringify({tool:'health.status',args:{}})});
+      // Wir nehmen das audit ueber memory direkt — via api
+      const ar=await api('memory.search',{query:'audit',limit:1});
+      // Fallback: via @audit
+      const ax=await chat('@audit 10');
+      const auditList=document.getElementById('list-audit');
+      const auditCnt=document.getElementById('cnt-audit');
+      const txt=ax.response||'';
+      const lines=txt.split('\n').filter(l=>l.includes('#'));
+      auditCnt.textContent=lines.length;
+      if(lines.length===0){
+        auditList.innerHTML='<div class="empty">Heute noch keine Tool-Aktionen.</div>';
+      } else {
+        auditList.innerHTML=lines.slice(0,10).map(l=>
+          '<div class="row" style="font-family:Consolas,monospace;font-size:12px">'+esc(l)+'</div>'
+        ).join('');
+      }
+    }catch(e){
+      document.getElementById('list-audit').innerHTML=
+        '<div class="empty">Audit nicht verfügbar.</div>';
+    }
+  }catch(e){
+    console.error('refresh',e);
+  }
+}
+
+loadLiveTools();
+wireBriefing();
+refresh();
+setInterval(refresh,5000);
+</script>
+</body></html>

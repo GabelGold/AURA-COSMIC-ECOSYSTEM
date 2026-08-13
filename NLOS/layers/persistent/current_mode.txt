@@ -1,0 +1,4 @@
+interactive
+
+# This file can be changed at runtime (with Meta approval).
+# It controls which subset of capabilities the Runtime Layer exposes.

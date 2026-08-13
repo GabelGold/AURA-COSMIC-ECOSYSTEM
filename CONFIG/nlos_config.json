@@ -1,0 +1,8 @@
+{
+  "source": "D:\\NaturalLanguageOS",
+  "boot": "NLOS/boot/unbreakable_boot.py",
+  "kernel_restored_from": "boot/repaired and *.bak_*",
+  "live_stubs_on_d": true,
+  "requires_ollama_for_full_boot": true,
+  "degraded_mode_without_gguf": true
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA · Live-Check</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080a12; --card: #12182e; --line: rgba(255,255,255,.1);
+  --text: #e8eaf0; --dim: #9aa3b5; --ok: #5ddea0; --warn: #ffb84d; --err: #ff6b80; --accent: #7eb0ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  font-family: "Segoe UI", system-ui, sans-serif; color: var(--text);
+  background: radial-gradient(ellipse at 30% 0%, #1a2460 0%, var(--bg) 55%);
+  padding: 20px;
+}
+.box {
+  width: min(560px, 100%); background: var(--card); border: 1px solid var(--line);
+  border-radius: 18px; padding: 28px 24px 22px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45);
+}
+h1 { margin: 0 0 6px; font-size: 22px; color: var(--accent); letter-spacing: .3px; }
+.sub { color: var(--dim); font-size: 13px; margin: 0 0 18px; line-height: 1.45; }
+.status {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(93,222,160,.1); border: 1px solid rgba(93,222,160,.25);
+  color: var(--ok); font-size: 13px; font-weight: 600; margin-bottom: 16px;
+}
+.status.bad { background: rgba(255,107,128,.1); border-color: rgba(255,107,128,.3); color: var(--err); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+button {
+  border: none; border-radius: 10px; padding: 11px 14px; font: inherit; font-size: 13px;
+  font-weight: 700; cursor: pointer;
+}
+.primary { background: linear-gradient(135deg,#7eb0ff,#7c6cff); color: #0a0c14; flex: 1 1 100%; }
+.secondary { background: rgba(255,255,255,.06); color: var(--accent); border: 1px solid var(--line); }
+button:hover { filter: brightness(1.06); }
+button:disabled { opacity: .5; cursor: wait; }
+.log {
+  background: #0a0c14; border-radius: 12px; padding: 12px; max-height: 240px; overflow-y: auto;
+  font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--dim); text-align: left;
+}
+.log .ok { color: var(--ok); }
+.log .err { color: var(--err); }
+.log .warn { color: var(--warn); }
+.links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; }
+.links a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>NOVA Live-Check</h1>
+  <p class="sub">Ein Durchgang: Cache, UI-Version, Status — optional Server-Neustart. Danach siehst du die echte Oberfläche.</p>
+  <div class="status" id="status">Prüfe…</div>
+  <div class="btns">
+    <button class="primary" id="btn-full" type="button">Alles frisch (ohne Kill)</button>
+    <button class="secondary" id="btn-restart" type="button">Server neu starten</button>
+    <button class="secondary" id="btn-cache" type="button">Cache leeren</button>
+    <button class="secondary" id="btn-ui" type="button">UI neu laden</button>
+    <button class="secondary" id="btn-sticky" type="button">Sticky-Freigaben</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="links">
+    <a href="/">Chat</a>
+    <a href="/home">Home</a>
+    <a href="/diagnostics">Check</a>
+    <a href="/settings">Settings</a>
+    <a href="/bedienungsanleitung">Hilfe</a>
+  </div>
+</div>
+<script>
+const logEl = document.getElementById('log');
+const statusEl = document.getElementById('status');
+function log(msg, cls) {
+  const d = document.createElement('div');
+  d.className = cls || '';
+  d.textContent = '> ' + new Date().toLocaleTimeString() + '  ' + msg;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+async function api(action, extra) {
+  const body = Object.assign({ action: action }, extra || {});
+  const r = await fetch('/api/v1/live_check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+async function refreshStatus() {
+  try {
+    const j = await api('status');
+    const o = j.output || j;
+    statusEl.className = 'status';
+    statusEl.textContent = '✓ ' + (o.line || ('PID ' + o.pid + ' · UI ' + o.ui_version));
+  } catch (e) {
+    statusEl.className = 'status bad';
+    statusEl.textContent = '✗ ' + e.message;
+  }
+}
+async function run(action, label, extra) {
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  log(label + '…', 'warn');
+  try {
+    const j = await api(action, extra);
+    const o = j.output || j;
+    log(o.line || JSON.stringify(o).slice(0, 160), o.ok === false ? 'err' : 'ok');
+    if (action === 'restart' || (action === 'full' && o.restart)) {
+      log('Warte auf Neustart (20–60s), dann diese Seite neu laden.', 'warn');
+      statusEl.textContent = '⏳ Neustart… gleich neu laden';
+    }
+    if (action === 'cache' || action === 'ui' || action === 'full') {
+      log('Optional: Strg+F5 falls der Browser noch hart cached.', 'warn');
+    }
+    await refreshStatus();
+  } catch (e) {
+    log(String(e.message || e), 'err');
+  }
+  document.querySelectorAll('button').forEach(b => b.disabled = false);
+}
+document.getElementById('btn-full').onclick = () => run('full', 'Alles frisch (Cache+UI)', { restart: false });
+document.getElementById('btn-restart').onclick = () => {
+  if (confirm('Server wirklich neu starten? (~30–60 Sekunden Pause)')) {
+    run('restart', 'Server-Neustart');
+  }
+};
+document.getElementById('btn-cache').onclick = () => run('cache', 'Cache leeren');
+document.getElementById('btn-ui').onclick = () => run('ui', 'UI neu laden');
+document.getElementById('btn-sticky').onclick = async () => {
+  try {
+    const j = await api('sticky_list');
+    const o = j.output || j;
+    const n = (o.approvals || []).length;
+    log('Sticky Freigaben: ' + n, 'ok');
+    (o.approvals || []).slice(0, 12).forEach(a => log('  · ' + a.tool + ' (' + (a.scope || '*') + ')', 'ok'));
+  } catch (e) { log(e.message, 'err'); }
+};
+log('Bereit. „Alles frisch“ = Cache + Templates + UI-Version.', 'ok');
+refreshStatus();
+// auto once on open
+setTimeout(() => run('full', 'Auto-Frisch beim Öffnen', { restart: false }), 400);
+</script>
+</body>
+</html>

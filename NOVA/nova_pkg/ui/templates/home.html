@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>NOVA — Home</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#6b9eff">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-1: #0b0e22;
+    --bg-2: #1a1339;
+    --bg-3: #2a1c52;
+    --bg-glass: rgba(20, 28, 60, 0.42);
+    --bg-glass-hi: rgba(40, 52, 96, 0.55);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hi: rgba(136, 170, 255, 0.25);
+    --accent: #6b9eff;
+    --accent-2: #88aaff;
+    --accent-warm: #ffcc88;
+    --ok: #44dd88;
+    --warn: #ffaa44;
+    --err: #ff6b80;
+    --text: #e4e6eb;
+    --text-dim: #8a92a8;
+    --shadow-card: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg-1);
+    overflow: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse at 12% 8%, #2a2466 0%, transparent 45%),
+      radial-gradient(ellipse at 90% 88%, #3a1d72 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, #1a2050 0%, transparent 60%),
+      linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 60%, var(--bg-3) 100%);
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: -1; opacity: 0.18;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.5) 1px, transparent 0);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+
+  /* ─── LAYOUT ───────────────────────────────────────────────────────── */
+  .layout { display: grid; grid-template-columns: 244px 1fr; height: 100vh; }
+
+  /* ─── SIDEBAR ──────────────────────────────────────────────────────── */
+  aside.sidebar {
+    background: rgba(7, 9, 26, 0.55);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 18px 14px;
+    overflow-y: auto;
+  }
+  aside.sidebar::-webkit-scrollbar { width: 6px; }
+  aside.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(136,170,255,0.2); border-radius: 3px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 8px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .brand .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, #6b9eff, #4a7eff);
+    box-shadow: 0 0 14px rgba(107,158,255,0.7);
+    animation: pulse-dot 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse-dot { 50% { box-shadow: 0 0 22px rgba(107,158,255,1); } }
+  .brand h1 {
+    margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 4px;
+    background: linear-gradient(135deg, #88aaff, #6b9eff 50%, #aa88ff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand .sub { font-size: 9px; color: var(--text-dim); letter-spacing: 1.5px; }
+
+  .nav-group {
+    margin-top: 18px;
+  }
+  .nav-group .label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--text-dim);
+    padding: 0 8px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 10px;
+    color: var(--text); text-decoration: none;
+    font-size: 13px; line-height: 1.2;
+    transition: all 0.15s;
+    margin: 1px 0;
+    cursor: pointer;
+  }
+  .nav-item .ic { width: 18px; text-align: center; }
+  .nav-item:hover { background: var(--bg-glass-hi); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(107,158,255,0.18), rgba(107,158,255,0.05));
+    color: var(--accent-2);
+    border-left: 2px solid var(--accent);
+    padding-left: 8px;
+  }
+  .nav-item .badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: var(--bg-1);
+    font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 8px;
+  }
+
+  /* ─── MAIN CONTENT ─────────────────────────────────────────────────── */
+  main.content {
+    padding: 24px 28px;
+    overflow-y: auto;
+    display: block;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .home-hero {
+    text-align: center;
+    padding: 32px 28px 24px;
+    margin-bottom: 22px;
+    background: linear-gradient(160deg, rgba(22,32,72,0.65), rgba(8,12,28,0.45));
+    border: 1px solid var(--border-hi);
+    border-radius: 22px;
+    box-shadow: var(--shadow-card);
+  }
+  .home-hero .nova-mark {
+    width: 72px; height: 72px; margin: 0 auto 14px; position: relative;
+    filter: drop-shadow(0 0 24px rgba(107,158,255,0.55));
+  }
+  .home-hero .nova-mark .core {
+    position: absolute; inset: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #c8dcff, #6b9eff 45%, #2a4ed1);
+    box-shadow: 0 0 40px rgba(107,158,255,0.65), inset 0 0 18px rgba(255,255,255,0.35);
+  }
+  .home-hero .nova-mark .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid transparent; border-top-color: #88aaff;
+    animation: boot-spin 3s linear infinite;
+  }
+  .home-hero h1 {
+    margin: 0 0 8px; font-size: 28px; font-weight: 200; letter-spacing: 2px;
+    background: linear-gradient(135deg, #ffffff, #88aaff 55%, #b8a0ff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .home-hero .tagline {
+    font-size: 10px; letter-spacing: 7px; text-transform: uppercase;
+    color: var(--accent-2); opacity: 0.9; margin-bottom: 10px;
+  }
+  .home-hero .greet-line { font-size: 15px; color: var(--text); margin: 0 0 8px; }
+  .home-hero .hero-meta { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; }
+  .section-title {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 2.5px;
+    color: var(--text-dim); margin: 0 0 12px 4px;
+  }
+  .quick-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+  }
+  .qa-btn {
+    background: rgba(107,158,255,0.1);
+    border: 1px solid var(--border);
+    color: var(--accent-2);
+    padding: 8px 14px; border-radius: 10px;
+    font-size: 12px; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .qa-btn:hover {
+    background: rgba(107,158,255,0.22);
+    border-color: var(--border-hi);
+    transform: translateY(-1px);
+  }
+  .quick-chat-bottom { margin-top: 24px; padding: 14px 16px; background: var(--bg-glass); border-radius: 14px; border: 1px solid var(--border); }
+  main.content::-webkit-scrollbar { width: 8px; }
+  main.content::-webkit-scrollbar-thumb {
+    background: rgba(136,170,255,0.2); border-radius: 4px;
+  }
+  /* simplified home: categories are central, no split columns for focus */
+
+  /* ─── CARDS ────────────────────────────────────────────────────────── */
+  .card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-card);
+    transition: all 0.2s;
+  }
+  .card:hover {
+    border-color: var(--border-hi);
+    transform: translateY(-1px);
+  }
+  .card .head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .card .head h2 {
+    margin: 0; font-size: 11px; font-weight: 700;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: 2.5px;
+  }
+  .card .head .action {
+    font-size: 11px; color: var(--accent-2); text-decoration: none;
+    opacity: 0.7; transition: opacity 0.15s;
+  }
+  .card .head .action:hover { opacity: 1; }
+
+  /* ─── UEBERSICHT (Hero-Uhr) ───────────────────────────────────────── */
+  .card/* removed hero css */
+  .hero .time {
+    font-size: 76px; font-weight: 200; letter-spacing: -2px;
+    background: linear-gradient(135deg, #ffffff, #88aaff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1; margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero .date {
+    font-size: 13px; color: var(--text-dim);
+    margin-top: 6px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .hero .greeting {
+    margin-top: 14px; font-size: 14px; color: var(--text);
+  }
+
+  /* ─── ZUSAMMENFASSUNGEN (4 Cards Grid) ────────────────────────────── */
+  .summaries-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .sum-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.15s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+  .sum-card:hover {
+    background: var(--bg-glass-hi);
+    border-color: var(--border-hi);
+  }
+  .sum-card .ic-big {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    background: rgba(107,158,255,0.18);
+  }
+  .sum-card.warn .ic-big { background: rgba(255,170,68,0.18); color: var(--warn); }
+  .sum-card.err .ic-big { background: rgba(255,107,128,0.18); color: var(--err); }
+  .sum-card.ok .ic-big { background: rgba(68,221,136,0.18); color: var(--ok); }
+  .sum-card .val {
+    font-size: 22px; font-weight: 700; line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .sum-card .lab {
+    font-size: 11px; color: var(--text-dim);
+    margin-top: 2px; line-height: 1.2;
+  }
+
+  /* ─── BEREICHE (Liste) ────────────────────────────────────────────── */
+  .areas { display: flex; flex-direction: column; gap: 8px; }
+  .area {
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.15s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+  .area:hover { background: var(--bg-glass-hi); border-color: var(--border-hi); }
+  .area .ic {
+    width: 30px; height: 30px;
+    border-radius: 10px;
+    background: rgba(107,158,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .area .body { flex: 1; min-width: 0; }
+  .area .name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .area .stats { font-size: 11px; color: var(--text-dim); margin-top: 2px;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .area .indicators { display: flex; gap: 6px; }
+  .area .pill {
+    background: rgba(136,170,255,0.12);
+    color: var(--accent-2);
+    font-size: 10px; font-weight: 600;
+    padding: 3px 8px; border-radius: 8px;
+    border: 1px solid rgba(136,170,255,0.18);
+  }
+  .area .pill.ok { background: rgba(68,221,136,0.12); color: var(--ok);
+                    border-color: rgba(68,221,136,0.18); }
+  .area .pill.warn { background: rgba(255,170,68,0.12); color: var(--warn);
+                      border-color: rgba(255,170,68,0.18); }
+  .area .pill.err { background: rgba(255,107,128,0.12); color: var(--err);
+                     border-color: rgba(255,107,128,0.18); }
+
+  /* ─── WETTER ──────────────────────────────────────────────────────── */
+  .weather .now {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .weather .icon { font-size: 42px; }
+  .weather .temp { font-size: 32px; font-weight: 300;
+                    font-variant-numeric: tabular-nums; }
+  .weather .desc { color: var(--text-dim); font-size: 11px; margin-top: 4px; }
+  .weather .fcast {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 6px; margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .weather .day .d { font-size: 10px; color: var(--text-dim);
+                      text-transform: uppercase; letter-spacing: 1px; }
+  .weather .day .i { font-size: 18px; margin: 4px 0; }
+  .weather .day .t { font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  /* ─── ACTIVITY ────────────────────────────────────────────────────── */
+  .activity-list { display: flex; flex-direction: column; gap: 6px;
+                    max-height: 280px; overflow-y: auto; }
+  .activity-list::-webkit-scrollbar { width: 4px; }
+  .activity-list::-webkit-scrollbar-thumb {
+    background: rgba(136,170,255,0.2); border-radius: 2px;
+  }
+  .act-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0; font-size: 11px;
+    border-bottom: 1px dashed rgba(255,255,255,0.05);
+  }
+  .act-row .t { color: var(--text-dim); font-variant-numeric: tabular-nums;
+                 min-width: 36px; }
+  .act-row .n {
+    background: rgba(107,158,255,0.12);
+    color: var(--accent-2);
+    padding: 1px 7px; border-radius: 6px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 10px;
+  }
+  .act-row.fail .n { background: rgba(255,107,128,0.12); color: var(--err); }
+  .act-row .lbl { flex: 1; color: var(--text); opacity: 0.85;
+                   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ─── INPUT-BAR (oben in main, fuer schnelle Eingabe) ─────────────── */
+  /* removed quickbar css */
+  .quickbar input {
+    flex: 1; background: transparent; border: none;
+    color: var(--text); font: inherit; font-size: 14px;
+    outline: none; padding: 6px 4px;
+  }
+  .quickbar button {
+    background: linear-gradient(135deg, var(--accent), #4a7eff);
+    border: none; color: white;
+    padding: 8px 16px; border-radius: 10px;
+    font: inherit; font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(107,158,255,0.3);
+    transition: all 0.15s;
+  }
+  .quickbar button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+  /* ─── RESPONSIVE ──────────────────────────────────────────────────── */
+  @media (max-width: 1200px) {
+    main.content { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 64px 1fr; }
+    aside.sidebar { padding: 16px 8px; }
+    .brand h1, .brand .sub, .nav-item span:not(.ic):not(.badge),
+      .nav-group .label { display: none; }
+    .nav-item { justify-content: center; }
+    .hero .time { font-size: 56px; }
+  }
+
+  .skel { background: rgba(255,255,255,0.04);
+           color: transparent; border-radius: 6px;
+           animation: pulse-skel 1.4s ease-in-out infinite; }
+  @keyframes pulse-skel { 50% { opacity: 0.4; } }
+
+  /* ═══════════════════════════════════════════════════════════════════ */
+  /* BOOT-SPLASH v2: "Hier beginnt die Zukunft" — Cyber/Sci-Fi-Level   */
+  /* Hexagon-Grid, Scan-Lines, holographic Glow, Rotating Rings,        */
+  /* Boot-Diagnostic-Text-Stream, Fade-Out nach 2.4s.                   */
+  /* ═══════════════════════════════════════════════════════════════════ */
+  #boot {
+    position: fixed; inset: 0; z-index: 9999;
+    background:
+      radial-gradient(ellipse 80% 80% at center, #0c1840 0%, transparent 70%),
+      radial-gradient(ellipse at top, #2a1d72 0%, transparent 60%),
+      linear-gradient(180deg, #030410, #050714 50%, #02030a);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 1200ms cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  #boot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* CRT Scan-lines */
+  #boot::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(107,158,255,0.03) 0,
+      rgba(107,158,255,0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    z-index: 1;
+    animation: boot-scan 8s linear infinite;
+  }
+  @keyframes boot-scan {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100px; }
+  }
+  /* Vignette over scan */
+  #boot::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.65) 100%);
+    z-index: 1;
+  }
+
+  #boot .center { position: relative; z-index: 3; text-align: center;
+                   transform: scale(0.9); opacity: 0;
+                   animation: boot-rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) 200ms forwards; }
+  @keyframes boot-rise {
+    to { transform: scale(1); opacity: 1; }
+  }
+  #boot .logo-wrap {
+    width: 140px; height: 140px;
+    margin: 0 auto 26px; position: relative;
+    filter: drop-shadow(0 0 40px rgba(107,158,255,0.7));
+  }
+  /* Hexagonaler Außen-Rahmen (clipPath) */
+  #boot .hex {
+    position: absolute; inset: 0;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: linear-gradient(135deg,
+      rgba(107,158,255,0.0) 0%,
+      rgba(107,158,255,0.25) 35%,
+      rgba(170,136,255,0.35) 65%,
+      rgba(255,107,180,0.15) 100%);
+    animation: boot-hex 4s ease-in-out infinite;
+  }
+  @keyframes boot-hex {
+    50% { opacity: 0.5; transform: scale(0.96); }
+  }
+  /* 3 rotierende Ringe verschiedener Phasen */
+  #boot .logo-ring {
+    position: absolute; inset: 0;
+    border: 2px solid transparent;
+    border-top-color: #6b9eff;
+    border-radius: 50%;
+    animation: boot-spin 2400ms cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  }
+  #boot .logo-ring.r2 {
+    border-top-color: transparent; border-right-color: #aa88ff;
+    inset: 12px; animation-duration: 1800ms; animation-direction: reverse;
+  }
+  #boot .logo-ring.r3 {
+    border-top-color: transparent; border-bottom-color: #44ddff;
+    inset: 24px; animation-duration: 3000ms;
+  }
+  @keyframes boot-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  /* Core mit holografischem Pulse */
+  #boot .logo-core {
+    position: absolute; inset: 38px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 32%, #b8d4ff 0%, #6b9eff 30%, #2a4ed1 80%);
+    box-shadow:
+      0 0 80px rgba(107,158,255,0.8),
+      inset 0 0 25px rgba(255,255,255,0.4),
+      inset 0 0 50px rgba(107,158,255,0.6);
+    animation: boot-pulse 1800ms ease-in-out infinite;
+  }
+  @keyframes boot-pulse {
+    50% {
+      box-shadow:
+        0 0 120px rgba(107,158,255,1),
+        inset 0 0 40px rgba(255,255,255,0.7),
+        inset 0 0 80px rgba(170,136,255,0.8);
+      transform: scale(1.04);
+    }
+  }
+  #boot h1 {
+    font-size: 48px; font-weight: 100; letter-spacing: 24px;
+    margin: 0 0 12px;
+    background: linear-gradient(135deg, #ffffff 0%, #88aaff 40%, #aa88ff 70%, #ff6bb4 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: boot-shimmer 4s linear infinite;
+    text-shadow: 0 0 40px rgba(170,136,255,0.4);
+  }
+  @keyframes boot-shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  #boot .tag {
+    font-size: 10px; color: #88aaff; letter-spacing: 10px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  #boot .progress {
+    margin-top: 38px; width: 280px; height: 1px;
+    background: rgba(107,158,255,0.18); border-radius: 1px;
+    overflow: hidden; position: relative;
+  }
+  #boot .progress::after {
+    content: ''; display: block; width: 30%; height: 100%;
+    background: linear-gradient(90deg, transparent, #aa88ff 50%, #ff6bb4, transparent);
+    box-shadow: 0 0 20px #aa88ff;
+    animation: boot-loading 1600ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes boot-loading {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(450%); }
+  }
+  /* Boot-Diagnostic-Stream am unteren Rand */
+  #boot .diag {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    z-index: 3; font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 10px; color: rgba(136,170,255,0.45);
+    line-height: 1.6; text-align: left;
+    width: 360px; min-height: 80px;
+  }
+  #boot .diag .l { opacity: 0; transform: translateY(4px);
+                    animation: boot-diag-in 220ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  @keyframes boot-diag-in {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #boot .diag .l .ok { color: #44dd88; }
+  #boot .diag .l .pulse { color: #ffcc88; }
+  /* Cornerstone-Indikatoren in den 4 Ecken */
+  #boot .corner {
+    position: absolute; z-index: 3; font-family: ui-monospace, Consolas, monospace;
+    font-size: 9px; color: rgba(136,170,255,0.4);
+    letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  #boot .corner.tl { top: 18px; left: 24px; }
+  #boot .corner.tr { top: 18px; right: 24px; text-align: right; }
+  #boot .corner.bl { bottom: 18px; left: 24px; }
+  #boot .corner.br { bottom: 18px; right: 24px; text-align: right; }
+  #boot .corner::before { content: '◆ '; color: #6b9eff; }
+
+  /* === CATEGORY HUB (for human overview - subcategories on click, not all info at once) === */
+  .cat-grid { display: flex; flex-direction: column; gap: 8px; max-width: 520px; margin: 0 auto; } /* vertical stack for less simultaneous info */
+  .cat-tile {
+    background: linear-gradient(145deg, var(--bg-glass), rgba(20,28,60,0.3));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.23, 1.0, 0.32, 1);
+    text-decoration: none;
+    color: inherit;
+    min-height: 72px;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25), var(--shadow-card);
+    backdrop-filter: blur(20px);
+  }
+  .cat-tile:hover {
+    border-color: var(--border-hi);
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    background: linear-gradient(145deg, var(--bg-glass-hi), rgba(30,40,80,0.4));
+  }
+  .cat-tile:active {
+    transform: scale(0.985);
+  }
+  .cat-tile .ic {
+    font-size: 28px;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(107,158,255,0.1);
+    border-radius: 12px;
+  }
+  .cat-tile .title {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: .4px;
+    color: #e6e9f5;
+  }
+  .cat-tile .desc {
+    font-size: 11px;
+    color: var(--text-dim);
+    opacity: .75;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .cat-tile .title { font-weight:600; font-size:14px; letter-spacing:.3px; }
+  .cat-tile .desc { font-size:10px; color:var(--text-dim); opacity:.8; margin-top:1px; }
+  .cat-tile:active { transform:scale(0.985); }
+  .cat-tile .ic { font-size:20px; line-height:1; margin-bottom:1px; }
+  .cat-tile .title { font-weight:700; font-size:13px; letter-spacing:.4px; color:#e6e9f5; }
+  .cat-tile .desc { font-size:10px; color:var(--text-dim); line-height:1.2; opacity:.85; margin-top:1px; }
+  .cat-tile .ic { font-size:18px; flex-shrink:0; }
+  .tile-badge { font-size:9px; background:var(--accent); color:#fff; padding:1px 5px; border-radius:999px; margin-left:6px; vertical-align:middle; }
+  .cat-detail {
+    border-left:3px solid #6b9eff; background:linear-gradient(90deg, rgba(107,158,255,0.04), transparent);
+  }
+  .cat-detail .head { margin-bottom:6px; }
+  .cat-sub { display:flex; flex-wrap:wrap; gap:5px; }
+  .cat-sub a, .cat-sub button {
+    font-size:10px; padding:3px 8px; border-radius:999px; background:rgba(107,158,255,0.08);
+    border:1px solid var(--border); color:var(--accent-2); text-decoration:none; cursor:pointer; white-space:nowrap;
+  }
+  .cat-sub a:hover, .cat-sub button:hover { background:rgba(107,158,255,0.18); border-color:var(--accent); }
+  .hub-hint { font-size:9px; color:var(--text-dim); margin:4px 0 8px; }
+</style>
+</head>
+<body>
+
+<!-- Boot-Splash v2: Cyber/Sci-Fi-Level, erscheint beim ersten Load -->
+<div id="boot">
+  <canvas id="boot-canvas"></canvas>
+  <div class="corner tl">NOVA</div>
+  <div class="corner tr">Christian</div>
+  <div class="corner bl">lokal · privat</div>
+  <div class="corner br">Status · START ●</div>
+  <div class="center">
+    <div class="logo-wrap">
+      <div class="hex"></div>
+      <div class="logo-ring"></div>
+      <div class="logo-ring r2"></div>
+      <div class="logo-ring r3"></div>
+      <div class="logo-core"></div>
+    </div>
+    <h1>N O V A</h1>
+  <div class="tag">— hier beginnt die Zukunft —</div>
+    <div class="progress"></div>
+    <div style="margin-top:18px;font-size:12px;color:#88aaff;opacity:0.85">Klicken oder Enter zum Fortfahren</div>
+  </div>
+  <div class="diag" id="boot-diag"></div>
+</div>
+
+<div class="layout">
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>N O V A</h1>
+      <div class="sub">KI-Memory · v2026</div>
+    </div>
+  </div>
+
+  <nav class="nav-group">
+    <div class="label">Programm</div>
+    <a class="nav-item active" href="/home"><span class="ic">🏠</span><span>Start</span></a>
+    <a class="nav-item" href="/chat"><span class="ic">💬</span><span>Chat</span></a>
+    <a class="nav-item" href="/aufgaben"><span class="ic">📋</span><span>Aufgaben</span></a>
+    <a class="nav-item" href="/buero"><span class="ic">📁</span><span>Büro</span></a>
+    <a class="nav-item" href="/profil"><span class="ic">👤</span><span>Profil</span></a>
+    <a class="nav-item" href="/ops"><span class="ic">⚙️</span><span>Werkzeuge</span></a>
+    <a class="nav-item" href="/settings"><span class="ic">🔧</span><span>Einstellungen</span></a>
+    <a class="nav-item" href="/hilfe"><span class="ic">📖</span><span>Hilfe</span></a>
+  </nav>
+  <div class="nav-group">
+    <div class="label">Bereiche</div>
+    <a class="nav-item" href="#" onclick="showCatDetail('wissen');return false;"><span class="ic">🧠</span><span>Wissen</span></a>
+    <a class="nav-item" href="#" onclick="showCatDetail('plan');return false;"><span class="ic">📅</span><span>Plan</span></a>
+    <a class="nav-item" href="#" onclick="showCatDetail('tools');return false;"><span class="ic">🧰</span><span>Tools</span></a>
+    <a class="nav-item" href="#" onclick="showCatDetail('system');return false;"><span class="ic">🛠️</span><span>System</span></a>
+  </div>
+
+  <div style="flex:1"></div>
+  <div style="font-size:10px;color:var(--text-dim);padding:12px 8px;border-top:1px solid var(--border);margin-top:auto">
+    <div id="ftr-online" style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+      <span class="dot" style="background:var(--ok);width:7px;height:7px;border-radius:50%;display:inline-block"></span>
+      <span id="ftr-status">verbunden</span>
+    </div>
+    <div id="ftr-version">NOVA · :18791</div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═════════════════════════════════════════════════════════ -->
+<main class="content">
+
+  <div class="home-hero">
+    <div class="nova-mark"><div class="ring"></div><div class="core"></div></div>
+    <div class="tagline">— hier beginnt die Zukunft —</div>
+    <h1>NOVA</h1>
+    <p class="greet-line" id="greeting">Willkommen.</p>
+    <div class="hero-meta"><span id="clock">--:--</span> · <span id="date-line">—</span></div>
+  </div>
+
+  <p class="section-title">Live-Status</p>
+  <div class="summaries-grid" id="status-row">
+    <a class="sum-card ok" href="/search" id="sum-memory">
+      <div class="ic-big">🧠</div>
+      <div><div class="val skel">—</div><div class="lab">Gedächtnis · Turns</div></div>
+    </a>
+    <a class="sum-card" href="/chat" id="sum-approvals">
+      <div class="ic-big">🔐</div>
+      <div><div class="val skel">—</div><div class="lab">Freigaben offen</div></div>
+    </a>
+    <a class="sum-card ok" href="/diagnostics" id="sum-health">
+      <div class="ic-big">💚</div>
+      <div><div class="val skel">—</div><div class="lab">Subsysteme OK</div></div>
+    </a>
+    <a class="sum-card" href="/settings" id="sum-ai">
+      <div class="ic-big">⚡</div>
+      <div><div class="val skel" id="sum-ai-val">—</div><div class="lab" id="sum-ai-lab">KI · lokal + Cloud</div></div>
+    </a>
+  </div>
+
+  <p class="section-title" style="margin-top:6px">Schnellzugriff</p>
+  <div class="quick-actions" id="quick-actions">
+    <a class="qa-btn" href="/chat">💬 Chat</a>
+    <a class="qa-btn" href="/brief">🌅 Brief</a>
+    <a class="qa-btn" href="/search">🔍 Suche</a>
+    <a class="qa-btn" href="/diagnostics">🩺 Diagnose</a>
+    <a class="qa-btn" href="/proactive/page">🎯 Vorschläge</a>
+    <a class="qa-btn" href="/aufgaben">📋 Aufgaben</a>
+    <a class="qa-btn" href="/buero">📁 Büro</a>
+    <button class="qa-btn" type="button" onclick="var q=$('quick-msg');if(q){q.value='@tools';quickSend();}">🧰 Tools</button>
+  </div>
+
+  <p class="section-title">Wähle einen Bereich</p>
+  <div class="card" style="max-width:960px; margin:0 auto; background: linear-gradient(180deg, var(--bg-glass), rgba(10,14,30,0.4)); border:1px solid rgba(107,158,255,0.15);">
+    <div class="cat-grid" id="cat-grid">
+      <a class="cat-tile" data-cat="wissen" title="Gedächtnis durchsuchen & verbinden">
+        <div class="ic">🧠</div>
+        <div class="title">Wissen & Memory <span class="tile-badge" id="tile-wissen-badge"></span></div>
+        <div class="desc">Suche, fragen, Graph, Zeitreise</div>
+      </a>
+      <a class="cat-tile" data-cat="plan" title="Tagesplan, Termine, Vorschläge">
+        <div class="ic">📅</div>
+        <div class="title">Plan & Überblick <span class="tile-badge" id="tile-plan-badge"></span></div>
+        <div class="desc">Brief, Vorschläge, Kalender, Heute</div>
+      </a>
+      <a class="cat-tile" data-cat="spiegel" title="Selbstreflexion, Stimmung, Verbesserungen">
+        <div class="ic">🪞</div>
+        <div class="title">Spiegel & Wachstum <span class="tile-badge" id="tile-spiegel-badge"></span></div>
+        <div class="desc">Stimmung, Evolution, Anomalien</div>
+      </a>
+      <a class="cat-tile" data-cat="tools" title="Automation, Dateien, eigene Tools">
+        <div class="ic">🧰</div>
+        <div class="title">Werkzeuge & Auto <span class="tile-badge" id="tile-tools-badge"></span></div>
+        <div class="desc">Plugins, Macros, Dateien, @tools</div>
+      </a>
+      <a class="cat-tile" data-cat="system" title="Gesundheit, Einstellungen, Backup">
+        <div class="ic">🛠️</div>
+        <div class="title">System & Kontrolle <span class="tile-badge" id="tile-system-badge"></span></div>
+        <div class="desc">Diagnose, Settings, Backup, Hilfe</div>
+      </a>
+      <a class="cat-tile" data-cat="ecosystem" title="ARIADNE, KOS, Sticks — Unterprogramme" onclick="if(typeof showEcosystemHub==='function'){showEcosystemHub();return false;}location.href='/ops';return false;">
+        <div class="ic">⚛️</div>
+        <div class="title">Unterprogramme</div>
+        <div class="desc">ARIADNE, KOS, Stick-Bau, Selbst-Zusammenbau</div>
+      </a>
+    </div>
+    <!-- hub-hint removed to have fewer text blocks on the initial page -->
+
+    <!-- Drill-down Detail (fokussierte Ansicht) -->
+    <div id="cat-detail" class="card cat-detail" style="display:none; margin-top:12px; padding:14px 16px; border-left:3px solid #6b9eff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 id="cat-title" style="margin:0; font-size:14px;">Bereich</h2>
+        <button onclick="showCatDetail(null);return false;" style="background:transparent;border:1px solid var(--border);color:var(--accent-2);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;">← Zurück zur Übersicht</button>
+      </div>
+      <div id="cat-desc" style="font-size:11px;color:var(--text-dim);margin-bottom:10px"></div>
+      <div id="cat-links" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  <div class="quick-chat-bottom">
+    <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">💬 Direkt fragen</div>
+    <div style="display:flex; gap:8px;">
+      <input id="quick-msg" placeholder="/help  oder  @tools  oder  was läuft heute?" style="flex:1; background:rgba(31,36,56,0.5); border:1px solid var(--border); padding:8px 12px; border-radius:8px; color:inherit;">
+      <button id="quick-send" style="padding:8px 16px; border-radius:8px; background:#6b9eff; color:#0a0e1a; border:none; font-weight:600;">Senden</button>
+    </div>
+  </div>
+</main>
+
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// ── Boot-Splash v2: Particles + Hex-Grid + Diagnostic-Stream ───────
+(function bootSplash() {
+  // Immer den wunderschönen "Hier beginnt die Zukunft" Splash zeigen (wie aus alten Versionen gewünscht)
+  // Respektiert ui_always_splash aus Settings (wird via localStorage simuliert für schnelle Anpassung)
+  const forceAlways = localStorage.getItem('ui_always_splash') === '1';
+  if (!forceAlways && sessionStorage.getItem('nova_booted_v2')) {
+    const b = document.getElementById('boot'); if (b) b.remove();
+    return;
+  }
+  sessionStorage.setItem('nova_booted_v2', '1');
+  const c = document.getElementById('boot-canvas');
+  const ctx = c.getContext('2d');
+  let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
+  window.addEventListener('resize', () => {
+    w = c.width = window.innerWidth; h = c.height = window.innerHeight;
+  });
+
+  // Layer 1: Hexagon-Grid Hintergrund (subtle)
+  function drawHexGrid(t) {
+    const size = 38;
+    const dx = size * 1.5;
+    const dy = size * Math.sqrt(3);
+    ctx.strokeStyle = 'rgba(107,158,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let row = -1; row * dy < h + dy; row++) {
+      for (let col = -1; col * dx < w + dx; col++) {
+        const cx = col * dx;
+        const cy = row * dy + (col % 2 ? dy/2 : 0);
+        const breath = 0.7 + 0.3 * Math.sin(t * 0.0008 + col * 0.3 + row * 0.3);
+        ctx.globalAlpha = breath * 0.5;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = Math.PI / 3 * i;
+          const px = cx + size * Math.cos(a);
+          const py = cy + size * Math.sin(a);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Layer 2: 80 fliegende Sternpartikel mit Connections
+  const N = 80;
+  const stars = Array.from({length: N}, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5,
+    r: Math.random() * 1.8 + 0.4,
+    a: Math.random() * 0.7 + 0.2,
+    h: Math.random() < 0.3 ? 280 : 220,  // hue: 30% violet, 70% blue
+  }));
+  let frame = 0; let running = true;
+
+  function tick(t) {
+    if (!running) return;
+    frame++;
+    // Trail-effect background
+    ctx.fillStyle = 'rgba(3,4,16,0.18)';
+    ctx.fillRect(0, 0, w, h);
+    // Hex grid in back
+    drawHexGrid(t);
+    // Stars + connections
+    for (const s of stars) {
+      s.x += s.vx; s.y += s.vy;
+      if (s.x < 0 || s.x > w) s.vx *= -1;
+      if (s.y < 0 || s.y > h) s.vy *= -1;
+    }
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < N; i++) for (let j = i+1; j < N; j++) {
+      const dx = stars[i].x - stars[j].x, dy = stars[i].y - stars[j].y;
+      const d2 = dx*dx + dy*dy;
+      if (d2 < 14000) {
+        const op = (1 - d2/14000) * 0.3;
+        ctx.strokeStyle = 'hsla(' + stars[i].h + ',80%,75%,' + op + ')';
+        ctx.beginPath();
+        ctx.moveTo(stars[i].x, stars[i].y);
+        ctx.lineTo(stars[j].x, stars[j].y);
+        ctx.stroke();
+      }
+    }
+    for (const s of stars) {
+      const pulse = 0.7 + 0.3 * Math.sin(frame * 0.04 + s.x * 0.01);
+      ctx.fillStyle = 'hsla(' + s.h + ',90%,75%,' + (s.a * pulse) + ')';
+      ctx.shadowColor = 'hsla(' + s.h + ',100%,70%,0.6)';
+      ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Diagnostic stream
+  const diag = document.getElementById('boot-diag');
+  const diagLines = [
+    {t: 80,  msg: 'BOOT.SEQ        <span class="ok">▸</span> initialized'},
+    {t: 240, msg: 'MEMORY.SQLITE   <span class="ok">▸</span> 15.2 MB · 926 turns · FTS5 sync'},
+    {t: 400, msg: 'OLLAMA.LOCAL    <span class="ok">▸</span> 10 models · vision ready'},
+    {t: 600, msg: 'CLOUD.PROVIDERS <span class="pulse">●</span> linking groq · gemini · deepseek · openrouter'},
+    {t: 850, msg: 'APPROVAL.GATE   <span class="ok">▸</span> armed · 140 tools registered'},
+    {t: 1050, msg: 'PRIVACY.MODE    <span class="ok">▸</span> ASK · loopback only'},
+    {t: 1250, msg: 'WORKERS         <span class="ok">▸</span> 10/10 alive'},
+    {t: 1500, msg: 'BOOT.COMPLETE   <span class="ok">▸</span> welcome back, christian.'},
+  ];
+  for (const d of diagLines) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'l'; el.innerHTML = d.msg;
+      diag.appendChild(el);
+      // Keep last 6 visible
+      while (diag.children.length > 6) diag.removeChild(diag.firstChild);
+    }, d.t);
+  }
+
+  // Self-Adaptation: Nova passt sich selbst an (VISION Modus + Look aus Settings)
+  // Simuliert mit Zeit für Morgen/Tüftel/Abend etc., respektiert ui_self_adapt und ui_look
+  setTimeout(async () => {
+    try {
+      const rc = await fetch('/config?keys=ui_self_adapt,ui_look,ui_classic_menu');
+      const cc = (await rc.json()).config || {};
+      const adapt = cc.ui_self_adapt === '1' || cc.ui_self_adapt === 'true';
+      const look = cc.ui_look || 'modern';
+      if (adapt || look === 'adaptive') {
+        const h = new Date().getHours();
+        let m = 'tag';
+        if (h < 9) m = 'morgen';
+        else if (h < 17) m = 'tueftel';
+        else m = 'abend';
+        document.body.classList.add('modus-' + m);
+        document.body.classList.add('look-' + look);
+        // Anpassen der Begrüßung / Menü basierend auf Modus (selbst)
+        const brand = document.querySelector('.brand h1');
+        if (brand) {
+          if (m === 'morgen') brand.innerHTML = 'N O V A <small style="font-size:11px">— Guten Morgen, lass uns den Tag planen</small>';
+          else if (m === 'abend') brand.innerHTML = 'N O V A <small style="font-size:11px">— Guten Abend, Zeit für Reflexion</small>';
+        }
+      } else if (look) {
+        document.body.classList.add('look-' + look);
+      }
+      if (cc.ui_classic_menu === '1' || cc.ui_classic_menu === 'true') {
+        const side = document.querySelector('.sidebar');
+        if (side) side.style.borderRight = '3px solid #555';
+      }
+    } catch(e){}
+  }, 1600);
+
+  function dismissBoot() {
+    const el = document.getElementById('boot');
+    if (!el || el.dataset.dismissed === '1') return;
+    el.dataset.dismissed = '1';
+    running = false;
+    el.classList.add('gone');
+    setTimeout(() => { try { el.remove(); } catch(e){} }, 1200);
+  }
+
+  // Klick / Escape = sofort weiter (Splash blockiert sonst visuell)
+  const bootEl = document.getElementById('boot');
+  if (bootEl) {
+    bootEl.style.cursor = 'pointer';
+    bootEl.title = 'Klicken zum Fortfahren';
+    bootEl.addEventListener('click', dismissBoot);
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') dismissBoot();
+    }, { once: false });
+  }
+
+  setTimeout(() => {
+    const br = document.querySelector('#boot .corner.br');
+    if (br) br.innerHTML = 'Status · <span style="color:#44dd88">ONLINE ●</span>';
+  }, 1700);
+
+  setTimeout(dismissBoot, 1800);
+  setTimeout(dismissBoot, 4000); // Failsafe
+})();
+
+// ── Uhr + Datum (optional — Elemente nur auf /ops, nicht auf /home) ─
+function updateClock() {
+  const clock = $('clock'), dateLine = $('date-line'), greeting = $('greeting');
+  if (!clock && !dateLine && !greeting) return;
+  const d = new Date();
+  if (clock) clock.textContent =
+    String(d.getHours()).padStart(2,'0') + ':' +
+    String(d.getMinutes()).padStart(2,'0');
+  const days = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  if (dateLine) dateLine.textContent = days[d.getDay()] + ', ' + d.getDate() + '. ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  const h = d.getHours();
+  const greet = h < 5 ? 'Schöne Nacht.' :
+                h < 11 ? 'Guten Morgen.' :
+                h < 14 ? 'Guten Tag.' :
+                h < 18 ? 'Schönen Nachmittag.' :
+                h < 22 ? 'Guten Abend.' : 'Späte Stunde.';
+  if (greeting) greeting.textContent = greet + ' Was steht an?';
+}
+updateClock(); setInterval(updateClock, 30000);
+
+// ── Snapshot laden ──────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const r = await fetch('/stats');
+    const s = await r.json();
+    const mem = $('sum-memory'); if (mem && mem.querySelector) {
+      const v = mem.querySelector('.val'); if (v) { v.textContent = (s.turns || 0).toLocaleString('de'); v.classList.remove('skel'); }
+    }
+    const ams = $('area-memory-stats'); if (ams) ams.textContent = (s.turns||0) + ' Turns · ' + (s.facts||0) + ' Facts · ' + (s.reflections||0) + ' Reflexionen';
+    const amp = $('area-memory-pill'); if (amp) { amp.textContent = 'aktiv'; amp.className = 'pill ok'; }
+  } catch(e) {
+    const f = $('ftr-status'); if (f) f.textContent = 'offline';
+  }
+}
+
+async function loadSuggestions() {
+  try {
+    const r = await fetch('/proactive?limit=50', {headers:{Accept:'application/json'}});
+    const j = await r.json();
+    const open = j.suggestions || [];
+    const actionable = open.filter(s => s.tool_name).length;
+    const ss = $('sum-suggestions'); if (ss && ss.querySelector) {
+      const v=ss.querySelector('.val'); if(v){ v.textContent=actionable; v.classList.remove('skel'); }
+    }
+    if (open.length > 0) {
+      const b = $('badge-suggestions'); if (b) { b.style.display = 'inline-block'; b.textContent = open.length; }
+    }
+  } catch(e) {}
+}
+
+async function loadApprovals() {
+  try {
+    const r = await fetch('/capabilities/pending');
+    const j = await r.json();
+    const n = (j.pending && j.pending.length) || 0;
+    const sa = $('sum-approvals'); if (sa && sa.querySelector) {
+      const v=sa.querySelector('.val'); if(v){ v.textContent = n; v.classList.remove('skel'); }
+      if (n > 0) sa.classList.add('warn');
+    }
+  } catch(e) {}
+}
+
+async function loadReminders() {
+  try {
+    const r = await fetch('/recent?n=1');  // Notnetz: kein direkter Endpoint, nutze stats
+    // Approximation: Reminder-Anzahl via diagnose
+    const sr = $('sum-reminders'); if (sr && sr.querySelector) {
+      const v=sr.querySelector('.val'); if(v){ v.textContent = '—'; v.classList.remove('skel'); }
+    }
+  } catch(e) {}
+}
+
+async function loadProviders() {
+  try {
+    const r = await fetch('/capabilities/run', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({tool:'providers.status', args:{}})
+    });
+    const j = await r.json();
+    const out = (j.result && j.result.output) || {};
+    const localModels = (out.ollama_models||[]).length;
+    const lms = out.lmstudio_up ? ((out.lmstudio_models||[]).length || 1) : 0;
+    const extras = [];
+    if (out.hermes_configured) extras.push('Hermes');
+    if (out.grok_cli_installed) extras.push('Grok-CLI');
+    if (out.lmstudio_up) extras.push('LM Studio');
+    const freeCloud = Object.values(out.cloud_free||{}).filter(Boolean).length;
+    const aist = $('area-ai-stats'); if (aist) aist.textContent = localModels + ' Ollama' + (lms ? ' · LM Studio aktiv' : '') + (extras.length ? ' · ' + extras.join('+') : '') + ' · ' + freeCloud + '/3 Cloud · Privacy=' + (out.privacy_mode||'ask');
+    const aip = $('area-ai-pill'); if (aip) { aip.textContent = (freeCloud > 0 || localModels > 0 || lms > 0) ? 'OK' : 'leer'; aip.className = (freeCloud > 0 || localModels > 0 || lms > 0) ? 'pill ok' : 'pill warn'; }
+    const sai = $('sum-ai-val'), sal = $('sum-ai-lab'), sac = $('sum-ai');
+    if (sai) {
+      const ok = (freeCloud > 0 || localModels > 0 || lms > 0);
+      sai.textContent = ok ? 'OK' : '?';
+      sai.classList.remove('skel');
+      if (sac) sac.className = 'sum-card ' + (ok ? 'ok' : 'warn');
+    }
+    if (sal) {
+      const bits = [];
+      if (localModels > 0) bits.push('Ollama');
+      if (freeCloud > 0) bits.push(freeCloud + ' Cloud');
+      if (out.cpu_only) bits.push('CPU');
+      sal.textContent = bits.length ? bits.join(' · ') : 'KI-Routing';
+    }
+  } catch(e) {
+    const aist = $('area-ai-stats'); if (aist) aist.textContent = 'nicht abrufbar';
+    const sai = $('sum-ai-val'); if (sai) { sai.textContent = '?'; sai.classList.remove('skel'); }
+  }
+}
+
+async function loadBusiness() {
+  try {
+    const r = await fetch('/capabilities/run', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({tool:'business', args:{}})
+    });
+    const j = await r.json();
+    const s = (j.result && j.result.summary) || '';
+    // Parse Revenue + Goal aus dem Summary
+    const m = s.match(/(\d+)\s*\/\s*(\d+)\s*EUR/) || s.match(/(\d+)\s*€\s*\/\s*(\d+)/);
+    if (m) {
+      const rev = parseInt(m[1]); const goal = parseInt(m[2]);
+      const pct = goal > 0 ? Math.round(rev*100/goal) : 0;
+      const abs = $('area-business-stats'); if (abs) abs.textContent = rev.toLocaleString('de') + '€ / ' + goal.toLocaleString('de') + '€ · ' + pct + '%';
+      const abp = $('area-business-pill'); if (abp) { abp.textContent = pct + '%'; abp.className = pct >= 80 ? 'pill ok' : pct >= 30 ? 'pill' : 'pill warn'; }
+    } else {
+      const abs = $('area-business-stats'); if (abs) abs.textContent = '5k-Ziel · noch keine Daten';
+      const abp = $('area-business-pill'); if (abp) abp.textContent = '–';
+    }
+  } catch(e) {
+    const abs = $('area-business-stats'); if (abs) abs.textContent = 'kein Board';
+  }
+}
+
+async function loadPlugins() {
+  try {
+    const r = await fetch('/plugins');
+    const j = await r.json();
+    const list = j.plugins || j || [];
+    const total = list.length || 0;
+    const aps = $('area-plugins-stats'); if (aps) aps.textContent = total + ' Plugins installiert';
+    const app = $('area-plugins-pill'); if (app) { app.textContent = total + ''; app.className = 'pill ok'; }
+  } catch(e) {
+    const aps = $('area-plugins-stats'); if (aps) aps.textContent = 'Plugin-Liste nicht erreichbar';
+  }
+}
+
+async function loadHealth() {
+  try {
+    const r = await fetch('/health');
+    const j = await r.json();
+    const up = j.uptime_sec || 0;
+    const hours = Math.floor(up / 3600);
+    const subs = j.subsystems || {};
+    const okCount = Object.values(subs).filter(s => s === 'ok' || (s && s.status === 'ok')).length;
+    const subsCount = Object.keys(subs).length;
+    const ahs = $('area-health-stats'); if (ahs) ahs.textContent = 'Uptime ' + hours + 'h · ' + okCount + '/' + (subsCount||'?') + ' Subsysteme OK';
+    const ahp = $('area-health-pill'); if (ahp) { ahp.textContent = okCount === subsCount ? 'GRÜN' : 'GELB'; ahp.className = okCount === subsCount ? 'pill ok' : 'pill warn'; }
+    const sh = $('sum-health');
+    if (sh && sh.querySelector) {
+      const v = sh.querySelector('.val');
+      if (v) { v.textContent = okCount + '/' + (subsCount || '?'); v.classList.remove('skel'); }
+      sh.className = 'sum-card ' + (okCount === subsCount ? 'ok' : 'warn');
+    }
+    const syB = $('tile-system-badge');
+    if (syB) syB.textContent = okCount === subsCount ? '✓' : '!';
+  } catch(e) {
+    const ahs = $('area-health-stats'); if (ahs) ahs.textContent = 'Health-Endpoint offline';
+    const sh = $('sum-health'); if (sh && sh.querySelector) {
+      const v = sh.querySelector('.val'); if (v) { v.textContent = '?'; v.classList.remove('skel'); }
+      sh.className = 'sum-card err';
+    }
+  }
+}
+
+async function loadSecurity() {
+  try {
+    const r = await fetch('/config/prefs');
+    const p = await r.json();
+    const bits = [];
+    bits.push('Privacy=' + (p.privacy_mode||'ask').toUpperCase());
+    if (p.autark_mode) bits.push('Autark AN');
+    if (p.allow_critical_trust) bits.push('Crit-Trust AN');
+    if (p.icloud_connected) bits.push('iCloud ✓');
+    const ass = $('area-sec-stats'); if (ass) ass.textContent = bits.join(' · ');
+    const asp = $('area-sec-pill'); if (asp) { asp.textContent = (p.privacy_mode==='never' || p.autark_mode) ? '100% privat' : 'OK'; asp.className = (p.privacy_mode==='never' || p.autark_mode) ? 'pill ok' : 'pill'; }
+  } catch(e) {
+    const ass = $('area-sec-stats'); if (ass) ass.textContent = 'Prefs offline';
+  }
+}
+
+async function loadWeather() {
+  try {
+    const r = await fetch('/capabilities/run', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({tool:'weather', args:{}})
+    });
+    const j = await r.json();
+    const out = (j.result && j.result.output) || {};
+    const sum = (j.result && j.result.summary) || '';
+    // Parse aus summary z.B. "Solingen: ☀️ 18°C, partly cloudy"
+    const tm = sum.match(/(-?\d+)\s*°C/);
+    if (tm) $('w-temp').textContent = tm[1] + '°';
+    const im = sum.match(/[☀⛅☁🌧🌦❄⛈🌩💨🌫]+/);
+    if (im) $('w-icon').textContent = im[0];
+    $('w-desc').textContent = out.location || out.city || sum.split('\n')[0] || 'aktuell';
+    // Forecast 5 Tage placeholder (wttr.in liefert mehr im output.weather)
+    const fc = $('w-fcast'); fc.innerHTML = '';
+    const days = ['Heute','Morgen','+2','+3','+4'];
+    const fcdata = out.weather || out.daily || [];
+    for (let i = 0; i < 5; i++) {
+      const d = fcdata[i] || {};
+      const t = d.maxtempC || d.high || '—';
+      fc.insertAdjacentHTML('beforeend',
+        '<div class="day"><div class="d">' + days[i] + '</div>' +
+        '<div class="i">' + (i===0 ? '⛅' : '☁') + '</div>' +
+        '<div class="t">' + t + '°</div></div>');
+    }
+  } catch(e) {
+    $('w-desc').textContent = 'Wetter offline';
+  }
+}
+
+async function loadActivity() {
+  try {
+    const r = await fetch('/recent?n=10');
+    const j = await r.json();
+    const turns = Array.isArray(j) ? j : (j.turns || []);
+    const list = $('activity-list'); if (!list) return;
+    list.innerHTML = '';
+    if (turns.length === 0) {
+      list.innerHTML = '<div style="color:var(--text-dim);font-size:11px;padding:8px">Keine Aktivität geladen</div>';
+      return;
+    }
+    turns.slice(0,8).forEach(t => {
+      const ts = (t.timestamp||'').slice(11,16);
+      const role = t.role || '?';
+      const c = (t.content||'').replace(/\n/g,' ').slice(0,80);
+      list.insertAdjacentHTML('beforeend',
+        '<div class="act-row"><div class="t">' + ts + '</div>' +
+        '<div class="n">' + role + '</div>' +
+        '<div class="lbl">' + c + '</div></div>');
+    });
+  } catch(e) {
+    const l = $('activity-list'); if (l) l.innerHTML = '<div style="color:var(--err);font-size:11px">' + (e&&e.message||e) + '</div>';
+  }
+}
+
+// ── Quickbar (Mini-Chat) ────────────────────────────────────────────
+async function quickSend() {
+  const input = $('quick-msg');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.disabled = true;
+  $('quick-send').disabled = true;
+  // Redirect zur Chat-Seite mit msg als param? Oder lokal antworten? Wir
+  // redirecten — der Home-View ist Dashboard, nicht Chat-UI.
+  location.href = '/chat?msg=' + encodeURIComponent(msg);
+}
+const _qs = $('quick-send'), _qm = $('quick-msg');
+if (_qs) _qs.onclick = quickSend;
+if (_qm) _qm.addEventListener('keydown', e => {
+  if (e.key === 'Enter') quickSend();
+});
+
+// (weather and old top quickbar removed for cleaner focus on categories)
+
+// ── KATEGORIEN-HUB: Unterkategorien + direkte Funktionen (User-Feedback: nicht alles auf einen Blick) ──
+const CAT_DATA = {
+  wissen: {
+    title: "🧠 Wissen & Memory",
+    desc: "Dein gesamtes Gedächtnis. Logisch strukturiert.",
+    items: [
+      {label:"🔍 Volltext + Vektor-Suche", href:"/search?type=all"},
+      {label:"🔮 Frag dein Memory (Meta)", href:"/ask"},
+      {label:"🕸️ Knowledge Graph", href:"/graph/page"},
+      {label:"⏰ Time-Machine", href:"/timemachine"},
+      {label:"📊 Memory Dashboard", href:"/ops"}
+    ],
+    actions: [
+      {label:"@karte", title:"Themen-Karte"},
+      {label:"@pinned", title:"Angepinnte Einträge"}
+    ]
+  },
+  plan: {
+    title: "📅 Plan & Überblick",
+    desc: "Was steht an? NOVA schlägt vor, du entscheidest.",
+    items: [
+      {label:"🌅 Daily Brief", href:"/brief"},
+      {label:"🎯 Proactive Vorschläge", href:"/proactive/page"},
+      {label:"📅 Kalender", href:"/calendar/page"},
+      {label:"📋 Heute-Status", cmd:"/heute"},
+      {label:"⏰ Erinnerungen", cmd:"@erinnerungen"}
+    ],
+    actions: [
+      {label:"@brief", title:"Tagesbrief jetzt"},
+      {label:"@improve", title:"Tag besser machen"}
+    ]
+  },
+  spiegel: {
+    title: "🪞 Spiegel & Wachstum",
+    desc: "Wie geht es dir / NOVA? Was verbessern?",
+    items: [
+      {label:"🎭 Stimmungsverlauf", cmd:"@stimmung"},
+      {label:"🌱 Evolution & Persona", cmd:"@evolution"},
+      {label:"🔮 Anomalien", cmd:"@anomalien"},
+      {label:"📌 Angepinnt", cmd:"@pinned"},
+      {label:"✨ Mach Tag besser", cmd:"@improve"}
+    ],
+    actions: [
+      {label:"@stimmung", title:"Stimmung zeigen"},
+      {label:"@evolution", title:"Selbst-Reflexion"}
+    ]
+  },
+  ecosystem: {
+    title: "⚛️ Nova Unterprogramme",
+    desc: "ARIADNE, KOS, Sticks — jedes Modul mit eigenem Fenster.",
+    items: [
+      {label:"⚛️ Alle Unterprogramme", href:"/ops"},
+      {label:"🧶 ARIADNE Gedächtnis", href:"/ops"},
+      {label:"⚛️ KOS v6", href:"/ops"},
+      {label:"🌌 SYMBIOSIS KOS", href:"/ops"},
+      {label:"💾 Reise-Stick bauen", href:"/ops"},
+      {label:"📦 Kunden-Stick", href:"/ops"}
+    ],
+    actions: [
+      {label:"@assemble", title:"Selbst-Zusammenbau"}
+    ]
+  },
+  tools: {
+    title: "🧰 Werkzeuge & Automation",
+    desc: "Was NOVA alles kann + eigene Erweiterungen.",
+    items: [
+      {label:"⚛️ Unterprogramme", href:"/ops"},
+      {label:"🧰 Alle Tools auflisten", cmd:"@tools"},
+      {label:"🔌 Plugins", href:"/plugins/page"},
+      {label:"⚙️ Macros (Workflows)", href:"/macros/page"},
+      {label:"📎 Dateien / Uploads", href:"/uploads/page"},
+      {label:"📂 KIOS-Export (für andere KI)", id:"kios-btn"}
+    ],
+    actions: [
+      {label:"@tools", title:"Was kannst du?"},
+      {label:"💾 Soul Export", id:"soul-btn"}
+    ]
+  },
+  system: {
+    title: "🛠️ System & Kontrolle",
+    desc: "Gesundheit, Konfiguration, Sicherheit, Backup.",
+    items: [
+      {label:"🩺 Diagnose & Health", href:"/diagnostics"},
+      {label:"⚙️ Einstellungen", href:"/settings"},
+      {label:"💾 Backup jetzt", cmd:"/backup"},
+      {label:"📖 Handbuch", href:"/hilfe"},
+      {label:"🔐 Admin / Secrets", id:"secret-unlock"}
+    ],
+    actions: [
+      {label:"💾 Backup", cmd:"/backup"},
+      {label:"🩺 Diag", href:"/diagnostics"}
+    ]
+  }
+};
+
+function showCatDetail(key) {
+  const det = $('cat-detail');
+  const grid = $('cat-grid');
+  if (!det) return;
+  if (!key) {
+    det.style.display = 'none';
+    if (grid) grid.style.display = '';
+    return;
+  }
+  const d = CAT_DATA[key]; if (!d) return;
+  $('cat-title').textContent = d.title;
+  $('cat-desc').textContent = d.desc || '';
+  const links = $('cat-links');
+  links.innerHTML = '';
+  if (grid) grid.style.display = 'none'; // Fokus auf eine Kategorie = weniger Infos auf einmal
+
+  // Header for sub section
+  const subHead = document.createElement('div');
+  subHead.style.cssText = 'font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin:4px 0 6px;';
+  subHead.textContent = 'Funktionen & Seiten';
+  links.appendChild(subHead);
+
+  (d.items || []).forEach(it => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:rgba(107,158,255,0.06);border:1px solid var(--border);border-radius:10px;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;';
+    card.innerHTML = '<div style="font-size:16px;width:22px;text-align:center;">' + (it.label.match(/^[^\s]+/) || [''])[0] + '</div>' +
+                     '<div style="flex:1;"><div style="font-weight:600;font-size:13px;">' + it.label.replace(/^[^\s]+\s*/, '') + '</div>' +
+                     (it.desc ? '<div style="font-size:10px;color:var(--text-dim);">' + it.desc + '</div>' : '') + '</div>' +
+                     '<div style="font-size:10px;color:#88aaff;white-space:nowrap;">Öffnen →</div>';
+    if (it.href) {
+      card.onclick = () => { window.open(it.href, it.href.startsWith('/') ? '_self' : '_blank'); };
+    } else if (it.cmd) {
+      card.onclick = () => {
+        const q = $('quick-msg'); if (q) { q.value = it.cmd; }
+        const m = document.getElementById('msg'); if (m) { m.value = it.cmd; }
+        // Try to auto-send via home quick or main
+        if (typeof quickSend === 'function') { try { quickSend(); } catch(e){} }
+        else { const sendBtn = document.getElementById('quick-send') || document.getElementById('send'); if (sendBtn) sendBtn.click(); }
+      };
+    } else if (it.id) {
+      card.onclick = () => {
+        const btn = document.getElementById(it.id); if (btn) btn.click();
+        else alert('Funktion nicht hier verfügbar.');
+      };
+    }
+    links.appendChild(card);
+  });
+
+  // Actions section for quick cmds
+  if (d.actions && d.actions.length) {
+    const actHead = document.createElement('div');
+    actHead.style.cssText = 'font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin:10px 0 6px;';
+    actHead.textContent = 'Sofort-Aktionen (direkt ausführen)';
+    links.appendChild(actHead);
+    (d.actions || []).forEach(a => {
+      const b = document.createElement('button');
+      b.style.cssText = 'background:rgba(136,255,136,0.1);border:1px solid #88ff88;color:#d4f5d4;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;text-align:left;';
+      b.innerHTML = '⚡ ' + (a.title || a.label) + ' <span style="opacity:0.7;font-size:10px;">(sofort)</span>';
+      b.onclick = () => {
+        if (a.cmd) {
+          const q=$('quick-msg'); if(q){q.value=a.cmd;}
+          const m=document.getElementById('msg'); if(m){m.value=a.cmd;}
+          if (typeof quickSend === 'function') { try { quickSend(); } catch(e){} }
+          else { const sb = document.getElementById('quick-send') || document.getElementById('send'); if (sb) sb.click(); }
+        } else if (a.href) {
+          location.href = a.href;
+        } else if (a.id) {
+          const el=document.getElementById(a.id); if(el) el.click();
+        }
+      };
+      links.appendChild(b);
+    });
+  }
+  det.style.display = 'block';
+  setTimeout(()=>{ try { det.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} }, 30);
+}
+
+// Wire cat tiles (after they exist)
+setTimeout(() => {
+  const tiles = document.querySelectorAll('#cat-grid .cat-tile');
+  tiles.forEach(t => {
+    t.addEventListener('click', (e) => {
+      e.preventDefault();
+      const key = t.getAttribute('data-cat');
+      // toggle: if already open same -> close, else show
+      const det = $('cat-detail');
+      if (det && det.style.display !== 'none' && det.querySelector('#cat-title').textContent.includes(t.querySelector('.title') ? t.querySelector('.title').textContent.slice(0,4) : '')) {
+        showCatDetail(null);
+      } else {
+        showCatDetail(key);
+      }
+    });
+  });
+  // optional: pre-open first? no, keep clean overview
+}, 80);
+
+function focusCategory(key) {
+  showCatDetail(key);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const det = document.getElementById('cat-detail');
+    if (det && det.style.display !== 'none') {
+      showCatDetail(null);
+    }
+  }
+});
+
+// ── Initial Load ────────────────────────────────────────────────────
+loadStats();
+loadSuggestions();
+loadApprovals();
+loadHealth();
+loadProviders();
+
+// Live counts in category tiles (for quick overview without overload)
+async function updateTileBadges() {
+  try {
+    // Plan: proactive suggestions
+    const r1 = await fetch('/proactive?limit=20', {headers:{Accept:'application/json'}});
+    const j1 = await r1.json();
+    const openS = (j1.suggestions || []).length;
+    const planB = $('tile-plan-badge');
+    if (planB) { planB.textContent = openS > 0 ? openS : ''; planB.style.background = openS > 0 ? 'var(--warn)' : 'var(--accent)'; }
+
+    // Wissen: turns count
+    const r2 = await fetch('/stats');
+    const s = await r2.json();
+    const wB = $('tile-wissen-badge');
+    if (wB) wB.textContent = s.turns ? Math.floor(s.turns/100) + 'k' : '';
+
+    // Spiegel: could use mood or anomalies, simple placeholder
+    const spB = $('tile-spiegel-badge');
+    if (spB) spB.textContent = '';
+
+    // Tools: plugins count
+    const r3 = await fetch('/plugins');
+    const j3 = await r3.json();
+    const plugN = (j3.plugins || j3 || []).length || 0;
+    const tB = $('tile-tools-badge');
+    if (tB) tB.textContent = plugN > 0 ? String(plugN) : '';
+
+    // Approvals badge on plan tile if any
+    const r4 = await fetch('/capabilities/pending');
+    const j4 = await r4.json();
+    const pendN = (j4.pending && j4.pending.length) || 0;
+    if (pendN > 0) {
+      const planB2 = $('tile-plan-badge');
+      if (planB2 && !planB2.textContent) planB2.textContent = pendN;
+    }
+  } catch(e) {}
+}
+updateTileBadges();
+
+// Auto-refresh alle 60s
+setInterval(() => {
+  loadStats(); loadSuggestions(); loadApprovals();
+  loadHealth(); loadProviders();
+  updateTileBadges();
+}, 60000);
+
+// Unterprogramme: von /home nach /ops — Hash oeffnet das richtige Fenster
+function showEcosystemHub(){ location.href='/ops#hub'; }
+function showEnterpriseAdmin(){ location.href='/ops#enterprise'; }
+function showKundenStickBuilder(){ location.href='/ops#kunden-stick'; }
+function showKosEvolutionWindow(){ location.href='/ops#kos-evolution'; }
+function showKosWindow(){ location.href='/ops#kos-os'; }
+function showSymbiosisWindow(){ location.href='/ops#symbiosis'; }
+function showSymbiosisMigratorWindow(){ location.href='/ops#migrator'; }
+function showReiseStickWindow(){ location.href='/ops#reise-stick'; }
+function showAriadneWindow(){ location.href='/ops#ariadne'; }
+function showSelfAssembleWindow(){ location.href='/ops#assemble'; }
+</script>
+</body>
+</html>

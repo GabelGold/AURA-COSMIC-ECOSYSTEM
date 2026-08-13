@@ -1,0 +1,28 @@
+AURA BLAUPAUSE BUILD LOG
+========================
+Zeit: 2026-08-13
+Akteur: Grok in Grok Build TUI
+Arbeitsverzeichnis der Session: C:\WINDOWS\system32 (nicht als Ziel genutzt)
+Ausgabe: C:\Users\cschm\AURA_BLAUPAUSE_20260813
+
+SCHRITTE
+1. Prompt vollständig gelesen (offloaded file).
+2. Get-PSDrive: C D E F G H I vorhanden. D:\KI\Alt fehlt.
+3. Primärquellen bestätigt:
+   F:\NOVA_SYSTEM, F:\NOVA_ADMIN_STICK, D:\MDSAMMLUNG,
+   C:\Users\cschm\AI_SYSTEM, D:\NaturalLanguageOS, D:\Hier_bist_Du_richtig, E:\Alt.
+4. Kein voller rekursiver C:\-Scan (würde Windows/Users-Kopien in MDSAMMLUNG Minuten blockieren).
+5. Nova-Linien verglichen; C:\Users\cschm\NOVA als beste Architektur gewählt.
+6. DESTINY-OS 1.4.0 auf I: als beste Destiny-Version (heute).
+7. NLOS Kernel-Stubs entdeckt; repaired/bak in die Blaupause übernommen.
+8. AURA/ZOE nicht als Projekte gefunden → Adapter erzeugt.
+9. Persönliche DBs und node_modules nach erstem Copy wieder entfernt.
+10. Installer, Docs, Tools, Trio geschrieben.
+11. live_check + compileall ausgeführt (siehe test_report.txt).
+
+ENTSCHEIDUNGEN
+- Ziel nicht C:\WINDOWS\system32 und nicht C:\AURA_ECO ohne Rückfrage.
+- Installer scannt nicht alle Laufwerke.
+- resource_harmonizer nur Report.
+- Destiny nicht in Nova mergen.
+- Keine Secrets kopieren.

@@ -1,0 +1,6 @@
+{
+  "note": "Placeholder. Live DESTINY-OS uses src/destiny_memory.sqlite (copied). The 900 MB launcher DB on the admin stick was not copied.",
+  "source": "I:\\Offline Survival System Emulator\\DESTINY-OS_PROD",
+  "version": "1.4.0",
+  "isolated_from_nova": true
+}

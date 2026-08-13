@@ -1,0 +1,5 @@
+{
+  "version": "2026.08.13",
+  "orchestrator": "AURA/aura_core.py",
+  "do_not_merge_destiny_into_nova": true
+}

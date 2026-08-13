@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Knowledge-Graph</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);overflow:hidden}
+.hdr{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:linear-gradient(180deg,var(--bg) 60%,transparent);z-index:10}
+.hdr h1{margin:0;font-size:18px}
+.nav{display:flex;gap:8px}
+.nav a,.nav button{padding:5px 12px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:6px;font-size:12px;border:1px solid rgba(136,170,255,0.2);cursor:pointer;font-family:inherit}
+.nav a:hover,.nav button:hover{background:rgba(136,170,255,0.2)}
+canvas{display:block;cursor:grab;background:var(--bg)}
+canvas:active{cursor:grabbing}
+.panel{position:fixed;top:60px;left:20px;width:260px;max-height:calc(100vh - 80px);overflow-y:auto;background:var(--bg2);border:1px solid rgba(136,170,255,0.2);border-radius:10px;padding:14px;z-index:9;font-size:12px}
+.panel h2{margin:0 0 10px;font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px}
+.legend{display:flex;flex-direction:column;gap:6px}
+.legend-item{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.controls{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.controls label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.controls input,.controls select{padding:4px 8px;background:rgba(136,170,255,0.05);color:var(--fg);border:1px solid rgba(136,170,255,0.2);border-radius:4px;font-size:11px}
+.detail-panel{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid rgba(136,170,255,0.2);padding:14px 20px;max-height:35vh;overflow-y:auto;z-index:9;transform:translateY(100%);transition:transform 0.2s;font-size:12px}
+.detail-panel.open{transform:translateY(0)}
+.detail-panel h2{margin:0 0 8px;font-size:14px;color:var(--accent)}
+.detail-panel .meta{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-bottom:10px}
+.detail-panel .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.detail-panel .grid{grid-template-columns:1fr}.panel{width:200px}}
+.mention{padding:6px 8px;background:rgba(136,170,255,0.04);border-radius:4px;margin-bottom:4px;border-left:2px solid rgba(136,170,255,0.4)}
+.mention .preview{color:var(--fg);font-size:11px}
+.mention .time{color:var(--muted);font-size:10px}
+.related-link{display:inline-block;padding:3px 8px;background:rgba(136,170,255,0.1);border-radius:10px;font-size:11px;margin:2px;cursor:pointer;border:1px solid rgba(136,170,255,0.2)}
+.related-link:hover{background:rgba(136,170,255,0.25)}
+.stats{position:fixed;top:60px;right:20px;background:var(--bg2);border:1px solid rgba(136,170,255,0.2);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--muted);z-index:9}
+.empty{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--muted);font-size:14px;z-index:5}
+</style></head><body>
+
+<div class="hdr">
+  <h1>🕸️ NOVA Knowledge-Graph</h1>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/search">🔍 Suche</a>
+    <a href="/plugins/page">🔌 Plugins</a>
+    <button onclick="rebuildGraph()">↻ Rebuild</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>🎨 Typen</h2>
+  <div class="legend">
+    <div class="legend-item"><span class="dot" style="background:#ff8866"></span> person</div>
+    <div class="legend-item"><span class="dot" style="background:#66ccff"></span> place</div>
+    <div class="legend-item"><span class="dot" style="background:#ffcc44"></span> concept</div>
+    <div class="legend-item"><span class="dot" style="background:#88dd88"></span> tech</div>
+    <div class="legend-item"><span class="dot" style="background:#cc88ff"></span> date</div>
+    <div class="legend-item"><span class="dot" style="background:#aaaaaa"></span> other</div>
+  </div>
+  <div class="controls">
+    <label>Min Mentions</label>
+    <input id="min-mentions" type="number" value="2" min="1" max="20" onchange="loadGraph()">
+    <label>Max Entitäten</label>
+    <input id="max-entities" type="number" value="60" min="10" max="200" onchange="loadGraph()">
+    <label>Typ-Filter</label>
+    <select id="type-filter" onchange="loadGraph()">
+      <option value="">Alle</option>
+      <option value="person">person</option>
+      <option value="place">place</option>
+      <option value="tech">tech</option>
+      <option value="concept">concept</option>
+      <option value="date">date</option>
+    </select>
+  </div>
+</div>
+
+<div class="stats" id="stats">Lade…</div>
+
+<canvas id="graph" width="100" height="100"></canvas>
+
+<div id="detail-panel" class="detail-panel">
+  <h2 id="detail-title">…</h2>
+  <div class="meta" id="detail-meta"></div>
+  <div class="grid">
+    <div>
+      <h3 style="font-size:11px;margin:0 0 8px;color:var(--muted);text-transform:uppercase">Mentions</h3>
+      <div id="detail-mentions"></div>
+    </div>
+    <div>
+      <h3 style="font-size:11px;margin:0 0 8px;color:var(--muted);text-transform:uppercase">Verbunden mit</h3>
+      <div id="detail-related"></div>
+    </div>
+  </div>
+  <button onclick="document.getElementById('detail-panel').classList.remove('open')" style="position:absolute;top:8px;right:14px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px">×</button>
+</div>
+
+<div class="empty" id="empty" style="display:none">Noch keine Entitäten erkannt.<br>Klicke ↻ Rebuild um Memory zu indexieren.</div>
+
+<script>
+const canvas = document.getElementById('graph');
+const ctx = canvas.getContext('2d');
+let nodes = [], links = [];
+let selectedId = null;
+let dragNode = null;
+let panX = 0, panY = 0;
+let isPanning = false;
+let panStart = null;
+let zoom = 1;
+
+const TYPE_COLOR = {
+  person:'#ff8866', place:'#66ccff', concept:'#ffcc44',
+  tech:'#88dd88', date:'#cc88ff', url:'#88aaff', contact:'#ffaa44',
+  event:'#dd88dd', organization:'#88dddd',
+};
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', () => { resize(); render(); });
+resize();
+
+async function loadGraph() {
+  const mm = document.getElementById('min-mentions').value;
+  const me = document.getElementById('max-entities').value;
+  const tf = document.getElementById('type-filter').value;
+  document.getElementById('stats').textContent = 'Lade…';
+  const r = await fetch('/graph?min_mentions=' + mm + '&max_entities=' + me);
+  const j = await r.json();
+  let rawNodes = j.nodes || [];
+  if (tf) rawNodes = rawNodes.filter(n => n.type === tf);
+  const linkSet = new Set(rawNodes.map(n=>n.id));
+  const rawLinks = (j.links || []).filter(l =>
+    linkSet.has(l.from_entity_id) && linkSet.has(l.to_entity_id));
+
+  // Force-directed init: zufällige Positionen, danach Simulation
+  nodes = rawNodes.map(n => ({
+    ...n,
+    x: canvas.width/2 + (Math.random()-0.5) * 400,
+    y: canvas.height/2 + (Math.random()-0.5) * 400,
+    vx: 0, vy: 0,
+    r: Math.max(6, Math.min(24, 5 + Math.sqrt(n.mention_count) * 2.5)),
+  }));
+  links = rawLinks;
+  document.getElementById('empty').style.display = nodes.length === 0 ? 'block' : 'none';
+  document.getElementById('stats').textContent =
+    nodes.length + ' Entitäten · ' + links.length + ' Verbindungen';
+  // 200 Force-Simulation-Schritte
+  for (let i = 0; i < 200; i++) simulationStep();
+  render();
+}
+
+function simulationStep() {
+  // Repulsion
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i+1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist2 = Math.max(dx*dx + dy*dy, 1);
+      const f = 3000 / dist2;
+      const dx_n = dx / Math.sqrt(dist2), dy_n = dy / Math.sqrt(dist2);
+      a.vx -= dx_n * f; a.vy -= dy_n * f;
+      b.vx += dx_n * f; b.vy += dy_n * f;
+    }
+  }
+  // Attraction via links
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+  for (const l of links) {
+    const a = nodeMap[l.from_entity_id], b = nodeMap[l.to_entity_id];
+    if (!a || !b) continue;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+    const target = 100 + 30 / Math.max(1, l.weight);
+    const f = (dist - target) * 0.02;
+    const ux = dx/dist, uy = dy/dist;
+    a.vx += ux * f; a.vy += uy * f;
+    b.vx -= ux * f; b.vy -= uy * f;
+  }
+  // Center gravity
+  const cx = canvas.width/2, cy = canvas.height/2;
+  for (const n of nodes) {
+    n.vx += (cx - n.x) * 0.001;
+    n.vy += (cy - n.y) * 0.001;
+    n.vx *= 0.85; n.vy *= 0.85;
+    n.x += n.vx; n.y += n.vy;
+  }
+}
+
+function render() {
+  ctx.fillStyle = '#07091a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(panX, panY);
+  ctx.scale(zoom, zoom);
+  // Links
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+  for (const l of links) {
+    const a = nodeMap[l.from_entity_id], b = nodeMap[l.to_entity_id];
+    if (!a || !b) continue;
+    const isHi = selectedId && (a.id === selectedId || b.id === selectedId);
+    ctx.strokeStyle = isHi ? 'rgba(136,170,255,0.7)' : 'rgba(136,170,255,0.15)';
+    ctx.lineWidth = Math.max(0.5, Math.min(3, l.weight / 2));
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  // Nodes
+  ctx.font = '11px -apple-system,sans-serif';
+  for (const n of nodes) {
+    const color = TYPE_COLOR[n.type] || '#aaaaaa';
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+    ctx.fillStyle = color;
+    if (n.id === selectedId) {
+      ctx.shadowColor = '#fff';
+      ctx.shadowBlur = 12;
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = n.id === selectedId ? '#fff' : 'rgba(0,0,0,0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Label
+    if (n.r > 10 || n.id === selectedId) {
+      ctx.fillStyle = '#e0e6f8';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.display_name, n.x, n.y + n.r + 12);
+    }
+  }
+  ctx.restore();
+}
+
+function screenToGraph(sx, sy) {
+  return {x: (sx - panX) / zoom, y: (sy - panY) / zoom};
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  const pos = screenToGraph(e.offsetX, e.offsetY);
+  const n = nodes.find(n => {
+    const dx = n.x - pos.x, dy = n.y - pos.y;
+    return dx*dx + dy*dy <= n.r*n.r;
+  });
+  if (n) {
+    dragNode = n;
+  } else {
+    isPanning = true;
+    panStart = {x: e.offsetX - panX, y: e.offsetY - panY};
+  }
+});
+canvas.addEventListener('mousemove', (e) => {
+  if (dragNode) {
+    const pos = screenToGraph(e.offsetX, e.offsetY);
+    dragNode.x = pos.x; dragNode.y = pos.y;
+    dragNode.vx = 0; dragNode.vy = 0;
+    render();
+  } else if (isPanning) {
+    panX = e.offsetX - panStart.x;
+    panY = e.offsetY - panStart.y;
+    render();
+  }
+});
+canvas.addEventListener('mouseup', async (e) => {
+  if (dragNode) {
+    // Check if it was a click (no movement)
+    if (Math.abs(dragNode.vx) < 0.1) {
+      await showEntity(dragNode.id);
+    }
+  }
+  dragNode = null;
+  isPanning = false;
+});
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const oldZoom = zoom;
+  zoom *= e.deltaY < 0 ? 1.1 : 0.9;
+  zoom = Math.max(0.2, Math.min(3, zoom));
+  // Zoom around mouse
+  panX = e.offsetX - (e.offsetX - panX) * (zoom / oldZoom);
+  panY = e.offsetY - (e.offsetY - panY) * (zoom / oldZoom);
+  render();
+}, {passive: false});
+
+async function showEntity(eid) {
+  selectedId = eid;
+  render();
+  const r = await fetch('/graph/entity/' + eid);
+  const j = await r.json();
+  if (j.error) return;
+  const ent = j.entity;
+  document.getElementById('detail-title').textContent = ent.display_name;
+  document.getElementById('detail-meta').innerHTML =
+    '<span>Typ: <b>' + ent.type + '</b></span>' +
+    '<span>Mentions: <b>' + ent.mention_count + '</b></span>' +
+    '<span>Zuerst: ' + (ent.first_seen_at||'').slice(0,16).replace('T',' ') + '</span>' +
+    '<span>Zuletzt: ' + (ent.last_seen_at||'').slice(0,16).replace('T',' ') + '</span>';
+  const ml = document.getElementById('detail-mentions');
+  ml.innerHTML = (j.mentions || []).map(m =>
+    '<div class="mention"><div class="time">' + (m.timestamp||'').slice(0,16).replace('T',' ') + ' · ' + (m.role||'') + '</div>'+
+    '<div class="preview">' + (m.preview || m.context || '(kein Kontext)').replace(/</g,'&lt;') + '</div></div>'
+  ).join('') || '<div style="color:var(--muted)">Keine Mentions</div>';
+  const rl = document.getElementById('detail-related');
+  const seen = new Set();
+  rl.innerHTML = (j.relations || []).map(r => {
+    const otherId = r.from_entity_id === eid ? r.to_entity_id : r.from_entity_id;
+    const otherDisp = r.from_entity_id === eid ? r.to_display : r.from_display;
+    const otherType = r.from_entity_id === eid ? r.to_type : r.from_type;
+    if (seen.has(otherId)) return '';
+    seen.add(otherId);
+    const c = TYPE_COLOR[otherType] || '#aaa';
+    return '<span class="related-link" onclick="showEntity('+otherId+')"><span class="dot" style="background:'+c+';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px"></span>'+(otherDisp||'?')+' <span style="opacity:0.6">×'+r.weight.toFixed(0)+'</span></span>';
+  }).join('') || '<div style="color:var(--muted)">Keine Verbindungen</div>';
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+async function rebuildGraph() {
+  if (!confirm('Knowledge-Graph aus allen Turns neu aufbauen?')) return;
+  document.getElementById('stats').textContent = 'Rebuild läuft…';
+  const r = await fetch('/graph/rebuild?limit=1000');
+  const j = await r.json();
+  alert('✅ ' + j.rebuilt + ' Turns verarbeitet in ' + j.duration_ms + ' ms');
+  await loadGraph();
+}
+
+// Continuous-Simulation (sanft, im Hintergrund)
+function animate() {
+  if (!dragNode && !isPanning && nodes.length > 0) {
+    simulationStep();
+    render();
+  }
+  setTimeout(animate, 50);
+}
+loadGraph().then(animate);
+</script></body></html>

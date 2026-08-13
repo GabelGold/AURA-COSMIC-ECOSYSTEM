@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Memory-Q&A</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--ok:#44dd88
+/* === NOVA OS UI CONSISTENCY LAYER (keeps exactly your liked glass/neon dark style everywhere) === */
+:root{--glass-bg:rgba(15,18,38,.72);--glass-border:rgba(224,230,248,.18);--radius:14px;--shadow:0 10px 40px rgba(0,0,0,.45);--trans:all .15s cubic-bezier(.4,0,.2,1)}
+.window,.modal,.dialog,.panel,.card,.fut-card,[class*=window],[class*=modal],[class*=dialog],[class*=card],[class*=panel]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(22px)saturate(1.1);color:var(--fg);transition:var(--trans);font-family:inherit}
+.menu,.context-menu,.nav,.bar,[class*=menu],[class*=nav]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:calc(var(--radius)-4px);box-shadow:var(--shadow);backdrop-filter:blur(18px);color:var(--fg)}
+.btn,button,[class*=btn]{background:rgba(136,170,255,.12);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px;transition:var(--trans)}
+.btn:hover,button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.hdr,.header,[class*=hdr]{border-bottom:1px solid var(--glass-border);font-weight:600;color:var(--fg)}
+input,select,textarea,.input{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.accent,[class*=accent]{color:var(--accent)!important}.ok,[class*=ok]{color:var(--ok)!important}.warn,[class*=warn]{color:var(--warn)!important}.err,[class*=err]{color:var(--err)!important}
+;--err:#ff6080;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1000px;margin:0 auto}
+h1{margin:0 0 8px;font-size:24px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.nav{display:flex;gap:8px}
+.nav a{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2)}
+.intro{background:rgba(136,170,255,0.08);border:1px solid rgba(136,170,255,0.2);border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--fg);line-height:1.6}
+.searchbar{display:flex;gap:8px;margin-bottom:20px}
+.searchbar input{flex:1;padding:14px 18px;background:var(--bg2);color:var(--fg);border:1px solid rgba(136,170,255,0.3);border-radius:10px;font-size:14px}
+.searchbar input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(136,170,255,0.15)}
+.searchbar button{padding:14px 28px;background:rgba(68,221,136,0.18);color:var(--ok);border:1px solid rgba(68,221,136,0.4);border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit}
+.searchbar button:hover{background:rgba(68,221,136,0.28)}
+.searchbar button:disabled{opacity:0.5;cursor:wait}
+.stages{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.stage{padding:5px 12px;background:rgba(107,112,128,0.15);color:var(--muted);border-radius:12px;font-size:11px;display:flex;align-items:center;gap:6px}
+.stage.active{background:rgba(136,170,255,0.15);color:var(--accent)}
+.stage.done{background:rgba(68,221,136,0.15);color:var(--ok)}
+.answer{background:var(--bg2);border:1px solid rgba(136,170,255,0.2);border-radius:12px;padding:20px;font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:120px}
+.answer .cursor{display:inline-block;width:8px;height:14px;background:var(--accent);animation:blink 1s infinite;vertical-align:text-bottom;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+.context-box{margin-top:14px;padding:12px 16px;background:rgba(107,112,128,0.1);border-radius:10px;font-size:11px;color:var(--muted)}
+.examples{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ex-btn{padding:5px 12px;background:rgba(136,170,255,0.08);color:var(--accent);border:1px solid rgba(136,170,255,0.2);border-radius:12px;font-size:11px;cursor:pointer;font-family:inherit}
+.ex-btn:hover{background:rgba(136,170,255,0.2)}
+</style></head><body>
+<div class="hdr">
+  <div><h1>🔮 Memory-Q&A</h1><p style="color:var(--muted);font-size:12px;margin:0">Frag NOVA über dein eigenes Gedächtnis. Vector-Search + Knowledge-Graph + LLM.</p></div>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/graph/page">🕸️ Graph</a>
+    <a href="/search">🔍 Suche</a>
+    <a href="/proactive/page">🎯 Vorschläge</a>
+  </div>
+</div>
+
+<div class="intro">
+  💡 <b>Wie funktioniert das?</b> Du stellst eine Frage, NOVA durchsucht semantisch dein gesamtes Memory (Vector-Embeddings), holt verwandte Knowledge-Graph-Entitäten und Auto-Summaries, baut daraus einen Kontext für das LLM und generiert die Antwort streaming. Antwortet NUR mit dem was wirklich in der Memory steht — keine Spekulation.
+</div>
+
+<div class="examples">
+  <button class="ex-btn" onclick="ask('Was haben wir alles über Plugins besprochen?')">Plugins-Verlauf</button>
+  <button class="ex-btn" onclick="ask('Was ist die NOVA-Architektur?')">Architektur</button>
+  <button class="ex-btn" onclick="ask('Welche Fehler sind häufig aufgetreten?')">Häufige Fehler</button>
+  <button class="ex-btn" onclick="ask('Über welche Themen reden wir am meisten?')">Top-Themen</button>
+  <button class="ex-btn" onclick="ask('Was ist mit Solingen verbunden?')">Solingen-Bezug</button>
+</div>
+
+<div class="searchbar">
+  <input id="q" placeholder="Frag NOVA über dein Memory..." autofocus>
+  <button id="ask-btn" onclick="ask()">🔮 Frag</button>
+</div>
+
+<div id="stages" class="stages" style="display:none"></div>
+<div id="answer" class="answer" style="display:none"></div>
+<div id="context" class="context-box" style="display:none"></div>
+
+<script>
+const stagesEl = document.getElementById('stages');
+const answerEl = document.getElementById('answer');
+const ctxEl = document.getElementById('context');
+const qInput = document.getElementById('q');
+const askBtn = document.getElementById('ask-btn');
+
+const STAGE_LABELS = {
+  'embed-query': '🧮 Embedding…',
+  'vector-search': '🔎 Vector-Search…',
+  'graph-lookup': '🕸️ Knowledge-Graph…',
+  'llm-streaming': '💬 LLM antwortet…',
+};
+
+function setStage(name, status) {
+  const id = 'stage-' + name;
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = id;
+    el.className = 'stage';
+    el.textContent = STAGE_LABELS[name] || name;
+    stagesEl.appendChild(el);
+  }
+  el.className = 'stage ' + status;
+}
+
+async function ask(question) {
+  const q = (question || qInput.value).trim();
+  if (!q) return;
+  qInput.value = q;
+  askBtn.disabled = true;
+  stagesEl.innerHTML = '';
+  stagesEl.style.display = 'flex';
+  answerEl.style.display = 'block';
+  answerEl.innerHTML = '';
+  ctxEl.style.display = 'none';
+  let fullText = '';
+  try {
+    const r = await fetch('/memory/ask', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-NOVA-User-Intent': '1'},
+      body: JSON.stringify({q, backend: 'ollama'}),
+    });
+    if (!r.ok) {
+      answerEl.textContent = '⚠️ HTTP ' + r.status;
+      return;
+    }
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, {stream: true});
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop();
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const evt = JSON.parse(line.substring(6));
+          if (evt.type === 'stage') {
+            // mark previous as done
+            stagesEl.querySelectorAll('.stage.active').forEach(s => s.className='stage done');
+            setStage(evt.name, 'active');
+          } else if (evt.type === 'context') {
+            ctxEl.innerHTML =
+              '📚 Kontext: <b>' + evt.turns_found + '</b> Turns · <b>' +
+              evt.entities_found + '</b> Entitäten · <b>' +
+              evt.summaries_found + '</b> Summaries';
+            ctxEl.style.display = 'block';
+          } else if (evt.type === 'chunk') {
+            fullText += evt.content;
+            answerEl.innerHTML = escapeHtml(fullText) + '<span class="cursor"></span>';
+          } else if (evt.type === 'done') {
+            stagesEl.querySelectorAll('.stage.active').forEach(s => s.className='stage done');
+            answerEl.innerHTML = escapeHtml(fullText);
+          } else if (evt.type === 'error') {
+            answerEl.innerHTML += '<br><span style="color:#ff6080">⚠️ ' + evt.error + '</span>';
+          }
+        } catch(e) { /* skip */ }
+      }
+    }
+  } catch(e) {
+    answerEl.textContent = '⚠️ ' + e;
+  } finally {
+    askBtn.disabled = false;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+qInput.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+// Auto-load if ?q=...
+const params = new URLSearchParams(location.search);
+if (params.get('q')) ask(params.get('q'));
+</script></body></html>

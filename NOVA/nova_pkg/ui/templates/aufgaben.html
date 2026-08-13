@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>NOVA — Aufgaben</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>"""
+    + _NOVA_PAGE_STYLE
+    + r"""
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--dim);cursor:pointer;font:inherit;font-size:12px}
+.tab.active{background:rgba(107,158,255,0.18);color:var(--accent2);border-color:rgba(107,158,255,0.35)}
+.pane{display:none}.pane.active{display:block}
+</style></head><body>
+<div class="hdr"><h1>📋 Aufgaben & Freigaben</h1>
+<nav>
+<a href="/home">🏠 Home</a><a href="/chat">💬 Chat</a><a href="/buero">📁 Büro</a>
+<a href="/aufgaben" class="active">📋 Aufgaben</a>
+</nav></div>
+<div class="wrap">
+<p style="color:var(--dim);font-size:13px;margin:0 0 18px;line-height:1.55">Hier siehst du alles auf einen Blick: Was NOVA von dir braucht (Freigaben), was du erledigen wolltest (Aufgaben), was NOVA dir vorschlägt — und was zuletzt passiert ist.</p>
+<div class="tabs">
+<button class="tab active" data-tab="approvals">🔐 Freigaben <span class="badge" id="b-appr">0</span></button>
+<button class="tab" data-tab="promises">🤝 Aufgaben <span class="badge" id="b-prom">0</span></button>
+<button class="tab" data-tab="suggestions">🎯 Vorschläge <span class="badge" id="b-sug">0</span></button>
+<button class="tab" data-tab="audit">📜 Was zuletzt passiert ist</button>
+</div>
+<div id="pane-approvals" class="pane active"><div id="list-approvals"></div></div>
+<div id="pane-promises" class="pane"><div id="list-promises"></div></div>
+<div id="pane-suggestions" class="pane"><div id="list-suggestions"></div></div>
+<div id="pane-audit" class="pane"><div id="list-audit"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+document.querySelectorAll('.tab').forEach(t=>{t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');$('pane-'+t.dataset.tab).classList.add('active');
+};});
+const SUG_KIND={recurring_topic:'Wiederkehrendes Thema',milestone:'Meilenstein',idle_hot_entity:'Pausiertes Thema',mood_shift:'Stimmungswechsel',forgotten_reminder:'Erinnerung',autopilot:'Autopilot'};
+const RISK_DE={low:'Geringes Risiko',medium:'Mittleres Risiko',high:'Hohes Risiko',critical:'Sehr hohes Risiko'};
+async function decide(id,dec,trust){
+  await fetch('/capabilities/decide',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({approval_id:id,decision:dec,trust:trust||null})});
+  load();
+}
+async function fulfillPromise(id){
+  if(!confirm('Hast du diese Aufgabe selbst erledigt?'))return;
+  const r=await fetch('/capabilities/run',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tool:'nova.promise.fulfill',args:{promise_id:id,status:'fulfilled'}})});
+  const j=await r.json();
+  if(j.executed&&j.result&&j.result.success){load();return;}
+  if(j.approval_id){alert('NOVA braucht noch eine Freigabe — siehe Tab Freigaben.');load();return;}
+  alert((j.result&&j.result.error)||j.error||'Konnte nicht speichern');
+}
+function novaDoPromise(id,content){
+  const msg='Bitte erledige diese Aufgabe für mich: '+content;
+  location.href='/chat?msg='+encodeURIComponent(msg);
+}
+async function execSug(id){
+  const r=await fetch('/proactive/'+id+'/acted',{method:'POST'});
+  const j=await r.json();
+  const ex=j.execution||{};
+  if(ex.executed){load();return;}
+  if(ex.approval_id){alert('NOVA braucht deine Freigabe — siehe Tab Freigaben oder Chat rechts.');load();return;}
+  if(ex.error){alert('Fehler: '+ex.error);return;}
+  load();
+}
+async function dismissSug(id){
+  await fetch('/proactive/'+id+'/dismiss',{method:'POST'});
+  load();
+}
+async function ackSug(id){
+  await fetch('/proactive/'+id+'/seen',{method:'POST'});
+  load();
+}
+async function load(){
+  const r=await fetch('/aufgaben/overview');const j=await r.json();
+  const ap=j.approvals||[], pr=j.promises||[], su=j.suggestions||[], ah=j.audit_human||[];
+  $('b-appr').textContent=ap.length;$('b-prom').textContent=pr.length;$('b-sug').textContent=su.length;
+  const la=$('list-approvals');
+  if(!ap.length) la.innerHTML='<div class="empty">Keine offenen Freigaben — NOVA wartet auf nichts von dir.</div>';
+  else la.innerHTML=ap.map(p=>{
+    const label=esc(p.human_label||p.request_text||p.tool);
+    const risk=RISK_DE[p.risk]||p.risk;
+    return '<div class="card"><h3>🔐 Freigabe #'+p.id+'</h3><div class="meta">'+esc(risk)+' · '+esc((p.requested_at||'').slice(0,16).replace('T',' '))+'</div>'+
+      '<div class="body"><strong>'+label+'</strong></div>'+
+      '<div class="btns"><button class="btn ok" onclick="decide('+p.id+',\'approved\')">✓ Einmal erlauben</button>'+
+      '<button class="btn ok" onclick="decide('+p.id+',\'approved\',\'always\')">⚡ Immer erlauben</button>'+
+      '<button class="btn err" onclick="decide('+p.id+',\'denied\')">✗ Ablehnen</button></div></div>';
+  }).join('');
+  const lp=$('list-promises');
+  if(!pr.length) lp.innerHTML='<div class="empty">Keine offenen Aufgaben — alles erledigt oder noch nichts notiert.</div>';
+  else lp.innerHTML=pr.map(p=>{
+    const cid=JSON.stringify(p.content||'');
+    return '<div class="card"><h3>Aufgabe #'+p.id+'</h3><div class="meta">Für: '+esc(p.target||'dich')+
+      ' · '+esc((p.made_at||'').slice(0,16).replace('T',' '))+(p.due_at?' · fällig am '+esc(p.due_at.slice(0,10)):'')+'</div>'+
+      '<div class="body">'+esc(p.content)+'</div>'+
+      '<div class="btns"><button class="btn ok" onclick="fulfillPromise('+p.id+')">✓ Selbst erledigt</button>'+
+      '<button class="btn warn" onclick="novaDoPromise('+p.id+','+cid+')">🤖 Von NOVA erledigen lassen</button>'+
+      '<a class="btn" href="/chat">💬 Im Chat besprechen</a></div></div>';
+  }).join('');
+  const ls=$('list-suggestions');
+  if(!su.length) ls.innerHTML='<div class="empty">Keine offenen Vorschläge — NOVA beobachtet weiter im Hintergrund.</div>';
+  else ls.innerHTML=su.map(s=>{
+    const kind=SUG_KIND[s.kind]||s.kind||'Vorschlag';
+    const hasTool=!!s.tool_name;
+    let btns='<div class="btns">';
+    if(hasTool) btns+='<button class="btn warn" onclick="execSug('+s.id+')">▶ Ausführen</button>';
+    btns+='<button class="btn ok" onclick="ackSug('+s.id+')">👁 Gesehen</button>';
+    btns+='<button class="btn err" onclick="dismissSug('+s.id+')">✕ Ablehnen</button></div>';
+    return '<div class="card"><h3>'+esc(s.title||'Vorschlag')+'</h3><div class="meta">'+esc(kind)+
+      (hasTool?' · NOVA kann das direkt tun':'')+' · '+esc((s.created_at||'').slice(0,16).replace('T',' '))+'</div>'+
+      '<div class="body">'+esc(s.body||'')+'</div>'+btns+'</div>';
+  }).join('');
+  const lAu=$('list-audit');
+  if(!ah.length) lAu.innerHTML='<div class="empty">Noch nichts passiert — sobald NOVA etwas tut, erscheint es hier in Klartext.</div>';
+  else lAu.innerHTML=ah.map(a=>'<div class="card"><h3>'+(a.status==='Erfolgreich'?'✅ ':'❌ ')+esc(a.title)+'</h3>'+
+    '<div class="meta">'+esc(a.when)+' · von '+esc(a.who)+'</div>'+
+    '<div class="body">'+esc(a.detail)+'</div></div>').join('');
+}
+load();setInterval(load,15000);
+</script></body></html>

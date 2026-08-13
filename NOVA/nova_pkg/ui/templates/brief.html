@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA — Daily Brief</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Theme-Init: vor Body laden, FOUC vermeiden. */
+(function(){
+  var saved=null;try{saved=localStorage.getItem('nova_theme');}catch(e){}
+  var pref=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';
+  document.documentElement.setAttribute('data-theme', saved||pref);
+  window.toggleTheme=function(){
+    var cur=document.documentElement.getAttribute('data-theme')||'dark';
+    var nx=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme', nx);
+    try{localStorage.setItem('nova_theme', nx);}catch(e){}
+    var b=document.getElementById('theme-toggle');
+    if(b)b.textContent=nx==='dark'?'🌙':'☀️';
+  };
+  window.addEventListener('DOMContentLoaded',function(){
+    var b=document.getElementById('theme-toggle');
+    if(b)b.textContent=(document.documentElement.getAttribute('data-theme')||'dark')==='dark'?'🌙':'☀️';
+  });
+})();
+</script>
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--ok:#44dd88
+/* === NOVA OS UI CONSISTENCY LAYER (keeps exactly your liked glass/neon dark style everywhere) === */
+:root{--glass-bg:rgba(15,18,38,.72);--glass-border:rgba(224,230,248,.18);--radius:14px;--shadow:0 10px 40px rgba(0,0,0,.45);--trans:all .15s cubic-bezier(.4,0,.2,1)}
+.window,.modal,.dialog,.panel,.card,.fut-card,[class*=window],[class*=modal],[class*=dialog],[class*=card],[class*=panel]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(22px)saturate(1.1);color:var(--fg);transition:var(--trans);font-family:inherit}
+.menu,.context-menu,.nav,.bar,[class*=menu],[class*=nav]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:calc(var(--radius)-4px);box-shadow:var(--shadow);backdrop-filter:blur(18px);color:var(--fg)}
+.btn,button,[class*=btn]{background:rgba(136,170,255,.12);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px;transition:var(--trans)}
+.btn:hover,button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.hdr,.header,[class*=hdr]{border-bottom:1px solid var(--glass-border);font-weight:600;color:var(--fg)}
+input,select,textarea,.input{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.accent,[class*=accent]{color:var(--accent)!important}.ok,[class*=ok]{color:var(--ok)!important}.warn,[class*=warn]{color:var(--warn)!important}.err,[class*=err]{color:var(--err)!important}
+;--warn:#ffaa44;--err:#ff6080;--muted:#6b7080}
+[data-theme="light"]{color-scheme:light;--bg:#f5f7fc;--bg2:#e8edf8;--fg:#1a1f3a;--accent:#3355cc;--ok:#1f9d5d;--warn:#c47200;--err:#c43050;--muted:#5a6580}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1100px;margin:0 auto;line-height:1.5}
+h1{margin:0 0 6px;font-size:28px}
+.subtitle{color:var(--muted);font-size:13px;margin:0 0 24px}
+.hdr{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:20px;margin-bottom:24px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a,.nav button{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2);cursor:pointer;font-family:inherit}
+.nav a:hover,.nav button:hover{background:rgba(136,170,255,0.2)}
+section{margin-bottom:28px}
+section > h2{font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:0.8px;margin:0 0 10px;font-weight:600}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kpi{background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:12px;padding:14px 16px}
+.kpi .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.kpi .value{font-size:28px;font-weight:600;color:var(--fg);margin-top:4px}
+.kpi .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.list-item{padding:10px 14px;background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:start;gap:12px}
+.list-item .title{font-weight:600;font-size:13px}
+.list-item .body{color:var(--muted);font-size:12px;margin-top:3px}
+.badge{display:inline-block;padding:2px 8px;background:rgba(136,170,255,0.15);color:var(--accent);border-radius:10px;font-size:10px;text-transform:uppercase}
+.mood-display{display:flex;align-items:center;gap:16px;background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:12px;padding:18px}
+.mood-circle{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;color:#07091a}
+.empty{color:var(--muted);font-size:13px;padding:14px}
+.summary-card{background:linear-gradient(135deg,rgba(136,170,255,0.08),rgba(68,221,136,0.04));border:1px solid rgba(136,170,255,0.25);border-radius:12px;padding:16px}
+.summary-card h3{margin:0 0 6px;font-size:14px;color:var(--accent)}
+.summary-card .summary-text{font-size:13px;color:var(--fg);line-height:1.6}
+.summary-card .meta{font-size:11px;color:var(--muted);margin-top:8px}
+.entity-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(136,170,255,0.1);border-radius:14px;margin:3px 4px 3px 0;font-size:12px}
+.entity-pill .count{color:var(--muted);font-size:10px}
+</style></head><body>
+<div class="hdr">
+  <div>
+    <h1>🌅 NOVA Daily Brief</h1>
+    <p class="subtitle" id="generated">Lade…</p>
+  </div>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/graph/page">🕸️ Graph</a>
+    <a href="/proactive/page">🎯 Vorschläge</a>
+    <a href="/ask">🔮 Frag-Memory</a>
+    <button id="theme-toggle" onclick="toggleTheme()" title="Dark/Light umschalten" style="min-width:42px">🌙</button>
+    <button onclick="loadAll()">↻ Refresh</button>
+  </div>
+</div>
+
+<section>
+  <h2>📊 Aktivität</h2>
+  <div class="row" id="kpis"></div>
+</section>
+
+<section>
+  <h2>🎭 Stimmung</h2>
+  <div id="mood-section"></div>
+</section>
+
+<section>
+  <h2>🌱 Emotionale Dimensionen</h2>
+  <div id="dimensions-section"></div>
+</section>
+
+<section>
+  <h2>🔥 Top-Themen (letzte 7 Tage)</h2>
+  <div id="entities-section"></div>
+</section>
+
+<section>
+  <h2>🎯 Offene Vorschläge</h2>
+  <div id="suggestions-section"></div>
+</section>
+
+<section>
+  <h2>⚙️ Macro-Fires (24h)</h2>
+  <div id="macros-section"></div>
+</section>
+
+<section>
+  <h2>📚 Letzte Memory-Summary</h2>
+  <div id="summary-section"></div>
+</section>
+
+<script>
+async function loadAll() {
+  document.getElementById('generated').textContent = 'Lade...';
+  try {
+    const r = await fetch('/brief/data');
+    const d = await r.json();
+    document.getElementById('generated').textContent = 'Generiert: ' + (d.generated_at||'').slice(0,16).replace('T',' ');
+    render(d);
+  } catch(e) {
+    document.getElementById('generated').textContent = '⚠️ ' + e;
+  }
+}
+
+function moodLabel(avg) {
+  if (avg > 0.3) return {label:'positiv', emoji:'🌞', color:'#44dd88'};
+  if (avg < -0.3) return {label:'belastet', emoji:'🌧️', color:'#ff6080'};
+  if (Math.abs(avg) > 0.1) return {label:'gemischt', emoji:'⛅', color:'#ffcc44'};
+  return {label:'neutral', emoji:'😐', color:'#6b7080'};
+}
+
+function render(d) {
+  // KPIs
+  const kpis = document.getElementById('kpis');
+  kpis.innerHTML = `
+    <div class="kpi"><div class="label">Turns 24h</div><div class="value">${d.turns_24h||0}</div></div>
+    <div class="kpi"><div class="label">Turns 7d</div><div class="value">${d.turns_7d||0}</div></div>
+    <div class="kpi"><div class="label">Mood-Marker 7d</div><div class="value">${d.mood_7d?.n||0}</div></div>
+    <div class="kpi"><div class="label">Offene Vorschläge</div><div class="value">${d.open_suggestions_count||0}</div></div>
+  `;
+
+  // Mood
+  const m7 = d.mood_7d || {avg:0,n:0};
+  const m24 = d.mood_24h || {avg:0,n:0};
+  const moodInfo = moodLabel(m7.avg);
+  document.getElementById('mood-section').innerHTML = m7.n === 0 ?
+    '<div class="empty">Noch keine Mood-Marker.</div>' :
+    `<div class="mood-display">
+      <div class="mood-circle" style="background:${moodInfo.color}">${moodInfo.emoji}</div>
+      <div>
+        <div style="font-size:16px;font-weight:600">${moodInfo.label}</div>
+        <div style="font-size:12px;color:var(--muted)">7-Tage-Schnitt: ${m7.avg.toFixed(2)} (${m7.n} Marker) · 24h: ${m24.avg.toFixed(2)} (${m24.n})</div>
+      </div>
+    </div>`;
+
+  // Emotionale Dimensionen (Block D)
+  const dims = d.emotional_dimensions || [];
+  const dimLabels = {
+    selbstwirksamkeit: {de: 'Selbstwirksamkeit', desc: 'wie kompetent Nova sich fühlt'},
+    vertrauen_christian: {de: 'Vertrauen in Christian', desc: 'wie offen die Beziehung ist'}
+  };
+  document.getElementById('dimensions-section').innerHTML = dims.length === 0 ?
+    '<div class="empty">Noch keine Dimensionen erfasst.</div>' :
+    dims.map(x => {
+      const meta = dimLabels[x.name] || {de: x.name, desc: ''};
+      const pct = Math.round((x.value || 0) * 100);
+      const isInitial = x.last_event === 'initial';
+      return `<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-weight:600">${meta.de}</span>
+          <span style="color:var(--muted);font-size:12px">${pct}%${isInitial ? ' (initial)' : ''}</span>
+        </div>
+        <div style="background:rgba(136,170,255,0.1);border-radius:4px;height:8px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:var(--accent);transition:width 0.4s"></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">${meta.desc}</div>
+      </div>`;
+    }).join('');
+
+  // Entities
+  const ents = d.top_entities_7d || [];
+  document.getElementById('entities-section').innerHTML = ents.length === 0 ?
+    '<div class="empty">Noch keine Entitäten aktiv.</div>' :
+    ents.map(e => `<span class="entity-pill" onclick="window.open('/graph/page')" style="cursor:pointer">${e.display_name} <span class="count">${e.n}×</span></span>`).join('');
+
+  // Suggestions
+  const sugs = d.open_suggestions || [];
+  document.getElementById('suggestions-section').innerHTML = sugs.length === 0 ?
+    '<div class="empty">Keine offenen Vorschläge.</div>' :
+    sugs.map(s => `
+      <div class="list-item">
+        <div>
+          <div class="title">${s.title}</div>
+          <div class="body">${s.body.slice(0,180)}${s.body.length>180?'…':''}</div>
+        </div>
+        <span class="badge">${s.kind}</span>
+      </div>
+    `).join('') + (d.open_suggestions_count > sugs.length ?
+      `<div class="empty">+${d.open_suggestions_count - sugs.length} mehr — siehe <a href="/proactive/page" style="color:var(--accent)">alle Vorschläge</a></div>` : '');
+
+  // Macro-Fires
+  const mf = d.macro_fires_24h || [];
+  document.getElementById('macros-section').innerHTML = mf.length === 0 ?
+    '<div class="empty">Keine Macro-Fires in 24h.</div>' :
+    mf.map(m => `
+      <div class="list-item">
+        <div>
+          <div class="title">${m.macro_name}</div>
+          <div class="body">→ ${m.action} · ${(m.fired_at||'').slice(0,16).replace('T',' ')}</div>
+        </div>
+        <span class="badge" style="color:${m.success?'#44dd88':'#ff6080'}">${m.success?'OK':'FAIL'}</span>
+      </div>
+    `).join('');
+
+  // Summary
+  const s = d.latest_summary;
+  document.getElementById('summary-section').innerHTML = !s ?
+    '<div class="empty">Noch keine Auto-Summary erstellt. Memory wächst noch oder ist zu jung.</div>' :
+    `<div class="summary-card">
+      <h3>${s.topic || 'Memory-Block'}</h3>
+      <div class="summary-text">${s.summary || ''}</div>
+      <div class="meta">${(s.period_start||'').slice(0,10)} – ${(s.period_end||'').slice(0,10)} · ${s.turn_count} Turns · komprimiert ${(s.created_at||'').slice(0,16).replace('T',' ')}</div>
+    </div>`;
+}
+
+loadAll();
+</script></body></html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA — KI-Budget</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--ok:#44dd88
+/* === NOVA OS UI CONSISTENCY LAYER (keeps exactly your liked glass/neon dark style everywhere) === */
+:root{--glass-bg:rgba(15,18,38,.72);--glass-border:rgba(224,230,248,.18);--radius:14px;--shadow:0 10px 40px rgba(0,0,0,.45);--trans:all .15s cubic-bezier(.4,0,.2,1)}
+.window,.modal,.dialog,.panel,.card,.fut-card,[class*=window],[class*=modal],[class*=dialog],[class*=card],[class*=panel]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(22px)saturate(1.1);color:var(--fg);transition:var(--trans);font-family:inherit}
+.menu,.context-menu,.nav,.bar,[class*=menu],[class*=nav]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:calc(var(--radius)-4px);box-shadow:var(--shadow);backdrop-filter:blur(18px);color:var(--fg)}
+.btn,button,[class*=btn]{background:rgba(136,170,255,.12);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px;transition:var(--trans)}
+.btn:hover,button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.hdr,.header,[class*=hdr]{border-bottom:1px solid var(--glass-border);font-weight:600;color:var(--fg)}
+input,select,textarea,.input{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.accent,[class*=accent]{color:var(--accent)!important}.ok,[class*=ok]{color:var(--ok)!important}.warn,[class*=warn]{color:var(--warn)!important}.err,[class*=err]{color:var(--err)!important}
+;--warn:#ffaa44;--err:#ff6080;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1100px;margin:0 auto;line-height:1.5}
+h1{margin:0 0 6px;font-size:24px}
+.subtitle{color:var(--muted);font-size:13px;margin:0 0 20px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.nav a,.nav button{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2);cursor:pointer;font-family:inherit}
+.nav button:hover{background:rgba(136,170,255,0.2)}
+table{width:100%;border-collapse:collapse;margin-top:8px;background:var(--bg2);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(136,170,255,0.1);font-size:13px;vertical-align:middle}
+th{background:rgba(136,170,255,0.08);color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+tr:last-child td{border-bottom:none}
+.role-planner{color:#88aaff} .role-executor{color:#44dd88} .role-reviewer{color:#ffcc44} .role-patrol{color:#ff8888}
+.bar{display:inline-block;width:80px;height:6px;background:rgba(136,170,255,0.15);border-radius:3px;overflow:hidden;vertical-align:middle;margin-left:6px}
+.bar>div{height:100%;background:var(--ok);transition:width 0.4s}
+.bar>div.warn{background:var(--warn)} .bar>div.over{background:var(--err)}
+.btn-reset{background:rgba(136,170,255,0.1);color:var(--accent);border:1px solid rgba(136,170,255,0.3);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:11px;font-family:inherit}
+.btn-reset:hover{background:rgba(136,170,255,0.25)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+code{background:rgba(136,170,255,0.1);padding:1px 5px;border-radius:3px;font-size:12px}
+</style></head><body>
+<h1>🤖 NOVA KI-Budget</h1>
+<p class="subtitle" id="info">Lade…</p>
+<div class="nav">
+  <a href="/">← Chat</a>
+  <a href="/brief">🌅 Brief</a>
+  <a href="/dashboard">📊 Dashboard</a>
+  <button onclick="loadAll()">↻ Refresh</button>
+  <button onclick="resetAll()">⟳ Alle Tageszähler reset</button>
+</div>
+<div id="tbl"></div>
+<script>
+function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function pctClass(p){return p>=100?'over':(p>=80?'warn':'');}
+async function loadAll(){
+  document.getElementById('info').textContent='Lade…';
+  try{
+    const r=await fetch('/budget/data');
+    const d=await r.json();
+    render(d);
+  }catch(e){document.getElementById('info').textContent='⚠️ '+e;}
+}
+function render(d){
+  document.getElementById('info').textContent=
+    'Stand: '+(d.generated_at||'').slice(0,16).replace('T',' ')
+    +' · '+d.budgets.length+' KIs konfiguriert';
+  if(!d.budgets.length){
+    document.getElementById('tbl').innerHTML=
+      '<div class="empty">Keine KI-Budgets gesetzt.<br><br>Tipp: <code>ki.budget_set ki_name=… role=… daily_call_cap=…</code></div>';
+    return;
+  }
+  let h='<table><thead><tr>'
+    +'<th>KI</th><th>Rolle</th><th>Status</th>'
+    +'<th>Calls heute</th><th>Tokens heute</th>'
+    +'<th>Calls 24h real</th><th>Aktion</th>'
+    +'</tr></thead><tbody>';
+  for(const b of d.budgets){
+    const cc=b.daily_call_cap||0,ct=b.daily_token_cap||0;
+    const cPct=cc?Math.round(100*b.calls_today/cc):0;
+    const tPct=ct?Math.round(100*b.tokens_today/ct):0;
+    h+='<tr>'
+      +'<td><strong>'+escapeHtml(b.ki_name)+'</strong></td>'
+      +'<td class="role-'+(b.role||'executor')+'">'+(b.role||'?')+'</td>'
+      +'<td>'+(b.enabled?'✓':'✗')+'</td>'
+      +'<td>'+b.calls_today+'/'+(cc||'∞')
+      +(cc?' <span class="bar"><div class="'+pctClass(cPct)+'" style="width:'+Math.min(100,cPct)+'%"></div></span>':'')
+      +'</td>'
+      +'<td>'+b.tokens_today+'/'+(ct||'∞')
+      +(ct?' <span class="bar"><div class="'+pctClass(tPct)+'" style="width:'+Math.min(100,tPct)+'%"></div></span>':'')
+      +'</td>'
+      +'<td>'+(b.calls_real_24h||0)+'</td>'
+      +'<td><button class="btn-reset" onclick="resetOne(\''+escapeHtml(b.ki_name)+'\')">Reset</button></td>'
+      +'</tr>';
+  }
+  h+='</tbody></table>';
+  document.getElementById('tbl').innerHTML=h;
+}
+async function resetOne(name){
+  if(!confirm('Tageszähler für '+name+' zurücksetzen?'))return;
+  await fetch('/capabilities/run',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tool:'ki.budget_reset',args:{ki_name:name}})});
+  loadAll();
+}
+async function resetAll(){
+  if(!confirm('Tageszähler für ALLE KIs zurücksetzen?'))return;
+  await fetch('/capabilities/run',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tool:'ki.budget_reset',args:{}})});
+  loadAll();
+}
+loadAll();
+</script></body></html>

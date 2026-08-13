@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA — Boot</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0;
+    -webkit-user-select: none; user-select: none; }
+
+html, body {
+    width: 100vw; height: 100vh;
+    background: #000000;
+    color: #e0e6f8;
+    font-family: 'Inter', 'SF Pro Display', -apple-system, sans-serif;
+    overflow: hidden;
+    cursor: none;
+    perspective: 1200px;
+}
+
+/* ─── Nebula Background ─── */
+#nebula {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+        radial-gradient(ellipse at 20% 30%,
+            rgba(0, 60, 130, 0.45) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 70%,
+            rgba(120, 30, 180, 0.35) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 50%,
+            rgba(0, 100, 80, 0.25) 0%, transparent 70%),
+        #000208;
+    animation: nebula-shift 30s ease-in-out infinite;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes nebula-shift {
+    0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+    50%      { filter: hue-rotate(40deg) brightness(1.15); }
+}
+
+#stars       { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+#field       { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.5; }
+#sphere      { position: fixed; left: 50%; top: 50%;
+               width: 720px; height: 720px;
+               transform: translate(-50%, -50%);
+               z-index: 3; pointer-events: none;
+               filter: drop-shadow(0 0 60px rgba(0, 255, 200, 0.3)); }
+#particles   { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+#mic-fft     { position: fixed; left: 50%; top: 50%;
+               width: 820px; height: 820px;
+               transform: translate(-50%, -50%);
+               z-index: 4; pointer-events: none;
+               mix-blend-mode: screen; opacity: 0.55; }
+
+/* ─── Energy-Rings (SVG-overlay) ─── */
+#energy-rings {
+    position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px; height: 800px; z-index: 6;
+    pointer-events: none; mix-blend-mode: screen;
+    filter: drop-shadow(0 0 35px rgba(0, 255, 200, 0.45));
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Vignette + Scanlines ─── */
+.vignette {
+    position: fixed; inset: 0; z-index: 7; pointer-events: none;
+    background: radial-gradient(circle at center,
+        transparent 35%, rgba(0, 0, 0, 0.75) 100%);
+}
+.scanlines {
+    position: fixed; inset: 0; z-index: 8; pointer-events: none;
+    background: linear-gradient(to bottom,
+        transparent 50%, rgba(0, 30, 60, 0.05) 50%);
+    background-size: 100% 4px;
+    animation: scanlines 8s linear infinite;
+    opacity: 0.35;
+}
+@keyframes scanlines {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 100vh; }
+}
+.scan-bar {
+    position: fixed; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg,
+        transparent, #00ff96, transparent);
+    z-index: 8; pointer-events: none;
+    box-shadow: 0 0 15px rgba(0, 255, 150, 0.6);
+    animation: scan-bar 7s linear infinite;
+    opacity: 0.55;
+}
+@keyframes scan-bar {
+    0%   { top: 0%; }
+    100% { top: 100%; }
+}
+
+/* ─── Center HUD ─── */
+.hud {
+    position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    text-align: center;
+    width: 100%; max-width: 1000px;
+    padding: 0 40px;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Logo ─── */
+.logo-container { position: relative; display: inline-block; margin-bottom: 12px; }
+.logo {
+    font-size: 168px;
+    font-weight: 100;
+    letter-spacing: 22px;
+    line-height: 1;
+    background: linear-gradient(135deg,
+        #00e5ff 0%, #00ff96 30%, #9b6bff 60%,
+        #ff5577 80%, #ffcc44 100%);
+    background-size: 250% 250%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 60px rgba(0, 229, 255, 0.5);
+    animation: logo-pulse 4s ease-in-out infinite,
+                logo-shimmer 6s linear infinite;
+    position: relative; z-index: 2;
+    transform-style: preserve-3d;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.logo::before, .logo::after {
+    content: 'NOVA';
+    position: absolute; left: 0; top: 0;
+    pointer-events: none;
+}
+.logo::before {
+    color: transparent;
+    -webkit-text-stroke: 1.2px rgba(0, 229, 255, 0.25);
+    z-index: 1;
+    animation: logo-ghost 8s ease-in-out infinite;
+}
+.logo::after {
+    background: linear-gradient(135deg,
+        #00e5ff 0%, #00ff96 30%, #9b6bff 60%, #ff5577 100%);
+    background-size: 250% 250%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: blur(35px) brightness(1.5);
+    opacity: 0.55;
+    z-index: 0;
+}
+@keyframes logo-pulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50%      { transform: scale(1.02); filter: brightness(1.15); }
+}
+@keyframes logo-shimmer {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 250% 50%; }
+}
+@keyframes logo-ghost {
+    0%, 100% { transform: translateX(0); opacity: 0.25; }
+    50%      { transform: translateX(4px); opacity: 0.5; }
+}
+
+/* ─── Tagline ─── */
+.tagline {
+    font-size: 11px;
+    letter-spacing: 16px;
+    opacity: 0.78;
+    margin-bottom: 70px;
+    text-transform: uppercase;
+    color: #88ddff;
+    text-shadow: 0 0 18px rgba(0, 200, 255, 0.55);
+}
+.tagline::before, .tagline::after {
+    content: '';
+    display: inline-block;
+    width: 70px; height: 1px;
+    background: linear-gradient(90deg,
+        transparent, rgba(0, 229, 255, 0.7), transparent);
+    margin: 0 22px;
+    vertical-align: middle;
+}
+
+/* ─── Boot Card ─── */
+.boot-card {
+    display: inline-block;
+    margin-top: 70px;
+    padding: 32px 56px;
+    background: rgba(8, 12, 28, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    border-radius: 22px;
+    box-shadow:
+        0 12px 48px rgba(0, 0, 0, 0.55),
+        inset 0 0 38px rgba(0, 229, 255, 0.045);
+    min-width: 720px;
+    position: relative;
+    overflow: hidden;
+}
+.boot-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(45deg,
+        transparent 0%, rgba(0, 229, 255, 0.025) 30%,
+        transparent 50%, rgba(155, 107, 255, 0.025) 70%,
+        transparent 100%);
+    background-size: 300% 300%;
+    animation: card-shimmer 8s linear infinite;
+    pointer-events: none;
+}
+@keyframes card-shimmer {
+    0%   { background-position: 0% 0%; }
+    100% { background-position: 300% 300%; }
+}
+
+.status-msg {
+    font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    font-size: 14px;
+    letter-spacing: 1.4px;
+    margin-bottom: 20px;
+    height: 22px;
+    color: #00ff96;
+    text-shadow: 0 0 10px rgba(0, 255, 150, 0.55);
+    transition: all 0.4s;
+}
+.status-msg::after {
+    content: '▋';
+    animation: cursor-blink 1s steps(2) infinite;
+    margin-left: 3px; opacity: 0.7;
+}
+@keyframes cursor-blink {
+    0%, 50%  { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+/* ─── Boot Phases ─── */
+.phases {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 12px; margin-bottom: 22px;
+}
+.phase {
+    padding: 12px 4px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.045);
+    transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+    position: relative; overflow: hidden;
+}
+.phase-icon {
+    font-size: 26px; margin-bottom: 4px;
+    display: block; opacity: 0.25;
+    transition: all 0.7s; line-height: 1;
+}
+.phase-text { display: block; font-size: 8.5px; }
+.phase.active {
+    border-color: rgba(0, 229, 255, 0.55);
+    background: rgba(0, 229, 255, 0.07);
+    color: #00e5ff;
+}
+.phase.active .phase-icon {
+    opacity: 1;
+    text-shadow: 0 0 18px currentColor;
+    animation: icon-glow 1.2s ease-in-out infinite;
+}
+.phase.done {
+    border-color: rgba(0, 255, 150, 0.55);
+    background: rgba(0, 255, 150, 0.09);
+    color: #00ff96;
+}
+.phase.done .phase-icon {
+    opacity: 1; text-shadow: 0 0 18px currentColor;
+}
+@keyframes icon-glow {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50%      { transform: scale(1.2); filter: brightness(1.5); }
+}
+
+/* ─── Progress Bar ─── */
+.progress-track {
+    width: 100%; height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 2px; overflow: hidden;
+    margin-top: 10px; position: relative;
+}
+.progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg,
+        #00e5ff 0%, #00ff96 35%, #9b6bff 70%, #ff5577 100%);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.7);
+    border-radius: 2px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+.progress-fill::after {
+    content: ''; position: absolute;
+    right: 0; top: -3px;
+    width: 14px; height: 10px;
+    background: white;
+    box-shadow: 0 0 22px white;
+    border-radius: 50%;
+    animation: pulse-head 1.4s ease-in-out infinite;
+}
+@keyframes pulse-head {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.4; transform: scale(0.5); }
+}
+
+/* ─── HUD Corners ─── */
+.hud-corner {
+    position: fixed; z-index: 9;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 1px;
+    color: rgba(0, 229, 255, 0.6);
+    text-shadow: 0 0 7px rgba(0, 229, 255, 0.35);
+    line-height: 1.8;
+    padding: 14px 20px;
+}
+.hud-tl { top: 24px; left: 28px; text-align: left; }
+.hud-tr { top: 24px; right: 28px; text-align: right; }
+.hud-bl { bottom: 24px; left: 28px; text-align: left; }
+.hud-br { bottom: 24px; right: 28px; text-align: right; }
+.hud-corner b {
+    color: #00ff96; font-weight: 500;
+    text-shadow: 0 0 10px rgba(0, 255, 150, 0.5);
+}
+.hud-corner::before {
+    content: ''; position: absolute;
+    width: 26px; height: 26px;
+    border: 1px solid rgba(0, 229, 255, 0.45);
+}
+.hud-tl::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.hud-tr::before { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+.hud-bl::before { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+.hud-br::before { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+/* ─── Boot Complete State ─── */
+.boot-complete .logo {
+    animation: logo-pulse-fast 0.5s 3 forwards;
+}
+.boot-complete .status-msg {
+    color: #00ff96; font-size: 17px;
+    text-shadow: 0 0 16px #00ff96;
+}
+@keyframes logo-pulse-fast {
+    0%, 100% { transform: scale(1) rotate(0); filter: brightness(1); }
+    50%      { transform: scale(1.1) rotate(0.8deg); filter: brightness(1.7); }
+}
+
+/* ─── Custom Cursor (glow) ─── */
+.cursor {
+    position: fixed; pointer-events: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(0, 229, 255, 0.15);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.45);
+    transition: transform 0.15s ease-out,
+                width 0.15s, height 0.15s;
+}
+.cursor::after {
+    content: ''; position: absolute;
+    left: 50%; top: 50%;
+    width: 4px; height: 4px;
+    background: #00ff96;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px #00ff96;
+}
+
+/* System-reactive UI: color shifts based on load/health */
+body.system-low { --accent: var(--cyan); --glass-tint: rgba(95,245,255,0.03); }
+body.system-medium { --accent: #ffd866; --glass-tint: rgba(255,216,102,0.06); }
+body.system-high { --accent: #ff6080; --glass-tint: rgba(255,96,128,0.1); }
+body.system-high .card, body.system-high .holo-module, body.system-high .holo-right { 
+  border-color: var(--err) !important; 
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255,96,128,0.25) !important; 
+  animation: system-stress 1.5s ease-in-out infinite; 
+}
+body.system-high .brand-orb { filter: hue-rotate(30deg) saturate(1.5); }
+@keyframes system-stress { 0%,100% { opacity:1 } 50% { opacity:0.85 } }
+.system-health-pill { font-size:9px; padding:1px 6px; border-radius:3px; margin-left:8px; }
+.system-health-pill.low { background:rgba(95,255,184,0.2); color:var(--mint); }
+.system-health-pill.medium { background:rgba(255,216,102,0.2); color:#ffd866; }
+.system-health-pill.high { background:rgba(255,96,128,0.2); color:var(--err); animation: blink 1s infinite; }
+</style>
+</head>
+<body>
+
+<div id="nebula"></div>
+<canvas id="stars"></canvas>
+<canvas id="field"></canvas>
+<canvas id="mic-fft"></canvas>
+<canvas id="sphere"></canvas>
+
+<svg id="energy-rings" viewBox="0 0 800 800">
+    <defs>
+        <linearGradient id="ring1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00e5ff"/>
+            <stop offset="100%" stop-color="#0088aa"/>
+        </linearGradient>
+        <linearGradient id="ring2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00ff96"/>
+            <stop offset="100%" stop-color="#00aa66"/>
+        </linearGradient>
+        <linearGradient id="ring3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9b6bff"/>
+            <stop offset="100%" stop-color="#5533aa"/>
+        </linearGradient>
+        <linearGradient id="ring4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff5577"/>
+            <stop offset="100%" stop-color="#aa2244"/>
+        </linearGradient>
+        <linearGradient id="ring5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffcc44"/>
+            <stop offset="100%" stop-color="#aa8822"/>
+        </linearGradient>
+        <filter id="ring-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3.5"/>
+        </filter>
+    </defs>
+    <g filter="url(#ring-glow)" transform="translate(400,400)">
+        <circle r="315" fill="none" stroke="url(#ring1)" stroke-width="1.8"
+                pathLength="100" stroke-dasharray="0,100"
+                transform="rotate(-90)"
+                style="transition:stroke-dasharray 2.2s cubic-bezier(0.4,0,0.2,1)"
+                id="r-outer"/>
+        <circle r="270" fill="none" stroke="url(#ring2)" stroke-width="1.8"
+                pathLength="100" stroke-dasharray="0,100"
+                transform="rotate(-90)"
+                style="transition:stroke-dasharray 2.2s cubic-bezier(0.4,0,0.2,1) 0.18s"
+                id="r-mid"/>
+        <circle r="225" fill="none" stroke="url(#ring3)" stroke-width="1.8"
+                pathLength="100" stroke-dasharray="0,100"
+                transform="rotate(-90)"
+                style="transition:stroke-dasharray 2.2s cubic-bezier(0.4,0,0.2,1) 0.36s"
+                id="r-inner"/>
+        <circle r="180" fill="none" stroke="url(#ring4)" stroke-width="1.8"
+                pathLength="100" stroke-dasharray="0,100"
+                transform="rotate(-90)"
+                style="transition:stroke-dasharray 2.2s cubic-bezier(0.4,0,0.2,1) 0.54s"
+                id="r-core"/>
+        <circle r="140" fill="none" stroke="url(#ring5)" stroke-width="1.6"
+                pathLength="100" stroke-dasharray="0,100"
+                transform="rotate(-90)"
+                style="transition:stroke-dasharray 2.2s cubic-bezier(0.4,0,0.2,1) 0.72s"
+                id="r-quantum"/>
+    </g>
+</svg>
+
+<canvas id="particles"></canvas>
+
+<!-- HUD Corners — Live Telemetry -->
+<div class="hud-corner hud-tl">
+    <div>SYS · NOVA-OS</div>
+    <div>VER · <b id="hud-ver">v0.1.0</b></div>
+    <div>BUILD · <b id="hud-build">2026.05.29</b></div>
+    <div>RUN · <b id="hud-rt">live · readonly</b></div>
+</div>
+<div class="hud-corner hud-tr">
+    <div><b id="hud-time">--:--:--</b></div>
+    <div>TZ · <b>Europe/Berlin</b></div>
+    <div>UPTIME · <b id="hud-uptime">0s</b></div>
+    <div>FPS · <b id="hud-fps">--</b></div>
+</div>
+<div class="hud-corner hud-bl">
+    <div>HOST · <b>nova-os</b></div>
+    <div>CPU · <b id="hud-cpu">detect…</b></div>
+    <div>RAM · <b id="hud-ram">--</b></div>
+    <div>DISK · <b id="hud-disk">--</b></div>
+</div>
+<div class="hud-corner hud-br">
+    <div>NET · <b id="hud-net">offline</b></div>
+    <div>NOVA · <b id="hud-nova">init…</b></div>
+    <div>LLM · <b id="hud-llm">init…</b></div>
+    <div>MIC · <b id="hud-mic">—</b></div>
+</div>
+
+<!-- Center HUD -->
+<div class="hud" id="main-hud">
+    <div class="logo-container">
+        <div class="logo">NOVA</div>
+    </div>
+    <div class="tagline">KI · MEMORY · OPERATING SYSTEM</div>
+
+    <div class="boot-card">
+        <div class="phases">
+            <div class="phase" data-phase="0">
+                <span class="phase-icon">⚙</span>
+                <span class="phase-text">Kernel</span>
+            </div>
+            <div class="phase" data-phase="1">
+                <span class="phase-icon">⚡</span>
+                <span class="phase-text">Treiber</span>
+            </div>
+            <div class="phase" data-phase="2">
+                <span class="phase-icon">🌐</span>
+                <span class="phase-text">Netzwerk</span>
+            </div>
+            <div class="phase" data-phase="3">
+                <span class="phase-icon">🔊</span>
+                <span class="phase-text">Audio</span>
+            </div>
+            <div class="phase" data-phase="4">
+                <span class="phase-icon">🧠</span>
+                <span class="phase-text">LLM</span>
+            </div>
+            <div class="phase" data-phase="5">
+                <span class="phase-icon">❋</span>
+                <span class="phase-text">NOVA</span>
+            </div>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        <div class="status-msg" id="status">Initialisiere Bootloader…</div>
+    </div>
+</div>
+
+<div class="vignette"></div>
+<div class="scanlines"></div>
+<div class="scan-bar"></div>
+<div class="cursor" id="cursor"></div>
+
+<script>
+'use strict';
+
+// ═════════ Resize-Helper ═════════
+function resizeCanvas(c) {
+    c.width  = window.innerWidth  * (window.devicePixelRatio || 1);
+    c.height = window.innerHeight * (window.devicePixelRatio || 1);
+    c.style.width  = window.innerWidth  + 'px';
+    c.style.height = window.innerHeight + 'px';
+}
+
+// ═════════ Star Field (3D-Drift) ═════════
+const starsC = document.getElementById('stars');
+const starsCtx = starsC.getContext('2d');
+resizeCanvas(starsC);
+let stars = [];
+for (let i = 0; i < 400; i++) {
+    stars.push({
+        x: (Math.random() - 0.5) * 2,
+        y: (Math.random() - 0.5) * 2,
+        z: Math.random() * 0.95 + 0.05,
+        flick: Math.random() * 0.008,
+        a: Math.random() * 0.55 + 0.25
+    });
+}
+function drawStars(t) {
+    const w = starsC.width, h = starsC.height;
+    const cx = w / 2, cy = h / 2;
+    starsCtx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+        s.z -= 0.0006;
+        if (s.z <= 0.05) {
+            s.x = (Math.random() - 0.5) * 2;
+            s.y = (Math.random() - 0.5) * 2;
+            s.z = 1.0;
+        }
+        const px = cx + (s.x / s.z) * cx;
+        const py = cy + (s.y / s.z) * cy;
+        if (px < 0 || px > w || py < 0 || py > h) continue;
+        const sz = Math.max(0.4, (1 - s.z) * 2.5);
+        const a = (s.a + Math.sin(t * s.flick) * 0.18)
+                   * (1 - s.z * 0.6);
+        starsCtx.fillStyle = `rgba(190,220,255,${Math.max(0, a)})`;
+        starsCtx.fillRect(px, py, sz, sz);
+    }
+}
+
+// ═════════ Quantum Field ═════════
+const fieldC = document.getElementById('field');
+const fieldCtx = fieldC.getContext('2d');
+resizeCanvas(fieldC);
+function drawField(t) {
+    const w = fieldC.width, h = fieldC.height;
+    fieldCtx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    fieldCtx.lineWidth = 0.7;
+    const tt = t * 0.0006;
+    for (let i = 0; i < 36; i++) {
+        const angle = (i / 36) * Math.PI * 2 + tt;
+        const r1 = 220 + Math.sin(tt * 2 + i) * 50;
+        const r2 = 460 + Math.cos(tt * 1.5 + i) * 80;
+        const alpha = 0.05 + 0.07 * (Math.sin(tt * 3 + i) + 1) / 2;
+        fieldCtx.strokeStyle = `rgba(0, 200, 255, ${alpha})`;
+        fieldCtx.beginPath();
+        fieldCtx.moveTo(cx + Math.cos(angle) * r1,
+                         cy + Math.sin(angle) * r1);
+        fieldCtx.lineTo(cx + Math.cos(angle) * r2,
+                         cy + Math.sin(angle) * r2);
+        fieldCtx.stroke();
+    }
+}
+
+// ═════════ Sphere (Pseudo-3D with depth-sorting) ═════════
+const sphereC = document.getElementById('sphere');
+sphereC.width = 720; sphereC.height = 720;
+const sphereCtx = sphereC.getContext('2d');
+let sphereRot = 0, sphereTilt = 0;
+function drawSphere(t) {
+    const W = sphereC.width, H = sphereC.height;
+    const cx = W / 2, cy = H / 2;
+    sphereCtx.clearRect(0, 0, W, H);
+    sphereRot += 0.005;
+    sphereTilt = Math.sin(t * 0.0007) * 0.4;
+    const R = 250;
+    // Latitude rings
+    sphereCtx.shadowBlur = 10;
+    sphereCtx.shadowColor = '#00e5ff';
+    for (let lat = -80; lat <= 80; lat += 14) {
+        const phi = lat * Math.PI / 180;
+        const ry = Math.abs(R * Math.cos(phi) * 0.32);
+        const rx = Math.abs(R * Math.cos(phi));
+        const y0 = cy + R * Math.sin(phi) * Math.cos(sphereTilt);
+        const depth = Math.abs(Math.cos(phi));
+        sphereCtx.globalAlpha = 0.15 + 0.45 * depth;
+        sphereCtx.strokeStyle = `rgba(0, 229, 255, ${0.25 + 0.4 * depth})`;
+        sphereCtx.lineWidth = 0.7 + depth * 0.5;
+        sphereCtx.beginPath();
+        sphereCtx.ellipse(cx, y0, rx, ry, sphereTilt * 0.3, 0, Math.PI * 2);
+        sphereCtx.stroke();
+    }
+    // Longitude rings
+    for (let lon = 0; lon < 14; lon++) {
+        const a = lon * Math.PI / 14 + sphereRot;
+        const sinA = Math.sin(a);
+        const rx = Math.abs(R * sinA);
+        const ry = R * Math.cos(sphereTilt);
+        sphereCtx.globalAlpha = 0.1 + 0.5 * Math.abs(sinA);
+        sphereCtx.strokeStyle = `rgba(155, 220, 255, ${0.2 + 0.4 * Math.abs(sinA)})`;
+        sphereCtx.lineWidth = 0.9 + Math.abs(sinA) * 0.4;
+        sphereCtx.beginPath();
+        sphereCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        sphereCtx.stroke();
+    }
+    // Pulsing core
+    sphereCtx.shadowBlur = 0;
+    const grad = sphereCtx.createRadialGradient(cx, cy, 0, cx, cy, 130);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    grad.addColorStop(0.15, 'rgba(180, 255, 220, 0.8)');
+    grad.addColorStop(0.4, 'rgba(0, 200, 255, 0.4)');
+    grad.addColorStop(1, 'rgba(0, 0, 60, 0)');
+    sphereCtx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 0.0024);
+    sphereCtx.fillStyle = grad;
+    sphereCtx.beginPath();
+    sphereCtx.arc(cx, cy, 130, 0, Math.PI * 2);
+    sphereCtx.fill();
+    sphereCtx.globalAlpha = 1;
+}
+
+// ═════════ Particles ═════════
+const partC = document.getElementById('particles');
+resizeCanvas(partC);
+const partCtx = partC.getContext('2d');
+const particles = [];
+function spawnP() {
+    if (particles.length > 180) return;
+    const angle = Math.random() * Math.PI * 2;
+    const cx = partC.width / 2, cy = partC.height / 2;
+    const r = 180 + Math.random() * 60;
+    particles.push({
+        x: cx + Math.cos(angle) * r,
+        y: cy + Math.sin(angle) * r,
+        vx: Math.cos(angle) * (0.5 + Math.random() * 1.2),
+        vy: Math.sin(angle) * (0.5 + Math.random() * 1.2),
+        life: 1.0,
+        size: 0.8 + Math.random() * 2.5,
+        col: ['#00e5ff', '#00ff96', '#9b6bff', '#ff5577', '#ffcc44'][
+            Math.floor(Math.random() * 5)]
+    });
+}
+function drawParticles() {
+    partCtx.clearRect(0, 0, partC.width, partC.height);
+    if (Math.random() < 0.85) spawnP();
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.0035;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        partCtx.globalAlpha = p.life;
+        partCtx.fillStyle = p.col;
+        partCtx.shadowColor = p.col;
+        partCtx.shadowBlur = 12;
+        partCtx.beginPath();
+        partCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        partCtx.fill();
+    }
+    partCtx.globalAlpha = 1; partCtx.shadowBlur = 0;
+}
+
+// ═════════ Mic-FFT-Visualisierung ═════════
+const fftC = document.getElementById('mic-fft');
+fftC.width = 820 * 2; fftC.height = 820 * 2;
+fftC.style.width = '820px'; fftC.style.height = '820px';
+const fftCtx = fftC.getContext('2d');
+let micAnalyser = null;
+let micData = null;
+async function initMic() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia(
+            { audio: true });
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const src = ctx.createMediaStreamSource(stream);
+        micAnalyser = ctx.createAnalyser();
+        micAnalyser.fftSize = 512;
+        micData = new Uint8Array(micAnalyser.frequencyBinCount);
+        src.connect(micAnalyser);
+        const e = document.getElementById('hud-mic');
+        if (e) { e.textContent = 'active ✓'; e.style.color = '#00ff96'; }
+    } catch(e) {
+        const el = document.getElementById('hud-mic');
+        if (el) el.textContent = 'denied';
+    }
+}
+function drawMicFFT(t) {
+    fftCtx.clearRect(0, 0, fftC.width, fftC.height);
+    if (!micAnalyser || !micData) return;
+    micAnalyser.getByteFrequencyData(micData);
+    const cx = fftC.width / 2, cy = fftC.height / 2;
+    const baseR = 360;
+    const bars = 96;
+    fftCtx.lineCap = 'round';
+    for (let i = 0; i < bars; i++) {
+        const v = micData[Math.floor(i / bars * micData.length)] || 0;
+        const len = (v / 255) * 80;
+        const angle = (i / bars) * Math.PI * 2 - Math.PI / 2;
+        const x1 = cx + Math.cos(angle) * baseR;
+        const y1 = cy + Math.sin(angle) * baseR;
+        const x2 = cx + Math.cos(angle) * (baseR + len);
+        const y2 = cy + Math.sin(angle) * (baseR + len);
+        const a = 0.4 + (v / 255) * 0.6;
+        fftCtx.strokeStyle = `rgba(0, 255, 200, ${a})`;
+        fftCtx.lineWidth = 3 + (v / 255) * 2;
+        fftCtx.shadowColor = '#00ffaa';
+        fftCtx.shadowBlur = 10;
+        fftCtx.beginPath();
+        fftCtx.moveTo(x1, y1);
+        fftCtx.lineTo(x2, y2);
+        fftCtx.stroke();
+    }
+    fftCtx.shadowBlur = 0;
+}
+
+// ═════════ Animation Loop + FPS ═════════
+let frameCount = 0, lastFpsTime = performance.now(), fps = 60;
+function loop(t) {
+    drawStars(t);
+    drawField(t);
+    drawSphere(t);
+    drawMicFFT(t);
+    drawParticles();
+    frameCount++;
+    if (t - lastFpsTime > 1000) {
+        fps = Math.round(frameCount * 1000 / (t - lastFpsTime));
+        const e = document.getElementById('hud-fps');
+        if (e) e.textContent = fps;
+        frameCount = 0; lastFpsTime = t;
+    }
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ═════════ Web Audio Synth — Cinematic Boot-Sound ═════════
+let audioCtx = null;
+function ensureAudio() {
+    if (audioCtx) return audioCtx;
+    try {
+        audioCtx = new (window.AudioContext ||
+                          window.webkitAudioContext)();
+    } catch(e) { return null; }
+    return audioCtx;
+}
+function playTone(freq, dur, gain, type='sine', detune=0) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    // Filter für sanfteren Klang
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.value = freq * 6;
+    flt.Q.value = 0.5;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.55,
+        now + dur);
+    osc.detune.value = detune;
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(gain, now + 0.015);
+    env.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(flt); flt.connect(env); env.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.1);
+}
+function playPhaseDone(idx) {
+    // Aufsteigender Akkord-Strich pro Phase
+    const freqs = [220, 277, 330, 392, 466, 523];
+    playTone(freqs[idx], 0.4, 0.07, 'triangle');
+    setTimeout(() => playTone(freqs[idx] * 2, 0.3, 0.04, 'sine'), 60);
+}
+function playBootComplete() {
+    // Cinematic Akkord (C major 7 + Add9)
+    const chord = [261, 329, 392, 523, 587];
+    chord.forEach((f, i) => {
+        setTimeout(() => {
+            playTone(f, 1.4, 0.08, 'sine');
+            playTone(f * 2, 0.9, 0.04, 'sine');
+        }, i * 90);
+    });
+}
+
+// ═════════ Voice-Greeting ═════════
+function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'de-DE'; u.rate = 0.95; u.pitch = 1.05;
+        const vs = window.speechSynthesis.getVoices();
+        const de = vs.find(v => v.lang && v.lang.startsWith('de'));
+        if (de) u.voice = de;
+        window.speechSynthesis.speak(u);
+    } catch(e) {}
+}
+
+// ═════════ Boot-Sequence ═════════
+const phases = [
+    { idx: 0, msg: "Linux-Kernel initialisiert", dur: 1200, ringFill: 25 },
+    { idx: 1, msg: "Hardware-Treiber geladen", dur: 1500, ringFill: 40 },
+    { idx: 2, msg: "NetworkManager verbunden",
+      url: "https://1.1.1.1", dur: 2000, ringFill: 55,
+      hud: { 'hud-net': 'online ✓' } },
+    { idx: 3, msg: "Audio + Speech-Dispatcher bereit", dur: 1200, ringFill: 70 },
+    { idx: 4, msg: "Ollama LLM-Server gestartet",
+      url: "http://127.0.0.1:11434", dur: 2500, ringFill: 85,
+      hud: { 'hud-llm': 'online ✓' } },
+    { idx: 5, msg: "NOVA-Server hochgefahren",
+      url: "http://127.0.0.1:18791/health", dur: 1500, ringFill: 100,
+      hud: { 'hud-nova': 'live ✓' } },
+];
+const statusEl = document.getElementById('status');
+const progressEl = document.getElementById('progress');
+const rings = ['r-outer', 'r-mid', 'r-inner', 'r-core', 'r-quantum'];
+
+async function runBoot() {
+    for (const p of phases) {
+        const el = document.querySelector(`[data-phase="${p.idx}"]`);
+        if (el) el.classList.add('active');
+        statusEl.textContent = p.msg;
+        progressEl.style.width = p.ringFill + '%';
+        rings.forEach((rid, i) => {
+            const ring = document.getElementById(rid);
+            if (!ring) return;
+            const fill = Math.min(100, p.ringFill * (1 - i * 0.08));
+            ring.style.strokeDasharray = `${fill},100`;
+        });
+        if (p.hud) {
+            for (const [k, v] of Object.entries(p.hud)) {
+                const e = document.getElementById(k);
+                if (e) {
+                    e.textContent = v;
+                    e.style.color = '#00ff96';
+                }
+            }
+        }
+        if (p.url) {
+            let ok = false;
+            for (let i = 0; i < 30 && !ok; i++) {
+                try {
+                    await fetch(p.url, { mode: 'no-cors',
+                                          cache: 'no-store' });
+                    ok = true;
+                } catch(e) {}
+                if (!ok) await new Promise(r => setTimeout(r, 800));
+            }
+        } else {
+            await new Promise(r => setTimeout(r, p.dur));
+        }
+        if (el) {
+            el.classList.remove('active');
+            el.classList.add('done');
+        }
+        playPhaseDone(p.idx);
+    }
+    statusEl.textContent = "Bereit — leite zum Cockpit weiter";
+    document.body.classList.add('boot-complete');
+    playBootComplete();
+    // Voice nach kleinem Delay
+    setTimeout(() => speak('Willkommen Christian, NOVA ist bereit'), 700);
+    // Fade-out + redirect
+    setTimeout(() => {
+        document.body.style.transition = 'opacity 1.4s';
+        document.body.style.opacity = '0';
+        setTimeout(() => {
+            location.href = "/ops";
+        }, 1500);
+    }, 3000);
+}
+
+// ═════════ Live-HUD ═════════
+function updateClock() {
+    const d = new Date();
+    const e = document.getElementById('hud-time');
+    if (e) e.textContent = d.toTimeString().slice(0, 8);
+}
+setInterval(updateClock, 1000); updateClock();
+
+const bootStart = Date.now();
+function updateUptime() {
+    const s = Math.floor((Date.now() - bootStart) / 1000);
+    const e = document.getElementById('hud-uptime');
+    if (e) e.textContent = s + 's';
+}
+setInterval(updateUptime, 1000);
+
+// ═════════ Glitch ═════════
+function glitch() {
+    const logo = document.querySelector('.logo');
+    if (!logo) return;
+    logo.style.textShadow =
+        `${(Math.random() - 0.5) * 8}px 0 0 rgba(255,0,80,0.55),
+         ${(Math.random() - 0.5) * 8}px 0 0 rgba(0,255,200,0.55),
+         0 0 60px rgba(0,229,255,0.5)`;
+    setTimeout(() => {
+        logo.style.textShadow = '0 0 60px rgba(0,229,255,0.5)';
+    }, 90);
+}
+setInterval(glitch, 3500 + Math.random() * 3500);
+
+// ═════════ Mouse-Parallax (3D-Tilt aller Layer) ═════════
+const cursor = document.getElementById('cursor');
+const nebula = document.getElementById('nebula');
+const energyRings = document.getElementById('energy-rings');
+const mainHud = document.getElementById('main-hud');
+let mouseX = 0.5, mouseY = 0.5;
+document.addEventListener('mousemove', e => {
+    mouseX = e.clientX / window.innerWidth;
+    mouseY = e.clientY / window.innerHeight;
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+    // Parallax-Layer (subtil, je tiefer der Layer desto stärker)
+    const px = (mouseX - 0.5) * 2;
+    const py = (mouseY - 0.5) * 2;
+    nebula.style.transform = `translate(${px * 10}px, ${py * 10}px)`;
+    energyRings.style.transform =
+        `translate(calc(-50% + ${px * 20}px), calc(-50% + ${py * 20}px))`;
+    mainHud.style.transform =
+        `translate(calc(-50% + ${px * 8}px), calc(-50% + ${py * 8}px))
+         rotateY(${px * 3}deg) rotateX(${-py * 3}deg)`;
+});
+
+// ═════════ Resize-Handler ═════════
+window.addEventListener('resize', () => {
+    [starsC, fieldC, partC].forEach(resizeCanvas);
+});
+
+// ═════════ Live-Hardware-Pulse via NOVA /poll ═════════
+async function pollNova() {
+    try {
+        const r = await fetch('http://127.0.0.1:18791/poll',
+            { cache: 'no-store' });
+        if (r.ok) {
+            const d = await r.json();
+            const ee = document.getElementById('hud-nova');
+            if (ee) ee.textContent = 'live ✓';
+            // CPU/RAM via /poll wenn vorhanden
+            if (d.stats) {
+                const e1 = document.getElementById('hud-cpu');
+                if (e1) e1.textContent = (d.stats.turns || 0) + ' turns';
+                const e2 = document.getElementById('hud-ram');
+                if (e2) e2.textContent = (d.stats.facts || 0) + ' facts';
+            }
+        }
+    } catch(e) {}
+}
+setInterval(pollNova, 3000);
+
+// ═════════ Start ═════════
+// Mic erst nach erstem User-Klick (Browser-Policy)
+document.addEventListener('click', () => initMic(), { once: true });
+setTimeout(runBoot, 800);
+
+/* System load / health binder - tints dashboards, cards, holo windows, orb based on real system state */
+let currentSystemLevel = 'low';
+function applySystemTheme(level) {
+  currentSystemLevel = level;
+  document.body.classList.remove('system-low','system-medium','system-high');
+  document.body.classList.add('system-' + level);
+  // Update any open holo windows' modules/monitor
+  document.querySelectorAll('.holo-3d-chat-window').forEach(win => {
+    const mods = win.querySelectorAll('.holo-module');
+    const monitor = win.querySelector('.holo-right');
+    if (level === 'high') {
+      mods.forEach(m => { if (m.dataset.mod === 'ollama' || m.dataset.mod === 'council') m.style.borderColor = 'var(--err)'; });
+      if (monitor) monitor.style.boxShadow = '0 0 30px rgba(255,96,128,0.2)';
+    } else if (level === 'medium') {
+      mods.forEach(m => m.style.borderColor = '');
+      if (monitor) monitor.style.boxShadow = '0 0 20px rgba(255,216,102,0.15)';
+    } else {
+      mods.forEach(m => m.style.borderColor = '');
+      if (monitor) monitor.style.boxShadow = '';
+    }
+  });
+  // Main grid cards get subtle tint
+  document.querySelectorAll('.card').forEach(card => {
+    card.style.boxShadow = level === 'high' ? '0 8px 40px rgba(0,0,0,0.4), 0 0 25px rgba(255,96,128,0.2)' : '';
+  });
+}
+function startSystemMonitor() {
+  async function poll() {
+    try {
+      const r = await fetch('/capabilities/run', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({tool: 'system.info', args: {}})
+      });
+      const data = await r.json();
+      const cpu = (data.cpu_percent || data.load || 0);
+      const ram = (data.ram_percent || data.memory || 0);
+      let lvl = 'low';
+      if (cpu > 80 || ram > 85) lvl = 'high';
+      else if (cpu > 50 || ram > 70) lvl = 'medium';
+      if (lvl !== currentSystemLevel) {
+        applySystemTheme(lvl);
+        // occasional log in open 3D chat if high
+        document.querySelectorAll('#holo-chat-log').forEach(log => {
+          if (lvl === 'high') {
+            const d = document.createElement('div');
+            d.style.color = 'var(--err)';
+            d.textContent = '[SYSTEM] High load detected (' + Math.round(cpu) + '% CPU / ' + Math.round(ram) + '% RAM) - throttling suggested.';
+            log.appendChild(d); log.scrollTop = 999999;
+          }
+        });
+      }
+    } catch(e) {}
+  }
+  poll();
+  setInterval(poll, 12000); // every ~12s, not too spammy
+  // Also tie to Brand-Orb mood if present
+  setInterval(() => {
+    const orb = document.querySelector('.brand-orb');
+    if (orb && currentSystemLevel === 'high') {
+      orb.style.filter = 'hue-rotate(20deg) saturate(1.3) brightness(0.9)';
+    } else if (orb) {
+      orb.style.filter = '';
+    }
+  }, 5000);
+}
+// Auto-start monitor when UI is ready
+setTimeout(startSystemMonitor, 2000);
+// Expose for manual
+window.forceSystemLevel = applySystemTheme;
+</script>
+</body>
+</html>

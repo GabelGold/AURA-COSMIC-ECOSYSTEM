@@ -1,0 +1,12 @@
+{
+  "ts": "2026-08-02T20:32:49.576138+00:00",
+  "host": "ZOE",
+  "system": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64"
+  },
+  "network": {
+    "hostname": "Zoe",
+    "fqdn": "Zoe.lan"
+  }
+}

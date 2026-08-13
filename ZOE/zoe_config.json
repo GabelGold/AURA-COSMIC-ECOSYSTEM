@@ -1,0 +1,9 @@
+{
+  "name": "ZOE",
+  "role": "host_identity",
+  "version": "2026.08.13",
+  "source": "created_for_blueprint",
+  "note": "Zoe is the Windows hostname of the development PC (SystemProfile host=ZOE). No zoe_engine.py existed in the scanned trees.",
+  "observed_host": "Zoe",
+  "observed_fqdn": "Zoe.lan"
+}

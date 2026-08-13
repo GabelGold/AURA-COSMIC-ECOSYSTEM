@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>NOVA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- PWA: Edge bietet "App installieren" an, NOVA wird als Win11-App
+     installiert (eigenes Icon, Start-Menue, Taskbar-Pin). -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#6b9eff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOVA">
+<meta name="application-name" content="NOVA">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<script>
+  // Service Worker fuer PWA-Install-Prompt
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .catch(err => console.warn('SW reg failed:', err));
+    });
+  }
+</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #07091a;
+    --bg-2: #0f1428;
+    --bg-glass: rgba(20, 28, 60, 0.55);
+    --border: rgba(107, 158, 255, 0.15);
+    --accent: #6b9eff;
+    --accent-2: #88aaff;
+    --accent-warm: #ffcc88;
+    --text: #e4e6eb;
+    --text-dim: #6b7080;
+    --user-bg: rgba(107, 158, 255, 0.18);
+    --nova-bg: rgba(20, 28, 60, 0.6);
+  }
+  * { box-sizing: border-box; }
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(107, 158, 255, 0.12), transparent 50%),
+      radial-gradient(circle at 80% 90%, rgba(255, 170, 100, 0.06), transparent 50%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, "Segoe UI", system-ui, sans-serif;
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    padding: 12px 22px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(7, 9, 26, 0.7); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 10;
+  }
+  header h1 {
+    margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 5px;
+    background: linear-gradient(135deg, #88aaff 0%, #6b9eff 50%, #aa88ff 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    display: flex; align-items: center; gap: 8px;
+  }
+  header h1::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle, #6b9eff, #4a7eff);
+    box-shadow: 0 0 8px rgba(107, 158, 255, 0.8);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot { 50% { box-shadow: 0 0 16px rgba(107, 158, 255, 1); } }
+  header .stats { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .hdr-tools { display: flex; gap: 6px; align-items: center; }
+  .hdr-btn {
+    background: rgba(31, 36, 56, 0.6); color: var(--accent-2);
+    border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px;
+    font: inherit; font-size: 11px; cursor: pointer; text-decoration: none;
+    transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .hdr-btn:hover {
+    background: rgba(42, 74, 138, 0.7); transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(107, 158, 255, 0.15);
+  }
+  .hdr-btn.active {
+    background: linear-gradient(135deg, rgba(74, 126, 255, 0.4), rgba(42, 74, 138, 0.6));
+    color: #ffffff; border-color: var(--accent);
+  }
+  .mic-btn {
+    background: rgba(31, 36, 56, 0.6); color: var(--accent-2);
+    border: 1px solid var(--border); padding: 0 16px; border-radius: 12px;
+    font-size: 18px; cursor: pointer; transition: all 0.15s; min-width: 50px;
+  }
+  .mic-btn:hover { background: rgba(74, 126, 255, 0.2); transform: translateY(-1px); }
+  .mic-btn.listening {
+    background: linear-gradient(135deg, #ff4444, #ff6666); color: #ffffff;
+    animation: pulse 1.2s ease-in-out infinite;
+    box-shadow: 0 0 16px rgba(255, 68, 68, 0.6);
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .marker { display: inline-block; font-size: 11px; padding: 1px 5px; border-radius: 3px; margin-left: 6px; background: #1f2438; }
+  .marker-ok      { background: #1a3a1a; color: #88ff88; }
+  .marker-uncertain { background: #3a2a08; color: #ffaa44; }
+  .marker-nohit   { background: #2a1a3a; color: #cc88ff; }
+  .marker-error   { background: #4a0a0a; color: #ff4444; }
+  /* Markdown styling within .content */
+  .content strong { color: #ffe6c2; }
+  .content em { color: #c8d0e6; font-style: italic; }
+  .content pre { background: #0a0e1a; border-left: 2px solid #6b9eff; padding: 8px 12px; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 11px; margin: 8px 0; }
+  .content code { background: #0f1428; padding: 1px 5px; border-radius: 3px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #ffcc88; }
+  .content pre code { background: transparent; padding: 0; color: #c8cdd9; }
+  .content ul, .content ol { padding-left: 22px; margin: 6px 0; }
+  .content li { margin: 2px 0; }
+  .content h1, .content h2, .content h3 { color: #88aaff; margin: 10px 0 4px; font-size: 14px; }
+  .content a { color: #88aaff; text-decoration: underline; }
+  .content blockquote { border-left: 2px solid #2c3354; padding-left: 10px; color: #6b7080; margin: 6px 0; }
+  .tool-calls { margin-top: 6px; font-size: 10px; color: #6b7080; }
+  .tool-calls .call { display: inline-block; background: #0f1428; padding: 1px 6px; margin: 2px 4px 0 0; border-radius: 3px; }
+  /* Online/Offline-Indikator */
+  .net-status { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #0f1428; }
+  .net-status.online { color: #88ff88; border: 1px solid #2a5a2a; }
+  .net-status.offline { color: #ffaa44; border: 1px solid #5a3a08; }
+  .net-status .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: blink 2s infinite; }
+  @keyframes blink { 50% { opacity: 0.4; } }
+  /* Toast-Benachrichtigungen */
+  #toasts { position: fixed; top: 18px; right: 18px; z-index: 999; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+  .toast { background: #1f2438; color: #e4e6eb; padding: 10px 14px; border-radius: 8px; border-left: 3px solid #6b9eff; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); animation: slideIn 0.25s ease-out; }
+  .toast.ok { border-left-color: #88ff88; }
+  .toast.warn { border-left-color: #ffaa44; }
+  .toast.err { border-left-color: #ff4444; }
+  .toast.info { border-left-color: #88aaff; }
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  /* Quick-Action Buttons */
+  .quick-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+  .quick-more { margin-top: 0 !important; padding-top: 8px; border-top: 1px dashed rgba(107, 158, 255, 0.15); }
+  .quick-btn {
+    background: rgba(31, 36, 56, 0.5); color: var(--accent-2);
+    border: 1px solid var(--border); padding: 7px 14px; border-radius: 20px;
+    font: inherit; font-size: 11px; cursor: pointer; transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+  .quick-btn:hover {
+    background: rgba(74, 126, 255, 0.2); transform: translateY(-1px);
+    border-color: rgba(107, 158, 255, 0.4);
+    box-shadow: 0 3px 10px rgba(107, 158, 255, 0.2);
+  }
+  .quick-btn:active { transform: translateY(0); }
+  .quick-btn.urgent { border-color: rgba(255, 170, 68, 0.4); color: var(--accent-warm); }
+  /* Try-Buttons (Onboarding-Karte) */
+  .try-btn {
+    background: rgba(107, 158, 255, 0.15); color: var(--accent);
+    border: 1px solid rgba(107, 158, 255, 0.4); padding: 8px 14px;
+    border-radius: 18px; font: inherit; font-size: 12px; cursor: pointer;
+    transition: all 0.18s;
+  }
+  .try-btn:hover {
+    background: rgba(107, 158, 255, 0.3); border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(107, 158, 255, 0.3);
+  }
+  .try-btn:active { transform: translateY(0); }
+  /* Streaming-Indicator (drei dots) */
+  .typing { display: inline-block; padding: 8px 14px; background: #0f1428; border-left: 2px solid #6b9eff; border-radius: 12px; }
+  .typing .dots span { display: inline-block; width: 6px; height: 6px; margin: 0 2px; background: #6b9eff; border-radius: 50%; opacity: 0.4; animation: typing 1.4s infinite; }
+  .typing .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%, 60%, 100% { opacity: 0.4; } 30% { opacity: 1; } }
+  /* Onboarding-Karte */
+  .onboarding { background: linear-gradient(135deg, #1a2a4a 0%, #0f1428 100%); border: 1px solid #6b9eff; border-left: 3px solid #88aaff; padding: 18px 22px; border-radius: 12px; margin-bottom: 16px; }
+  .onboarding h3 { margin: 0 0 8px; color: #88aaff; font-size: 14px; }
+  .onboarding .close-x { float: right; cursor: pointer; color: #6b7080; font-size: 14px; }
+  .onboarding .close-x:hover { color: #ff7766; }
+  /* Pin-Karte oben im Log */
+  .pin-section { background: #0f1428; border-left: 3px solid #ffaa44; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+  .pin-section h4 { margin: 0 0 6px; color: #ffaa44; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  .pin-item { font-size: 12px; color: #c8cdd9; margin: 3px 0; }
+  /* Light-Mode-Toggle Variablen */
+  body.light { background: #f3f5fa; color: #1a1f2e; }
+  body.light header { border-bottom-color: #d9deea; }
+  body.light .turn.user .content { background: #d4e0f8; color: #1a1f2e; }
+  body.light .turn.nova .content { background: #ffffff; border-left-color: #4a7eff; color: #1a1f2e; }
+  body.light footer { border-top-color: #d9deea; }
+  body.light #msg { background: #ffffff; color: #1a1f2e; border-color: #d9deea; }
+  body.light .hdr-btn { background: #ffffff; color: #4a7eff; border-color: #d9deea; }
+  /* Panik-Banner */
+  .panic-banner {
+    background: linear-gradient(135deg, #ff4444, #cc0000);
+    color: #ffffff; padding: 10px 18px; text-align: center;
+    font-size: 13px; box-shadow: 0 4px 12px rgba(255, 68, 68, 0.4);
+    z-index: 100; animation: slideDown 0.3s ease-out;
+  }
+  .panic-banner button {
+    background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 12px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px;
+  }
+  .panic-banner button:hover { background: rgba(255,255,255,0.3); }
+  @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  .chat-main {
+    display: flex; flex: 1; min-height: 0; width: 100%; max-width: 1280px;
+    margin: 0 auto; gap: 0;
+  }
+  #log {
+    flex: 1; overflow-y: auto; padding: 24px 20px 8px; min-width: 0;
+    scroll-behavior: smooth;
+  }
+  #log::-webkit-scrollbar { width: 8px; }
+  #log::-webkit-scrollbar-thumb { background: rgba(107, 158, 255, 0.2); border-radius: 4px; }
+  #log::-webkit-scrollbar-thumb:hover { background: rgba(107, 158, 255, 0.4); }
+  .turn {
+    margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;
+    animation: slideUp 0.3s ease-out;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  /* Avatare immer links — auch bei eigenen Nachrichten */
+  .turn.user { flex-direction: row; }
+  .turn .avatar {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .turn.user .avatar {
+    background: linear-gradient(135deg, #4a7eff, #6b9eff);
+    color: white;
+  }
+  .turn.nova .avatar {
+    background: linear-gradient(135deg, #1a2e4a, #2a4a8a);
+    color: #88aaff;
+    border: 1px solid var(--border);
+  }
+  .turn .bubble {
+    max-width: calc(100% - 56px); flex: 0 1 auto;
+  }
+  .role { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+  .turn.user .role { color: var(--accent-2); }
+  .turn.user .content {
+    background: var(--user-bg);
+    border: 1px solid rgba(107, 158, 255, 0.25);
+    padding: 12px 16px; border-radius: 14px 14px 4px 14px;
+    text-align: left;
+  }
+  .turn.nova .content {
+    background: var(--nova-bg);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-left: 2px solid var(--accent);
+    padding: 12px 16px; border-radius: 14px 14px 14px 4px;
+  }
+  .welcome { background: linear-gradient(135deg, #1a1f3a 0%, #0f1428 100%); border: 1px solid #6b9eff; border-left: 3px solid #88aaff; padding: 14px 18px; border-radius: 12px; margin-bottom: 18px; }
+  .welcome .role { color: #88aaff; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .welcome .content { color: #e4e6eb; white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
+  .approval { background: linear-gradient(135deg, #2a1f0a 0%, #1a1408 100%); border: 1px solid #ffaa44; border-left: 4px solid #ffaa44; padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; }
+  .approval .role { color: #ffaa44; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .approval .content { color: #ffe6c2; white-space: pre-wrap; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+  .approval .tool { font-family: ui-monospace, "Consolas", monospace; background: #1f1408; padding: 2px 8px; border-radius: 4px; color: #ffcc88; }
+  .approval .risk-low { color: #88ff88; }
+  .approval .risk-medium { color: #ffaa44; }
+  .approval .risk-high { color: #ff7766; }
+  .approval .risk-critical { color: #ff4444; font-weight: 700; }
+  .approval-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .approval-btns button { border: 1px solid #ffaa44; background: transparent; color: #ffe6c2; padding: 6px 14px; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
+  .approval-btns button:hover { background: #ffaa4422; }
+  .approval-btns .deny { border-color: #ff7766; color: #ffaaaa; }
+  .approval-btns .always { border-color: #88ff88; color: #ccffcc; }
+  .approval-btns .never { border-color: #ff4444; color: #ffaaaa; }
+  /* Freigaben: feste Leiste über der Eingabe — NIE nach oben scrollen */
+  #approval-dock { display: none !important; }
+  #approval-sticky {
+    display: none; flex-shrink: 0; width: 100%; max-width: 1280px; margin: 0 auto;
+    padding: 0 14px 8px; z-index: 40;
+  }
+  #approval-sticky.has-items { display: block; }
+  #approval-sticky .sticky-inner {
+    background: linear-gradient(135deg, rgba(42, 28, 8, 0.98), rgba(20, 14, 6, 0.98));
+    border: 1px solid #ffaa44; border-radius: 14px;
+    padding: 12px 14px; box-shadow: 0 -4px 24px rgba(255,170,68,0.2);
+    max-height: 28vh; overflow-y: auto;
+  }
+  #approval-sticky .sticky-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: #ffaa44; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 8px;
+  }
+  #approval-sticky .approval { margin: 0 0 8px; padding: 10px 12px; }
+  #approval-sticky .approval:last-child { margin-bottom: 0; }
+  #approval-sticky .approval-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  #approval-sticky .approval-btns button {
+    flex: 1 1 auto; min-width: 70px; padding: 10px 12px; font-size: 13px; font-weight: 600;
+  }
+  #approval-sticky .approval-btns .approve {
+    background: rgba(68, 221, 136, 0.2); border-color: #44dd88; color: #ccffdd;
+  }
+  /* Orchestrator-Rauschen kompakt */
+  .turn.noise .content { font-size: 11px; opacity: 0.65; padding: 8px 12px; }
+  .turn.noise .bubble { max-width: 100%; }
+  .quick-actions { gap: 6px !important; }
+  .quick-btn { padding: 7px 12px !important; font-size: 12px !important; }
+  @media (max-width: 860px) {
+    .chat-main { flex-direction: column; }
+    #approval-dock { width: 100%; max-width: none; border-left: none; border-top: 2px solid #ffaa44; max-height: 40vh; }
+  }
+  /* Evolution-Brief Karte (proaktive Morgen-Empfehlung) */
+  .evo-brief { background: linear-gradient(135deg, #1a3a2e 0%, #0f2820 100%); border: 1px solid #88ff88; border-left: 4px solid #88ff88; padding: 16px 20px; border-radius: 12px; margin-bottom: 14px; }
+  .evo-brief .role { color: #88ff88; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+  .evo-brief .content { color: #d4f5d4; white-space: pre-wrap; font-size: 13px; line-height: 1.7; margin-bottom: 10px; }
+  .evo-brief-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .evo-brief-btns button { border: 1px solid #88ff88; background: transparent; color: #d4f5d4; padding: 7px 16px; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
+  .evo-brief-btns button:hover { background: rgba(136,255,136,0.15); }
+  .evo-brief-btns .decline { border-color: #6b7080; color: #999; }
+  .content { white-space: pre-wrap; word-wrap: break-word; line-height: 1.5; }
+  .meta { font-size: 10px; color: #4a5070; margin-top: 4px; }
+  footer {
+    padding: 14px 24px; border-top: 1px solid var(--border);
+    max-width: 920px; margin: 0 auto; width: 100%;
+    background: rgba(7, 9, 26, 0.7); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  #row { display: flex; gap: 8px; align-items: stretch; }
+  #msg {
+    flex: 1; background: rgba(31, 36, 56, 0.5); color: var(--text);
+    border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px;
+    font: inherit; outline: none; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    /* Block X: Multi-line textarea */
+    resize: none; min-height: 44px; max-height: 240px; overflow-y: auto;
+    line-height: 1.4; font-family: inherit;
+  }
+  #msg:focus {
+    border-color: var(--accent);
+    background: rgba(31, 36, 56, 0.7);
+    box-shadow: 0 0 0 3px rgba(107, 158, 255, 0.15);
+  }
+  #row { align-items: flex-end !important; }
+  #send, #backend {
+    border: none; padding: 0 18px; border-radius: 12px;
+    font: inherit; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  #send {
+    background: linear-gradient(135deg, #6b9eff, #4a7eff);
+    color: #0a0e1a; min-width: 50px;
+    box-shadow: 0 2px 8px rgba(107, 158, 255, 0.3);
+  }
+  #send:hover { box-shadow: 0 4px 12px rgba(107, 158, 255, 0.5); transform: translateY(-1px); }
+  #send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  #backend {
+    background: rgba(31, 36, 56, 0.6); color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  #backend:hover { background: rgba(31, 36, 56, 0.9); }
+  .muted { color: var(--text-dim); font-size: 11px; margin-top: 10px; }
+  code { background: rgba(31, 36, 56, 0.6); padding: 2px 6px; border-radius: 4px; font-size: 11px; color: var(--accent-warm); font-family: ui-monospace, Consolas, monospace; }
+  .tag { display: inline-block; background: rgba(31, 36, 56, 0.6); color: var(--accent); padding: 1px 7px; border-radius: 4px; font-size: 10px; margin-left: 6px; border: 1px solid var(--border); }
+  /* Phase C (2026-05-20) — Uebersichtlicher Header: Nav-Links in Hamburger-Drawer.
+     Reduziert visuellen Cluster, behaelt alle Funktionen erreichbar.        */
+  .hamburger { background: rgba(31,36,56,0.6); color: var(--accent-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; font-family: inherit; transition: all 0.15s; }
+  .hamburger:hover { background: rgba(74,126,255,0.2); transform: translateY(-1px); }
+  body.menu-open .hamburger { background: rgba(74,126,255,0.35); color:#fff; }
+  .nav-drawer { display: none; position: fixed; top: 56px; right: 14px; background: rgba(10, 14, 30, 0.97); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 14px; padding: 10px; z-index: 200; box-shadow: 0 12px 32px rgba(0,0,0,0.5); min-width: 230px; max-height: calc(100vh - 80px); overflow-y: auto; }
+  body.menu-open .nav-drawer { display: block; animation: drawerIn 0.18s ease-out; }
+  @keyframes drawerIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .nav-drawer .nav-section { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin: 8px 8px 4px; }
+  .nav-drawer .nav-section:first-child { margin-top: 0; }
+  .nav-drawer .hdr-btn { display: flex !important; align-items: center; gap: 8px; width: 100%; margin: 2px 0; text-align: left; padding: 8px 10px; font-size: 13px; }
+  .nav-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 150; }
+  body.menu-open .nav-overlay { display: block; }
+  /* Verstecke die Nav-Links in der Header-Bar; sie leben jetzt im Drawer. */
+  header .hdr-tools .hdr-nav-link { display: none !important; }
+</style>
+</head>
+<body>
+  <!-- Promo ausgeblendet — Chat soll auf Gespräch fokussieren -->
+  <div id="future-promo" style="display:none;background:linear-gradient(90deg,#7aa2ff,#3ae0d0);color:#000;padding:8px 14px;text-align:center;font-weight:700;font-size:13px;cursor:pointer;position:relative" onclick="if(event.target.id!=='promo-close') location.href='/home'">
+    ✨ Die schöne neue Zukunft ist da: Karten, Sternenhimmel deines Lebens, dein zukünftiges Ich — <strong>hier klicken oder /home</strong>
+    <button id="promo-close" onclick="event.stopImmediatePropagation(); document.getElementById('future-promo').style.display='none'; try{localStorage.setItem('nova_hide_future_promo','1')}catch(e){}" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.2);border:none;color:#000;font-size:14px;line-height:1;padding:2px 8px;border-radius:4px;cursor:pointer" title="Ausblenden">×</button>
+  </div>
+  <script>(function(){try{if(localStorage.getItem('nova_hide_future_promo')==='1'){var p=document.getElementById('future-promo');if(p)p.style.display='none';}}catch(e){}})();</script>
+  <header>
+    <h1>N O V A</h1>
+    <div class="hdr-tools">
+      <span class="net-status" id="net-status" title="Internet-Status"><span class="dot"></span><span id="net-label">prüfe...</span></span>
+      <button id="agent-toggle" title="Agent-Modus (NOVA wählt Tools selbst) · Strg+A" class="hdr-btn">🤖 <span id="agent-state">aus</span></button>
+      <button id="speak-toggle" title="NOVA spricht Antworten · Strg+S" class="hdr-btn">🔊 <span id="speak-state">aus</span></button>
+      <button id="theme-toggle" title="Theme wechseln · Strg+T" class="hdr-btn">🌓</button>
+      <a href="/aufgaben" title="Aufgaben, Freigaben, Vorschläge" class="hdr-btn hdr-nav-link">📋 Aufgaben</a>
+      <a href="/buero" title="Dokumente die NOVA erstellt hat" class="hdr-btn hdr-nav-link">📁 Büro</a>
+      <a href="/home" title="Dashboard" class="hdr-btn hdr-nav-link">🏠 Home</a>
+      <a href="/future_os" title="Vollbild Life OS" class="hdr-btn hdr-nav-link">🌌 Voll-Future</a>
+      <a href="/settings" title="Einstellungen" class="hdr-btn hdr-nav-link">⚙️ Einstellungen</a>
+      <a href="/help" title="Hilfe & Anleitung" class="hdr-btn hdr-nav-link">📖 Hilfe</a>
+      <button class="hamburger" id="menu-toggle" title="Menü (alle Funktionen)" aria-label="Menü">☰ Menü</button>
+      <div class="stats" id="stats">…</div>
+    </div>
+  </header>
+  <div class="nav-overlay" id="nav-overlay"></div>
+  <nav class="nav-drawer" id="nav-drawer" aria-label="Hauptnavigation">
+    <div class="nav-section">Cockpit</div>
+    <a href="/home" class="hdr-btn">🏠 Home (Glassmorphism-Dashboard)</a>
+    <a href="/aufgaben" class="hdr-btn">📋 Aufgaben & Freigaben</a>
+    <a href="/buero" class="hdr-btn">📁 Büro (Dokumente)</a>
+    <div class="nav-section">Wissen & Memory</div>
+    <a href="/dashboard" target="_blank" class="hdr-btn">📊 Dashboard</a>
+    <a href="/search?type=all" target="_blank" class="hdr-btn">🔍 Suche</a>
+    <a href="/ask" target="_blank" class="hdr-btn">🔮 Frag-Memory</a>
+    <a href="/graph/page" target="_blank" class="hdr-btn">🕸️ Graph</a>
+    <a href="/timemachine" target="_blank" class="hdr-btn">⏰ Time-Machine</a>
+    <div class="nav-section">Werkzeuge & Auto</div>
+    <a href="/uploads/page" target="_blank" class="hdr-btn">📎 Dateien</a>
+    <a href="/plugins/page" target="_blank" class="hdr-btn">🔌 Plugins</a>
+    <a href="/macros/page" target="_blank" class="hdr-btn">⚙️ Macros</a>
+    <div class="nav-section">Plan & Überblick</div>
+    <a href="/proactive/page" target="_blank" class="hdr-btn">🎯 Vorschläge</a>
+    <a href="/brief" target="_blank" class="hdr-btn">🌅 Daily Brief</a>
+    <a href="/calendar/page" target="_blank" class="hdr-btn">📅 Kalender</a>
+    <div class="nav-section">System</div>
+    <a href="/settings" target="_blank" class="hdr-btn">⚙️ Einstellungen</a>
+    <a href="/diagnostics" target="_blank" class="hdr-btn">🩺 Diagnose</a>
+    <a href="/hilfe" target="_blank" class="hdr-btn">📖 Handbuch</a>
+  </nav>
+  <div id="toasts"></div>
+  <div id="proactive-banner" style="display:none;margin:8px 14px 0;padding:10px 14px;background:rgba(136,170,255,0.08);border:1px solid rgba(136,170,255,0.3);border-radius:10px;font-size:13px;color:#e0e6f8;display:none">
+    <span id="pb-icon">🎯</span> <span id="pb-text">…</span>
+    <a href="/proactive/page" target="_blank" style="color:#88aaff;margin-left:8px">→ alle anzeigen</a>
+    <button onclick="dismissProactiveBanner()" style="float:right;background:none;border:none;color:#6b7080;cursor:pointer;font-size:14px">×</button>
+  </div>
+  <div class="chat-main">
+    <div id="log"></div>
+    <aside id="approval-dock" aria-hidden="true" style="display:none"></aside>
+  </div>
+  <div id="approval-sticky" aria-label="Offene Freigaben">
+    <div class="sticky-inner">
+      <div class="sticky-head">
+        <span>🔐 Freigabe nötig — hier klicken, nicht nach oben scrollen</span>
+        <span id="approval-dock-count"></span>
+      </div>
+      <div id="approval-dock-list"></div>
+    </div>
+  </div>
+  <footer>
+    <div id="row">
+      <select id="backend" title="Backend (nur kostenlose)">
+        <option value="">auto</option>
+        <option value="llama_cpp">llama_cpp (Qwen lokal)</option>
+        <option value="ollama">ollama (lokal · gratis)</option>
+        <option value="gemini">🆓 gemini</option>
+        <option value="groq">🆓 groq (Llama 3.3)</option>
+        <option value="openrouter">🆓 openrouter</option>
+        <option value="offline">offline (kein LLM)</option>
+      </select>
+      <textarea id="msg" rows="1" placeholder='Einfach tippen + Enter. Funktioniert auch komplett offline („offline" Backend wählen). /help · @tools · F1 Hilfe' autocomplete="off" autofocus></textarea>
+      <button id="upload-btn" class="mic-btn" title="Datei hochladen (Drag&Drop überall)" style="padding:0 10px">📎</button>
+      <input type="file" id="file-input" multiple style="display:none">
+      <button id="mic" class="mic-btn" title="Mikrofon (Sprache zu Text, de-DE)">🎤</button>
+      <button id="agent-toggle-inline" class="mic-btn" title="Agent-Modus (NOVA wählt Tools selbst) · Strg+A">🤖 <span id="agent-state-inline">aus</span></button>
+      <button id="send">↵</button>
+    </div>
+    <div id="upload-chip-row" style="display:none;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <div id="dropzone-overlay" style="display:none;position:fixed;inset:0;background:rgba(31,36,56,0.85);backdrop-filter:blur(8px);z-index:9999;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-size:24px;pointer-events:none">
+      <div style="border:3px dashed #88aaff;border-radius:20px;padding:60px 100px;background:rgba(136,170,255,0.1)">
+        📎 Datei hier loslassen zum Hochladen
+      </div>
+      <div style="margin-top:20px;font-size:14px;color:#a0b0d0">PDF · DOCX · XLSX · Bilder · Code · Text · max 50 MB</div>
+    </div>
+    <div class="quick-actions" id="quick-actions">
+      <button class="quick-btn" data-q="/heute" title="Heute">📅 Heute</button>
+      <button class="quick-btn" data-q="was kannst du" title="Fähigkeiten">✨ Was kannst du?</button>
+      <button class="quick-btn" data-q="schau zu und winke mit der maus" title="Zuschauen">👁️ Schau zu</button>
+      <button class="quick-btn" onclick="window.open('/bedienungsanleitung','_blank')" title="Kurzanleitung">📖 Hilfe</button>
+      <button class="quick-btn" id="quick-more-toggle" title="Mehr" style="border-color:rgba(136,170,255,0.35);color:#88aaff">▾ Mehr</button>
+    </div>
+    <div class="quick-actions quick-more" id="quick-more" style="display:none">
+      <button class="quick-btn" data-q="@brief">🌅 Tagesbrief</button>
+      <button class="quick-btn" data-q="/backup">💾 Backup</button>
+      <button class="quick-btn" data-q="@improve">✨ Tag besser</button>
+      <button class="quick-btn" data-q="/erinner">⏰ Erinnern</button>
+      <button class="quick-btn" data-q="@stimmung">🎭 Stimmung</button>
+      <button class="quick-btn" id="stream-toggle">⚡ Stream: <span id="stream-state">an</span></button>
+      <button class="quick-btn" id="conv-toggle">💬 Voice: <span id="conv-state">aus</span></button>
+      <button class="quick-btn" id="wakeword-toggle">👂 Wake: <span id="ww-state">aus</span></button>
+      <button class="quick-btn" id="soul-btn">💾 Soul Export</button>
+      <button class="quick-btn" id="ask-help-btn">🆘 Hilfe anfordern</button>
+      <button class="quick-btn" id="secret-unlock">🔐 Admin</button>
+    </div>
+    <div class="muted">
+      Gedächtnis: <span id="db">…</span> · ⌨ Shortcuts: <code>Enter</code> senden · <code>Strg+Enter</code> Zeilenumbruch · <code>Strg+K</code> Fokus · <code>Esc</code> Mic-Stop · <code>F1</code> Hilfe
+      <br>
+      <a href="/hilfe" style="color:#88aaff" target="_blank">📖 vollständiges Handbuch</a> · <a href="#" id="show-onboarding" style="color:#88aaff">🎓 Erste Schritte</a>
+    </div>
+  </footer>
+
+<script>
+const log = document.getElementById('log');
+const msg = document.getElementById('msg');
+const send = document.getElementById('send');
+const backendSel = document.getElementById('backend');
+const stats = document.getElementById('stats');
+const db = document.getElementById('db');
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ── Mini-Markdown-Renderer (stdlib-style, kein library nötig) ───────────
+function renderMarkdown(text) {
+  if (!text) return '';
+  // Code-Blöcke ```...``` zuerst extrahieren um sie zu schützen
+  const codeBlocks = [];
+  text = text.replace(/```(\w+)?\n?([\s\S]*?)```/g, (m, lang, code) => {
+    codeBlocks.push('<pre><code>' + escapeHtml(code.trim()) + '</code></pre>');
+    return '\x00CB' + (codeBlocks.length - 1) + '\x00';
+  });
+  // Inline-Code `...`
+  const inlineCode = [];
+  text = text.replace(/`([^`\n]+)`/g, (m, c) => {
+    inlineCode.push('<code>' + escapeHtml(c) + '</code>');
+    return '\x00IC' + (inlineCode.length - 1) + '\x00';
+  });
+  // Jetzt escapen
+  text = escapeHtml(text);
+  // Headings (am Zeilenanfang)
+  text = text.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+  text = text.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+  text = text.replace(/^#\s+(.+)$/gm, '<h1>$1</h1>');
+  // Bold **text**
+  text = text.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  // Italic *text* (no asterisk inside)
+  text = text.replace(/(^|\s)\*([^*\n]+)\*(\s|$|[.,!?])/g, '$1<em>$2</em>$3');
+  // Links [text](url)
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  // Lists: lines starting with - or *
+  text = text.replace(/(^|\n)([-*]\s.+(?:\n[-*]\s.+)*)/g, (m, p, list) => {
+    const items = list.split(/\n/).map(l => l.replace(/^[-*]\s+/, '')).map(t => '<li>' + t + '</li>').join('');
+    return p + '<ul>' + items + '</ul>';
+  });
+  // Blockquotes > ...
+  text = text.replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>');
+  // Paragraphs: double newlines
+  text = text.replace(/\n\n+/g, '</p><p>');
+  text = '<p>' + text + '</p>';
+  text = text.replace(/<p>\s*<\/p>/g, '');
+  text = text.replace(/<p>(<(?:h\d|ul|pre|blockquote))/g, '$1');
+  text = text.replace(/(<\/(?:h\d|ul|pre|blockquote)>)<\/p>/g, '$1');
+  // Single newlines → <br> (außer in pre)
+  text = text.replace(/([^>])\n([^<])/g, '$1<br>$2');
+  // Code-Blöcke zurück
+  text = text.replace(/\x00CB(\d+)\x00/g, (m, i) => codeBlocks[parseInt(i, 10)]);
+  text = text.replace(/\x00IC(\d+)\x00/g, (m, i) => inlineCode[parseInt(i, 10)]);
+  return text;
+}
+
+function markerClass(marker) {
+  if (!marker) return '';
+  if (marker.includes('✓')) return 'marker-ok';
+  if (marker.includes('🤔')) return 'marker-uncertain';
+  if (marker.includes('❓')) return 'marker-nohit';
+  if (marker.includes('❌') || marker.includes('⚠️')) return 'marker-error';
+  if (marker.includes('🔐')) return 'marker-uncertain';
+  return '';
+}
+
+function append(role, content, backend, marker, tool_calls) {
+  const div = document.createElement('div');
+  const txt = (content || '');
+  const isNoise = role === 'nova' && (
+    /Fortschritt\s*\(\d+\/\d+\)/i.test(txt) ||
+    /Backup\s*→/i.test(txt) ||
+    (backend && String(backend).toLowerCase().indexOf('orchestr') >= 0)
+  );
+  div.className = 'turn ' + role + (isNoise ? ' noise' : '');
+  let badge = backend ? '<span class="tag">' + escapeHtml(backend) + '</span>' : '';
+  let mTag = '';
+  if (marker) {
+    mTag = '<span class="marker ' + markerClass(marker) + '">' + escapeHtml(marker) + '</span>';
+  }
+  let body = txt;
+  if (isNoise && body.length > 160) {
+    body = body.split('\n')[0].slice(0, 140) + '…';
+  }
+  const rendered = role === 'nova' ? renderMarkdown(body) : escapeHtml(body);
+  let tc = '';
+  if (tool_calls && tool_calls.length && !isNoise) {
+    tc = '<div class="tool-calls">🔧 ' +
+         tool_calls.map(c => '<span class="call">' + escapeHtml(c.tool) +
+           (c.executed ? ' ✓' : ' ⏸') + '</span>').join('') + '</div>';
+  }
+  const avatar = role === 'user' ? '<div class="avatar">Du</div>' : '<div class="avatar">N</div>';
+  div.innerHTML = avatar +
+    '<div class="bubble">' +
+    '<div class="role">' + escapeHtml(role === 'user' ? 'Du' : 'NOVA') + badge + mTag + '</div>' +
+    '<div class="content">' + rendered + '</div>' + tc +
+    '</div>';
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  // TTS für nova-Antworten wenn aktiviert
+  if (role === 'nova' && speakEnabled && content && !content.startsWith('🔐')) {
+    speakOut(content.replace(/```[\s\S]*?```/g, '').replace(/[*_`#]/g, '').slice(0, 4000));
+  }
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch('/stats');
+    const s = await r.json();
+    stats.textContent = s.turns + ' turns · ' + s.facts + ' facts · ' + s.reflections + ' reflections';
+  } catch (e) { stats.textContent = '—'; }
+}
+
+async function loadEnv() {
+  try {
+    const r = await fetch('/env');
+    const e = await r.json();
+    db.textContent = '   Path: ' + (e.nova_path || '?');
+    const opts = ['auto'];
+    if (e.ollama_available) opts.push('ollama');
+    if (e.anthropic_key) opts.push('anthropic');
+    if (e.openai_key) opts.push('openai');
+    opts.push('offline');
+    backendSel.innerHTML = opts.map(o => '<option value="' + (o === 'auto' ? '' : o) + '">' + o + '</option>').join('');
+  } catch (e) {}
+}
+
+async function loadRecent() {
+  try {
+    const r = await fetch('/recent?n=20');
+    const ts = await r.json();
+    log.innerHTML = '';
+    ts.forEach(t => append(t.role, t.content, t.backend));
+  } catch (e) {}
+}
+
+async function loadGreeting() {
+  try {
+    const r = await fetch('/watch/greeting');
+    const j = await r.json();
+    if (!j.greeting) return;
+    // Prepend a welcome card to the log
+    const card = document.createElement('div');
+    card.className = 'welcome';
+    card.innerHTML = '<div class="role">↺ Welcome back</div><div class="content"></div>';
+    card.querySelector('.content').textContent = j.greeting;
+    log.insertBefore(card, log.firstChild);
+  } catch (e) {}
+}
+
+let renderedApprovalIds = new Set();
+async function loadApprovals() {
+  try {
+    const r = await fetch('/capabilities/pending');
+    const j = await r.json();
+    renderApprovalsDock(j.pending || []);
+  } catch (e) {}
+}
+
+// ── Voice 2.0 — Browser Web-Speech (continuous) mit Server-Fallback ────
+//   - Klick: Toggle continuous-listen mit live-Transkript
+//   - Spacebar halten (3+ Sek): Push-to-Talk-Modus
+//   - Esc: Abbrechen
+//   - Auto-Stop nach 2 Sek Stille
+let mic = document.getElementById('mic');
+let listening = false;
+let speechRec = null;
+let lastSpeechTime = 0;
+let silenceTimer = null;
+let interimText = '';
+let pushToTalkActive = false;
+let spacebarDownTime = 0;
+
+const BrowserSTT = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hasBrowserSTT = !!BrowserSTT;
+
+function showInterim(text) {
+  // Live-Transkript im Input-Feld zeigen (mit visueller Markierung)
+  if (text) {
+    msg.value = text;
+    msg.style.color = '#88aaff';
+    msg.style.fontStyle = 'italic';
+  } else {
+    msg.style.color = '';
+    msg.style.fontStyle = '';
+  }
+}
+
+function finalizeInput(committed) {
+  msg.style.color = '';
+  msg.style.fontStyle = '';
+  if (committed) msg.value = committed;
+}
+
+function startListening_browser() {
+  if (listening) return;
+  if (!hasBrowserSTT) return startListening_server();
+  listening = true;
+  interimText = '';
+  mic.classList.add('listening');
+  mic.textContent = '🎙';
+  speechRec = new BrowserSTT();
+  speechRec.lang = 'de-DE';
+  speechRec.continuous = true;
+  speechRec.interimResults = true;
+  speechRec.maxAlternatives = 1;
+  speechRec.onresult = (event) => {
+    let interim = '';
+    let final = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) final += t + ' ';
+      else interim += t;
+    }
+    if (final) {
+      interimText = (interimText + ' ' + final).trim();
+      lastSpeechTime = Date.now();
+    }
+    showInterim((interimText + ' ' + interim).trim());
+    // Auto-send nach 1.8 Sek Stille (wenn schon was final ist)
+    if (silenceTimer) clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => {
+      if (interimText.trim().length > 2) {
+        stopListening();
+        finalizeInput(interimText.trim());
+        setTimeout(() => sendMsg(), 100);
+      }
+    }, 1800);
+  };
+  speechRec.onerror = (e) => {
+    if (e.error === 'no-speech') return;  // einfach weiter
+    if (e.error === 'not-allowed') {
+      toast('🎤 Mikrofon-Berechtigung verweigert — Browser-Einstellungen prüfen', 'err');
+    } else if (e.error === 'audio-capture') {
+      toast('🎤 Kein Mikrofon gefunden', 'err');
+    } else {
+      toast('🎤 ' + e.error, 'warn');
+    }
+    stopListening();
+  };
+  speechRec.onend = () => {
+    if (listening) {
+      // Browser stoppt manchmal von selbst — restart wenn wir noch wollen
+      try { speechRec.start(); } catch (e) { stopListening(); }
+    }
+  };
+  try {
+    speechRec.start();
+    toast('🎤 Höre zu — sprich frei, Pause stoppt automatisch (Esc = abbrechen)', 'info');
+  } catch (e) {
+    toast('🎤 Start-Fehler: ' + e, 'err');
+    stopListening();
+  }
+}
+
+async function startListening_server() {
+  if (listening) return;
+  listening = true;
+  mic.classList.add('listening');
+  mic.textContent = '🎙';
+  toast('🎤 Höre zu — sprich jetzt (max 8 s, Server-Fallback)', 'info');
+  try {
+    const r = await fetch('/voice/listen?language=de&timeout=8');
+    const j = await r.json();
+    if (j.success && j.text) {
+      msg.value = j.text;
+      toast('🎤 "' + j.text.substring(0, 40) + '"', 'ok');
+      setTimeout(() => sendMsg(), 200);
+    } else {
+      toast('🎤 ' + (j.error || 'Nichts erkannt'), 'warn');
+    }
+  } catch (e) {
+    toast('🎤 Netzwerk-Fehler: ' + e, 'err');
+  } finally {
+    stopListening();
+  }
+}
+
+function stopListening() {
+  listening = false;
+  if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+  if (speechRec) { try { speechRec.stop(); } catch (e) {} speechRec = null; }
+  mic.classList.remove('listening');
+  mic.textContent = '🎤';
+  showInterim('');
+}
+
+function startListening() {
+  return hasBrowserSTT ? startListening_browser() : startListening_server();
+}
+
+mic.onclick = (e) => {
+  e.preventDefault();
+  if (listening) stopListening();
+  else startListening();
+};
+mic.title = hasBrowserSTT
+  ? '🎤 Browser-Mikrofon (continuous, deutsche Spracherkennung). Spacebar halten = Push-to-Talk · Esc = stop'
+  : '🎤 Mikrofon (Server-Fallback, max 8s)';
+
+// ── Wake-Word "Hey NOVA" — separates leichtes Listening ───────────────
+// Browser kann nicht zwei SpeechRecognition gleichzeitig haben, also pausieren
+// wir Wake-Word wenn das richtige Mic an ist.
+let wakeWord = localStorage.getItem('nova_wakeword') === '1';
+let wakeRec = null;
+const wakeBtn = document.getElementById('wakeword-toggle');
+const wakeStateEl = document.getElementById('ww-state');
+
+function updateWakeBtn() {
+  if (!wakeBtn) return;
+  wakeStateEl.textContent = wakeWord ? 'an' : 'aus';
+  wakeBtn.classList.toggle('active', wakeWord);
+}
+
+function startWakeWord() {
+  if (!hasBrowserSTT || !wakeWord || listening || convMode) return;
+  if (wakeRec) return;
+  try {
+    wakeRec = new BrowserSTT();
+    wakeRec.lang = 'de-DE';
+    wakeRec.continuous = true;
+    wakeRec.interimResults = true;
+    wakeRec.onresult = (event) => {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const text = event.results[i][0].transcript.toLowerCase();
+        // Match "hey nova", "ok nova", "nova", "hallo nova"
+        if (/\b(hey|ok|okay|hallo|hi|nova)\s*nova\b|^\s*nova\b/.test(text)) {
+          // Wake-Word erkannt!
+          stopWakeWord();
+          toast('👂 Wake-Word erkannt — Mikrofon aktiv', 'ok');
+          // Trigger main mic
+          setTimeout(() => startListening(), 200);
+          break;
+        }
+      }
+    };
+    wakeRec.onerror = (e) => {
+      if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        // Retry nach 3s
+        setTimeout(() => { if (wakeWord) startWakeWord(); }, 3000);
+      }
+    };
+    wakeRec.onend = () => {
+      wakeRec = null;
+      if (wakeWord && !listening && !convMode) {
+        setTimeout(startWakeWord, 500);
+      }
+    };
+    wakeRec.start();
+  } catch (e) {
+    wakeRec = null;
+  }
+}
+
+function stopWakeWord() {
+  if (wakeRec) {
+    try { wakeRec.stop(); } catch (e) {}
+    wakeRec = null;
+  }
+}
+
+if (wakeBtn) {
+  updateWakeBtn();
+  wakeBtn.onclick = () => {
+    wakeWord = !wakeWord;
+    localStorage.setItem('nova_wakeword', wakeWord ? '1' : '0');
+    updateWakeBtn();
+    if (wakeWord) {
+      startWakeWord();
+      toast('👂 Wake-Word an — sage "Hey NOVA" um Mikro zu starten', 'info');
+    } else {
+      stopWakeWord();
+      toast('👂 Wake-Word aus', 'info');
+    }
+  };
+  // Auto-start wenn beim Page-Load aktiv
+  if (wakeWord) setTimeout(startWakeWord, 1500);
+}
+
+// Wake-Word nach jedem Mic-Stop wieder anschalten
+const _origStopListening = stopListening;
+stopListening = function() {
+  _origStopListening();
+  if (wakeWord && !convMode) setTimeout(startWakeWord, 1000);
+};
+
+// Push-to-Talk via Spacebar (nur wenn Input-Feld nicht fokussiert)
+window.addEventListener('keydown', (e) => {
+  if (e.key === ' ' && document.activeElement !== msg && !pushToTalkActive && !listening) {
+    e.preventDefault();
+    pushToTalkActive = true;
+    spacebarDownTime = Date.now();
+    startListening();
+  }
+  if (e.key === 'Escape' && listening) {
+    e.preventDefault();
+    stopListening();
+    toast('🎤 Abgebrochen', 'info');
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.key === ' ' && pushToTalkActive) {
+    pushToTalkActive = false;
+    if (Date.now() - spacebarDownTime > 300) {
+      // Lange gedrückt → stop listening
+      if (listening && speechRec) {
+        // Erst kurzen Moment warten dass letzte Worte kommen
+        setTimeout(() => stopListening(), 600);
+      }
+    }
+  }
+});
+
+// ── Voice-Output (Browser Speech Synthesis) ────────────────────────────
+let speakEnabled = localStorage.getItem('nova_speak') === '1';
+const speakBtn = document.getElementById('speak-toggle');
+const speakState = document.getElementById('speak-state');
+function updateSpeakBtn() {
+  speakBtn.classList.toggle('active', speakEnabled);
+  speakState.textContent = speakEnabled ? 'an' : 'aus';
+}
+updateSpeakBtn();
+speakBtn.onclick = () => {
+  speakEnabled = !speakEnabled;
+  localStorage.setItem('nova_speak', speakEnabled ? '1' : '0');
+  updateSpeakBtn();
+  if (speakEnabled) {
+    // Klick = echte Nutzergeste → Audio freischalten + HÖRBARE Bestätigung,
+    // damit du sofort weißt dass es läuft.
+    unlockAudio();
+    try { speakOut('Sprachausgabe ist aktiv.'); } catch(e) {}
+    try { toast('🔊 Sprachausgabe an — NOVA spricht ab jetzt.', 'ok'); }
+    catch(e) {}
+  } else {
+    try { stopTTS(); } catch(e) {}
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+};
+// TTS 2.0 — sentence-streaming, Voice-Picker, Speed-Control
+let currentAudio = null;
+let ttsQueue = [];        // [{text, voice}]
+let ttsPlaying = false;
+let ttsVoice = localStorage.getItem('nova_voice') || '';
+let ttsRate  = parseFloat(localStorage.getItem('nova_tts_rate') || '1.05');
+let ttsEngine = localStorage.getItem('nova_tts_engine') || 'auto';  // 'auto'|'server'|'browser'
+
+// ── Audio-Freischaltung (Browser-Autoplay-Sperre) ──────────────────────
+// Browser blockieren audio.play()/speechSynthesis OHNE vorherige Nutzer-
+// geste. Genau DAS war "Sprachfunktion läuft nicht": Backend ok, aber
+// der Browser spielte stumm nichts ab. unlockAudio() läuft INNERHALB
+// einer echten Geste (Klick/Taste) und schaltet beide Pfade frei.
+let audioUnlocked = false;
+let _audioCtx = null;
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      _audioCtx = _audioCtx || new AC();
+      if (_audioCtx.state === 'suspended') _audioCtx.resume();
+      const o = _audioCtx.createOscillator(), g = _audioCtx.createGain();
+      g.gain.value = 0; o.connect(g); g.connect(_audioCtx.destination);
+      o.start(0); o.stop(_audioCtx.currentTime + 0.02);
+    }
+  } catch(e) {}
+  try {
+    // Echten Server-TTS-Elementtyp stumm anspielen → entsperrt .play()
+    const a = new Audio('/voice/speak?text=.&language=de');
+    a.volume = 0;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch(e) {}
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; window.speechSynthesis.speak(u);
+    }
+  } catch(e) {}
+}
+// Jede erste Nutzergeste irgendwo auf der Seite schaltet Audio frei.
+['pointerdown','keydown','touchstart'].forEach(function(ev){
+  document.addEventListener(ev, unlockAudio, {once:true, capture:true});
+});
+
+function getBrowserVoices() {
+  return ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
+}
+
+function splitSentences(text) {
+  // Aufteilen an Satzzeichen, behalte Zeichen
+  const parts = text.match(/[^.!?\n]+[.!?]?[\n]?/g) || [text];
+  return parts.map(p => p.trim()).filter(p => p.length > 0);
+}
+
+function playBrowserTTS(text) {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE';
+    u.rate = ttsRate;
+    if (ttsVoice) {
+      const v = getBrowserVoices().find(x => x.name === ttsVoice);
+      if (v) u.voice = v;
+    }
+    u.onend = resolve;
+    u.onerror = resolve;
+    window.speechSynthesis.speak(u);
+  });
+}
+
+function playServerTTS(text) {
+  return new Promise((resolve) => {
+    const safeText = text.slice(0, 4000);
+    const url = '/voice/speak?text=' + encodeURIComponent(safeText) + '&language=de';
+    currentAudio = new Audio(url);
+    currentAudio.volume = 0.9;
+    currentAudio.onended = () => { currentAudio = null; resolve(); };
+    currentAudio.onerror = () => { currentAudio = null; resolve(); };
+    currentAudio.play().catch((err) => {
+      currentAudio = null;
+      // NICHT mehr stumm verschlucken: Autoplay-Block sichtbar machen.
+      if (!window._ttsHintShown) {
+        window._ttsHintShown = true;
+        try { toast('🔊 Ton ist vom Browser gesperrt — klick einmal auf den '
+              + 'Lautsprecher-Schalter (oben), dann spricht NOVA.', 'warn'); }
+        catch(e) {}
+      }
+      resolve();
+    });
+  });
+}
+
+async function ttsProcess() {
+  if (ttsPlaying) return;
+  ttsPlaying = true;
+  while (ttsQueue.length > 0) {
+    const item = ttsQueue.shift();
+    let engine = ttsEngine;
+    if (engine === 'auto') {
+      engine = ('speechSynthesis' in window && getBrowserVoices().length > 0) ? 'browser' : 'server';
+    }
+    if (engine === 'browser') await playBrowserTTS(item.text);
+    else await playServerTTS(item.text);
+  }
+  ttsPlaying = false;
+}
+
+function speakOut(text) {
+  if (!text || !text.trim()) return;
+  const low = text.toLowerCase();
+  if (text.trim().startsWith('⚠') || low.includes('ollama-fehler')
+      || low.includes('503') || low.includes('service unavailable')) return;
+  // Vorherige Wiedergabe stoppen
+  if (currentAudio) { try { currentAudio.pause(); } catch(e) {} currentAudio = null; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  ttsQueue = [];
+  // Aufsplitten in Sätze → schnellerer Start, sentence-streaming
+  const sentences = splitSentences(text);
+  for (const s of sentences) {
+    if (s.length > 1) ttsQueue.push({text: s});
+  }
+  ttsProcess();
+}
+
+function stopTTS() {
+  ttsQueue = [];
+  if (currentAudio) { try { currentAudio.pause(); } catch(e) {} currentAudio = null; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  ttsPlaying = false;
+}
+
+// ── Agent-Modus-Toggle (Block I: 2 Buttons — Header + Input-Bar) ──────
+let agentEnabled = localStorage.getItem('nova_agent') !== '0';
+const agentBtn = document.getElementById('agent-toggle');
+const agentState = document.getElementById('agent-state');
+const agentBtnInline = document.getElementById('agent-toggle-inline');
+const agentStateInline = document.getElementById('agent-state-inline');
+function updateAgentBtn() {
+  if (agentBtn) agentBtn.classList.toggle('active', agentEnabled);
+  if (agentState) agentState.textContent = agentEnabled ? 'an' : 'aus';
+  if (agentBtnInline) agentBtnInline.classList.toggle('active', agentEnabled);
+  if (agentStateInline) agentStateInline.textContent = agentEnabled ? 'an' : 'aus';
+}
+updateAgentBtn();
+function toggleAgentMode() {
+  agentEnabled = !agentEnabled;
+  localStorage.setItem('nova_agent', agentEnabled ? '1' : '0');
+  updateAgentBtn();
+}
+if (agentBtn) agentBtn.onclick = toggleAgentMode;
+if (agentBtnInline) agentBtnInline.onclick = toggleAgentMode;
+
+// ── Block I.3: Geheimfunktion mit lokalem Freischaltcode ─────────────────
+// HINWEIS: Der Code ist im Source sichtbar, localStorage ist via DevTools
+// trivial manipulierbar. Das ist KEIN Security-Mechanismus, sondern ein
+// persoenlicher Easter-Egg-Schalter (psychologischer "Cheat-Code").
+// Spaeter kann Christian die Funktion hinter `runSecretFeature()` direkt
+// erweitern, ohne diesen Rahmen anzupassen.
+(function(){
+  var btn = document.getElementById('secret-unlock');
+  if (!btn) return;
+  var UNLOCKED_KEY = 'nova_secret_feature';
+  function isUnlocked(){
+    try { return localStorage.getItem(UNLOCKED_KEY) === 'unlocked'; }
+    catch(e){ return false; }
+  }
+  function refreshBtn(){
+    btn.textContent = isUnlocked() ? '🔥 Aktiv' : '🔐 Locked';
+    btn.classList.toggle('urgent', isUnlocked());
+  }
+  async function runSecretFeature(code){
+    // Block ZZ-31 (27.05.2026): echter Admin-Modus statt Stub.
+    // Ruft nova.admin_unlock via /capabilities/run auf — schaltet
+    // LOW+MEDIUM Tools fuer 60 Min auto-approved. HIGH+ bleibt
+    // geschuetzt (Sicherheits-Pfeiler).
+    try {
+      const r = await fetch('/capabilities/run', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          tool: 'nova.admin_unlock',
+          args: {code: code || 'PJS2016', minutes: 60,
+                 reason: 'UI-Quick-Unlock via Geheimcode-Button'}
+        })
+      });
+      const j = await r.json();
+      if (j.executed && j.result && j.result.success) {
+        const mins = (j.result.output && j.result.output.minutes) || 60;
+        alert('🔓 Admin-Modus AKTIV für ' + mins + ' Min.\n\n' +
+              'LOW + MEDIUM-Tools werden automatisch ausgeführt.\n' +
+              'HIGH/CRITICAL/EXTREME bleiben geschützt.\n\n' +
+              'Status prüfen: "nova.admin_status" im Chat.\n' +
+              'Beenden: "nova.admin_revoke" im Chat.');
+      } else if (j.approval_id) {
+        alert('🔐 Approval #' + j.approval_id + ' offen — im Chat ' +
+              'mit "ja" bestaetigen (nova.admin_unlock ist HIGH-Risk).');
+      } else {
+        const err = (j.result && j.result.error) || j.error || 'unbekannt';
+        alert('❌ Admin-Modus nicht aktiviert: ' + err);
+      }
+    } catch(e) {
+      alert('❌ Netzwerkfehler: ' + e);
+    }
+  }
+  btn.onclick = function(){
+    if (isUnlocked()) {
+      // Schon einmal entsperrt → direkt aktivieren, ohne Code-Prompt
+      runSecretFeature('PJS2016');
+      return;
+    }
+    var code = prompt('Freischaltcode:');
+    if (code === null) return;
+    if (code === 'PJS2016') {
+      try { localStorage.setItem(UNLOCKED_KEY, 'unlocked'); } catch(e){}
+      refreshBtn();
+      runSecretFeature(code);
+    } else {
+      alert('❌ Falscher Code.');
+    }
+  };
+  refreshBtn();
+})();
+// ── /Block I.3 ───────────────────────────────────────────────────────────
+
+// ── Block ZZ-37 (UX 2026-05-27): Hilfe-anfordern-Button ──────────────────
+// Christens Wunsch: ein "🆘"-Knopf der dem Anwender Hilfe vom Anbieter
+// holt — ohne dass er Tool-Namen kennen muss. Ruft support.request_help.
+(function(){
+  var btn = document.getElementById('ask-help-btn');
+  if (!btn) return;
+  btn.onclick = async function(){
+    var text = prompt(
+      '🆘 Hilfe-Anfrage an den Anbieter\n\n' +
+      'Was funktioniert nicht? (mind. 5 Zeichen)\n' +
+      '\nDeine Anfrage geht via Phone-Home an den Anbieter. ' +
+      'Er meldet sich bei dir.');
+    if (!text || text.trim().length < 5) {
+      if (text !== null) alert('❌ Bitte mind. 5 Zeichen.');
+      return;
+    }
+    var urgent = confirm('Ist es dringend?\n\n' +
+      'OK = dringend (markiert die Anfrage als HIGH)\n' +
+      'Abbrechen = normal');
+    var callback = prompt(
+      'Wie soll dich der Anbieter erreichen? (optional)\n\n' +
+      'z.B. "Mobil 0177-12345678" oder "mail@firma.de"\n' +
+      '(leer lassen wenn er deine Mail-Adresse hat)') || '';
+    try {
+      const r = await fetch('/capabilities/run', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          tool: 'support.request_help',
+          args: {text: text.trim(),
+                 urgency: urgent ? 'high' : 'normal',
+                 callback_contact: callback.trim()}
+        })
+      });
+      const j = await r.json();
+      var msg = (j.result && j.result.summary) || j.error || 'unbekannt';
+      alert(msg);
+    } catch(e) {
+      alert('❌ Netzwerkfehler: ' + e
+        + '\n\nBitte direkt kontaktieren:\n'
+        + '  Christian Schmitt\n'
+        + '  Tel.: 0152 0400 6286\n'
+        + '  Mail: c.schmitt@me.com');
+    }
+  };
+})();
+// ── /Block ZZ-37 ─────────────────────────────────────────────────────────
+
+async function novaChatFetch(message, extra) {
+  const bases = [(window.location && window.location.origin) || '',
+                 'http://127.0.0.1:18791', 'http://localhost:18791'].filter(Boolean);
+  const uniq = [...new Set(bases)];
+  let base = null;
+  for (const b of uniq) {
+    try {
+      const hc = new AbortController();
+      const ht = setTimeout(() => hc.abort(), 2500);
+      const hr = await fetch(b + '/health', {signal: hc.signal, cache: 'no-store'});
+      clearTimeout(ht);
+      if (hr.ok) { base = b; break; }
+    } catch (_) {}
+  }
+  if (!base) throw new Error('NOVA-Server nicht erreichbar (Port 18791).');
+  const ctrl = new AbortController();
+  const agentOn = (typeof agentEnabled !== 'undefined') ? agentEnabled : true;
+  const timer = setTimeout(() => ctrl.abort(), agentOn ? 300000 : 120000);
+  try {
+    const body = Object.assign({message, agent: agentOn}, extra || {});
+    const r = await fetch(base + '/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-NOVA-User-Intent': '1'},
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+      cache: 'no-store'
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let sending = false;
+async function sendMsg() {
+  if (sending) return;
+  const text = msg.value.trim();
+  if (!text) return;
+  sending = true;
+  send.disabled = true;
+  msg.value = '';
+  append('user', text);
+  try {
+    const j = await novaChatFetch(text, {backend: backendSel.value, agent: agentEnabled});
+    if (j.error) {
+      append('nova', '⚠️ ' + j.error, null, '❌');
+    } else {
+      append('nova', j.response, j.backend, j.marker, j.tool_calls);
+    }
+    loadStats();
+  } catch (e) {
+    const em = (e && e.message) ? e.message : String(e);
+    append('nova', '⚠️ Netzwerk-Fehler: ' + em, null, '❌');
+  } finally {
+    sending = false;
+    send.disabled = false;
+    msg.focus();
+  }
+}
+
+send.onclick = sendMsg;
+msg.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } });
+// Block X: Auto-Resize fuer Multi-line Eingabe
+function autoResizeMsg(){
+  msg.style.height = 'auto';
+  msg.style.height = Math.min(240, msg.scrollHeight) + 'px';
+}
+msg.addEventListener('input', autoResizeMsg);
+// Nach Reset durch sendMsg: Hoehe wieder auf min
+const _origValueDescriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+if (_origValueDescriptor && _origValueDescriptor.set) {
+  Object.defineProperty(msg, 'value', {
+    get(){ return _origValueDescriptor.get.call(this); },
+    set(v){ _origValueDescriptor.set.call(this, v); autoResizeMsg(); }
+  });
+}
+
+// ── Datei-Upload + Drag&Drop ───────────────────────────────────────────
+const uploadBtn = document.getElementById('upload-btn');
+const fileInput = document.getElementById('file-input');
+const chipRow = document.getElementById('upload-chip-row');
+const dropOverlay = document.getElementById('dropzone-overlay');
+let activeUpload = null;  // {id, filename, kind} — falls Datei aktiv für nächste Frage
+
+function renderChip() {
+  chipRow.innerHTML = '';
+  if (!activeUpload) { chipRow.style.display = 'none'; return; }
+  chipRow.style.display = 'flex';
+  const kindIcon = {text:'📄', code:'💻', pdf:'📕', image:'🖼️', office:'📊', archive:'📦', binary:'📁'}[activeUpload.kind] || '📎';
+  const chip = document.createElement('div');
+  chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(136,170,255,0.15);border:1px solid rgba(136,170,255,0.4);border-radius:14px;font-size:12px;color:#88aaff';
+  chip.innerHTML = kindIcon + ' <span style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + activeUpload.filename + '</span><span style="opacity:0.6">·' + activeUpload.kind + '</span><button style="background:none;border:none;color:#ff6080;cursor:pointer;font-size:14px;padding:0 0 0 4px" title="Datei abhängen">×</button>';
+  chip.querySelector('button').onclick = () => { activeUpload = null; renderChip(); msg.focus(); };
+  chipRow.appendChild(chip);
+}
+
+async function uploadFiles(files) {
+  for (const file of files) {
+    if (file.size > 50 * 1024 * 1024) {
+      toast('⚠️ ' + file.name + ' zu groß (>50 MB)', 'warn');
+      continue;
+    }
+    const fd = new FormData();
+    fd.append('file', file);
+    toast('📤 Lade hoch: ' + file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)', 'info');
+    try {
+      const r = await fetch('/upload', {method: 'POST', body: fd});
+      const j = await r.json();
+      if (j.error) {
+        toast('❌ ' + j.error, 'error');
+        continue;
+      }
+      const status = j.deduplicated ? '♻️ Bereits vorhanden' : '✅ Hochgeladen';
+      toast(status + ': ' + j.filename + ' (' + j.kind + ')', 'success');
+      activeUpload = {id: j.id, filename: j.filename, kind: j.kind};
+      renderChip();
+      if (j.preview && !j.deduplicated) {
+        append('nova', '📎 **' + j.filename + '** (' + j.kind + ', ' + j.size_bytes + ' B) — Inhalt erkannt:\n\n```\n' + j.preview.slice(0,500) + (j.preview.length >= 500 ? '…' : '') + '\n```\n\nFrage mich was du dazu wissen willst.', 'upload');
+      }
+    } catch (e) {
+      toast('❌ Upload-Fehler: ' + e, 'error');
+    }
+  }
+}
+
+uploadBtn.onclick = () => fileInput.click();
+fileInput.onchange = () => {
+  if (fileInput.files.length > 0) uploadFiles(fileInput.files);
+  fileInput.value = '';
+};
+
+// Paste-Image (Strg+V auf Image-Daten im Clipboard)
+msg.addEventListener('paste', async (e) => {
+  if (!e.clipboardData) return;
+  const items = e.clipboardData.items || [];
+  const files = [];
+  for (const item of items) {
+    if (item.kind === 'file' && item.type.startsWith('image/')) {
+      const f = item.getAsFile();
+      if (f) {
+        // Bessere Filename mit Timestamp
+        const ts = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+        const ext = (f.type.split('/')[1] || 'png').replace('jpeg','jpg');
+        const renamed = new File([f], 'clipboard-' + ts + '.' + ext, {type: f.type});
+        files.push(renamed);
+      }
+    }
+  }
+  if (files.length > 0) {
+    e.preventDefault();
+    uploadFiles(files);
+  }
+});
+
+// Drag&Drop global
+let dragCounter = 0;
+window.addEventListener('dragenter', e => {
+  e.preventDefault();
+  if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+    dragCounter++;
+    dropOverlay.style.display = 'flex';
+  }
+});
+window.addEventListener('dragleave', e => {
+  e.preventDefault();
+  dragCounter--;
+  if (dragCounter <= 0) { dragCounter = 0; dropOverlay.style.display = 'none'; }
+});
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  dragCounter = 0;
+  dropOverlay.style.display = 'none';
+  if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+    uploadFiles(e.dataTransfer.files);
+  }
+});
+
+// Patch sendMsg: wenn activeUpload → route an /upload/{id}/ask statt /chat
+const _origSendMsg = sendMsg;
+sendMsg = async function() {
+  if (sending) return;
+  if (!activeUpload) return _origSendMsg();
+  const text = msg.value.trim();
+  if (!text) return;
+  sending = true;
+  send.disabled = true;
+  msg.value = '';
+  append('user', '📎 ' + activeUpload.filename + ': ' + text);
+  try {
+    const r = await fetch('/upload/' + activeUpload.id + '/ask', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-NOVA-User-Intent': '1'},
+      body: JSON.stringify({question: text, backend: backendSel.value})
+    });
+    const j = await r.json();
+    if (j.error) {
+      append('nova', '⚠️ ' + j.error, null, '❌');
+    } else {
+      append('nova', j.response, j.backend, '📎');
+    }
+    loadStats();
+  } catch (e) {
+    append('nova', '⚠️ Netzwerk-Fehler: ' + e, null, '❌');
+  } finally {
+    sending = false;
+    send.disabled = false;
+    msg.focus();
+  }
+};
+send.onclick = sendMsg;
+
+// ── Toast-Notifications ────────────────────────────────────────────────
+const toasts = document.getElementById('toasts');
+function toast(text, kind) {
+  kind = kind || 'info';
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.textContent = text;
+  toasts.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(20px)'; }, 4500);
+  setTimeout(() => t.remove(), 5000);
+}
+
+// ── Online/Offline-Indikator ───────────────────────────────────────────
+async function checkNet() {
+  try {
+    const r = await fetch('/capabilities/run', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({tool: 'net.status', args: {}})
+    });
+    const j = await r.json();
+    const info = j.result && j.result.output;
+    const el = document.getElementById('net-status');
+    const lab = document.getElementById('net-label');
+    if (info && info.online) {
+      el.className = 'net-status online';
+      lab.textContent = 'online';
+    } else {
+      el.className = 'net-status offline';
+      lab.textContent = info && info.ollama_local ? 'offline · Ollama OK' : 'offline · Ollama fehlt';
+      // Auto-hilfe: bei Offline den offline-Backend vorschlagen (vermeidet "keine Kommunikation")
+      const bs = document.getElementById('backend');
+      if (bs && (!bs.value || bs.value === 'auto' || bs.value === '')) {
+        // prefer ollama if local, else explicit offline
+        if (info && info.ollama_local) bs.value = 'ollama'; else bs.value = 'offline';
+      }
+    }
+  } catch (e) {
+    document.getElementById('net-status').className = 'net-status offline';
+    document.getElementById('net-label').textContent = '?';
+  }
+}
+
+// ── Theme-Toggle ───────────────────────────────────────────────────────
+let lightMode = localStorage.getItem('nova_light') === '1';
+function applyTheme() {
+  document.body.classList.toggle('light', lightMode);
+}
+applyTheme();
+document.getElementById('theme-toggle').onclick = () => {
+  lightMode = !lightMode;
+  localStorage.setItem('nova_light', lightMode ? '1' : '0');
+  applyTheme();
+  toast(lightMode ? '🌞 Light-Mode' : '🌙 Dark-Mode', 'info');
+};
+
+// ── Quick-Action Buttons ───────────────────────────────────────────────
+document.querySelectorAll('.quick-btn[data-q]').forEach(btn => {
+  btn.onclick = () => {
+    msg.value = btn.getAttribute('data-q');
+    sendMsg();
+  };
+});
+
+// Soul-Export-Button: erzeugt portable .soul-Datei (USB-tauglich)
+const soulBtn = document.getElementById('soul-btn');
+if (soulBtn) {
+  soulBtn.onclick = async () => {
+    toast('💾 Erzeuge Soul-Bundle...', 'info');
+    try {
+      const r = await fetch('/capabilities/run', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({tool:'soul.export', args:{}})
+      });
+      const j = await r.json();
+      if (j.executed && j.result.success) {
+        toast('💾 Soul: ' + j.result.output.size_mb + ' MB — USB-tauglich', 'ok');
+        append('nova',
+          '💾 **Soul-Export erstellt**\n\n' +
+          '- Pfad: `' + j.result.output.path + '`\n' +
+          '- Größe: ' + j.result.output.size_mb + ' MB\n' +
+          '- Inhalt: nova.py + nova_memory.sqlite + manifest + README\n\n' +
+          '**Auf USB kopieren** und auf jedem anderen Windows/Mac/Linux mit Python 3.7+ ausführen:\n' +
+          '1. `.soul`-Datei umbenennen zu `.zip`\n' +
+          '2. Entpacken\n' +
+          '3. `python nova.py --serve`\n' +
+          '4. NOVA ist sofort wieder du.',
+          'capability', '✓');
+      } else { toast('❌ ' + (j.result.error || 'Fehler'), 'err'); }
+    } catch(e) { toast('❌ ' + e, 'err'); }
+  };
+}
+
+// KIOS-Export-Button: erzeugt portable .kios-Datei für andere KI
+const kiosBtn = document.getElementById('kios-btn');
+if (kiosBtn) {
+  kiosBtn.onclick = async () => {
+    const ki = prompt('Für welche KI?\n(claude, gpt, gemini, grok, generic)', 'generic');
+    if (!ki) return;
+    toast('📂 Erzeuge KIOS-Datei...', 'info');
+    try {
+      const r = await fetch('/kios/export', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ki_name: ki, include_log: true})
+      });
+      const j = await r.json();
+      if (j.ok) {
+        // Download triggern
+        const a = document.createElement('a');
+        a.href = j.download_url;
+        a.download = j.name;
+        a.click();
+        toast('📂 KIOS-Datei: ' + j.name + ' (' + Math.round(j.size_bytes/1024) + ' KB) — wird gedownloaded', 'ok');
+        append('nova',
+          '📂 **KIOS-Export erstellt** für `' + ki + '`\n\n' +
+          '- Datei: `' + j.name + '` (' + Math.round(j.size_bytes/1024) + ' KB)\n' +
+          '- Pfad: `' + j.path + '`\n' +
+          '- Download startet automatisch\n\n' +
+          '**Wie nutzt du das?**\n' +
+          '1. Öffne ChatGPT/Claude/Gemini in einem neuen Tab\n' +
+          '2. Lade die Datei als Anhang hoch (oder Inhalt einfügen)\n' +
+          '3. Sag der KI: *"Lies das zuerst, dann reden wir."*\n' +
+          '4. Die KI versteht deinen Kontext sofort\n\n' +
+          '**Wichtig**: Die KI kann sich auch Notizen merken — siehe Format-Header in der Datei.',
+          'capability', '✓');
+      } else {
+        toast('❌ ' + (j.error || 'Fehler'), 'err');
+      }
+    } catch(e) { toast('❌ ' + e, 'err'); }
+  };
+}
+
+// Voice-Brief-Button: ruft daily.voice_brief Tool + spielt direkt ab
+const vbBtn = document.getElementById('voice-brief-btn');
+if (vbBtn) {
+  vbBtn.onclick = async () => {
+    toast('🔊 Generiere Tagesbrief...', 'info');
+    try {
+      const r = await fetch('/capabilities/run', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({tool: 'daily.voice_brief', args: {}})
+      });
+      const j = await r.json();
+      if (j.executed && j.result.success) {
+        const text = j.result.output.text;
+        toast('🔊 Brief gesprochen (' + text.length + ' chars)', 'ok');
+        speakOut(text);
+        append('nova', '🌅 **Daily Voice Brief**\n\n' + text, 'capability', '✓');
+      } else {
+        toast('❌ ' + (j.result.error || 'Fehler'), 'err');
+      }
+    } catch (e) {
+      toast('❌ ' + e, 'err');
+    }
+  };
+}
+
+// ── Onboarding ─────────────────────────────────────────────────────────
+function showOnboarding() {
+  if (document.querySelector('.onboarding')) return;
+  const card = document.createElement('div');
+  card.className = 'onboarding';
+  card.innerHTML =
+    '<span class="close-x">×</span>' +
+    '<h3>🎓 Willkommen bei NOVA</h3>' +
+    '<div style="font-size:13px;line-height:1.7;margin-bottom:12px">' +
+    'Ich bin dein lokaler KI-Assistent. Sprich oder tippe in natürlicher Sprache — ich verstehe Deutsch.' +
+    '</div>' +
+    '<div style="font-size:12px;color:#88aaff;margin-bottom:6px;font-weight:600">▶ Probier es einfach:</div>' +
+    '<div class="try-row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">' +
+      '<button class="try-btn" data-try="Wie geht es dir heute?">💬 „Wie geht es dir heute?"</button>' +
+      '<button class="try-btn" data-try="Bewege die Maus nach rechts">🖱️ „Maus nach rechts"</button>' +
+      '<button class="try-btn" data-try="Was kannst du alles?">🛠️ „Was kannst du?"</button>' +
+      '<button class="try-btn" data-try="Mach einen Screenshot">📸 „Screenshot"</button>' +
+      '<button class="try-btn" data-try="Wie viel Speicherplatz hab ich noch?">💾 „Speicherplatz?"</button>' +
+    '</div>' +
+    '<div style="font-size:12px;line-height:1.7;color:#a0b0d0">' +
+    '<strong>🎤 Mikrofon-Knopf</strong> für Sprache · <strong>🔊</strong> NOVA spricht zurück<br>' +
+    '<strong>🤖 Agent-Modus</strong> — NOVA wählt Werkzeuge selbst<br>' +
+    '<strong>⚠️ Approval-Karten</strong> bei riskanten Aktionen — „Ja"/„Nein"/„Immer"<br>' +
+    '<strong>F1</strong> für Handbuch · <strong>F2</strong> Diagnose · <strong>F3</strong> Einstellungen<br>' +
+    '<em>Fortgeschritten:</em> <code>/exec dir</code>, <code>/read DATEI</code>, <code>@brief</code>, <code>@tools</code>' +
+    '</div>';
+  log.insertBefore(card, log.firstChild);
+  card.querySelector('.close-x').onclick = () => {
+    card.remove();
+    localStorage.setItem('nova_onboarded', '1');
+  };
+  // Try-Buttons: füllen Eingabefeld + Fokus (User kann noch ändern)
+  card.querySelectorAll('.try-btn').forEach(btn => {
+    btn.onclick = () => {
+      msg.value = btn.dataset.try;
+      msg.focus();
+      msg.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+  });
+}
+document.getElementById('show-onboarding').onclick = (e) => {
+  e.preventDefault();
+  localStorage.removeItem('nova_onboarded');
+  showOnboarding();
+};
+if (!localStorage.getItem('nova_onboarded')) {
+  setTimeout(showOnboarding, 800);
+}
+
+// ── Block ZZ-UI-2 (28.05.2026): Quick-Buttons "Mehr" Toggle ──
+(function(){
+  const tog = document.getElementById('quick-more-toggle');
+  const more = document.getElementById('quick-more');
+  if (!tog || !more) return;
+  const saved = localStorage.getItem('nova_quick_more_open');
+  if (saved === '1') {
+    more.style.display = 'flex';
+    tog.textContent = '▴ Weniger';
+  }
+  tog.onclick = () => {
+    const isOpen = more.style.display !== 'none';
+    if (isOpen) {
+      more.style.display = 'none';
+      tog.textContent = '▾ Mehr';
+      localStorage.setItem('nova_quick_more_open', '0');
+    } else {
+      more.style.display = 'flex';
+      tog.textContent = '▴ Weniger';
+      localStorage.setItem('nova_quick_more_open', '1');
+    }
+  };
+})();
+
+// ── Keyboard-Shortcuts ─────────────────────────────────────────────────
+document.addEventListener('keydown', (e) => {
+  // Strg+K → Fokus auf Input
+  if (e.ctrlKey && e.key === 'k') {
+    e.preventDefault();
+    msg.focus();
+    msg.select();
+  }
+  // F1 → Hilfe, F2 → Diagnose, F3 → Settings
+  if (e.key === 'F1') { e.preventDefault(); window.open('/hilfe', '_blank'); }
+  if (e.key === 'F2') { e.preventDefault(); window.open('/diagnostics', '_blank'); }
+  if (e.key === 'F3') { e.preventDefault(); window.open('/settings', '_blank'); }
+  // Esc → Mic-Stop
+  if (e.key === 'Escape') {
+    if (listening) { stopListening(); toast('🎤 Mic gestoppt', 'info'); }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+  // Strg+A → Agent-Toggle (nur wenn nicht in Input)
+  if (e.ctrlKey && e.key === 'a' && e.target !== msg) {
+    e.preventDefault();
+    agentBtn.click();
+  }
+  // Strg+S → Speak-Toggle
+  if (e.ctrlKey && e.key === 's' && e.target !== msg) {
+    e.preventDefault();
+    speakBtn.click();
+  }
+  // Strg+T → Theme-Toggle
+  if (e.ctrlKey && e.key === 't') {
+    e.preventDefault();
+    document.getElementById('theme-toggle').click();
+  }
+  // Esc auch Hamburger-Menue schliessen
+  if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+    document.body.classList.remove('menu-open');
+  }
+});
+
+// ── Phase C: Hamburger-Menue (uebersichtlicher Header) ─────────────────
+(function () {
+  const btn = document.getElementById('menu-toggle');
+  const overlay = document.getElementById('nav-overlay');
+  if (btn) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.body.classList.toggle('menu-open');
+    });
+  }
+  if (overlay) {
+    overlay.addEventListener('click', () => {
+      document.body.classList.remove('menu-open');
+    });
+  }
+  // Klick auf Drawer-Link schliesst das Menue (Link oeffnet target=_blank)
+  document.querySelectorAll('.nav-drawer a').forEach(a => {
+    a.addEventListener('click', () => {
+      setTimeout(() => document.body.classList.remove('menu-open'), 50);
+    });
+  });
+})();
+// Im Message-Input: Strg+Enter für Newline statt Senden
+msg.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key === 'Enter') {
+    // PROVIDE newline (default Enter would have been sent)
+    e.stopPropagation();
+  }
+});
+
+// ── Streaming Indicator (während des LLM-Calls) ────────────────────────
+let typingIndicator = null;
+function showTyping() {
+  if (typingIndicator) return;
+  const div = document.createElement('div');
+  div.className = 'turn nova';
+  div.innerHTML = '<div class="avatar">N</div><div class="bubble"><div class="role">NOVA</div><div class="typing"><span class="dots"><span></span><span></span><span></span></span></div></div>';
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  typingIndicator = div;
+}
+function hideTyping() {
+  if (typingIndicator) { typingIndicator.remove(); typingIndicator = null; }
+}
+
+// sendMsg überschreiben um typing zu zeigen
+const origSendMsg = sendMsg;
+sendMsg = async function() {
+  if (sending) return;
+  const text = msg.value.trim();
+  if (!text) return;
+  // Streaming-Modus aktiv? Dann via /chat/stream
+  if (streamingEnabled && !activeUpload && !text.startsWith('/') && !text.startsWith('@')) {
+    return sendMsgStream(text);
+  }
+  sending = true;
+  send.disabled = true;
+  msg.value = '';
+  append('user', text);
+  showTyping();
+  try {
+    const r = await fetch('/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-NOVA-User-Intent': '1'},
+      body: JSON.stringify({message: text, backend: backendSel.value, agent: agentEnabled})
+    });
+    const j = await r.json();
+    hideTyping();
+    if (j.error) {
+      append('nova', '⚠️ ' + j.error, null, '❌');
+      toast(j.error.substring(0, 100), 'err');
+    } else {
+      append('nova', j.response, j.backend, j.marker, j.tool_calls);
+      if (speakEnabled && j.response) speakOut(j.response);
+      if (j.tool_calls && j.tool_calls.length) {
+        const toolNames = j.tool_calls.map(c => c.tool).join(', ');
+        toast('🔧 ' + toolNames, 'info');
+      }
+    }
+    loadStats();
+    loadApprovals();
+  } catch (e) {
+    hideTyping();
+    const errStr = String(e);
+    if (errStr.includes('Failed to fetch') && !window._novaChatRetried) {
+      window._novaChatRetried = true;
+      append('nova', '⏳ NOVA kurz nicht erreichbar — versuche in 3s erneut …', null, '⏳');
+      setTimeout(function() {
+        window._novaChatRetried = false;
+        msg.value = text;
+        sendMsg();
+      }, 3000);
+      return;
+    }
+    append('nova', '⚠️ Netzwerk-Fehler: ' + e + ' — NOVA noch am Booten? http://127.0.0.1:18791/health prüfen.', null, '❌');
+    toast('Netzwerk-Fehler', 'err');
+  } finally {
+    sending = false;
+    send.disabled = false;
+    msg.focus();
+  }
+};
+
+// ── Voice-Conversation-Mode (hands-free, fluide State-Machine) ─────────
+// Stati: idle -> listening -> processing -> speaking -> listening (loop)
+let convMode = localStorage.getItem('nova_conv') === '1';
+let convState = 'idle';
+const convBtn = document.getElementById('conv-toggle');
+const convStateEl = document.getElementById('conv-state');
+
+function updateConvBtn() {
+  if (!convBtn) return;
+  convStateEl.textContent = convMode ? (convState === 'idle' ? 'an' : convState) : 'aus';
+  convBtn.classList.toggle('active', convMode);
+}
+if (convBtn) {
+  updateConvBtn();
+  convBtn.onclick = () => {
+    convMode = !convMode;
+    localStorage.setItem('nova_conv', convMode ? '1' : '0');
+    if (convMode) {
+      // Speak + Stream MUSS an sein fuer Conversation-Mode
+      if (!speakEnabled) speakBtn.click();  // toggle on
+      convState = 'idle';
+      updateConvBtn();
+      toast('💬 Conversation-Mode an — sprich frei, NOVA hört + antwortet automatisch', 'info');
+      setTimeout(startConvListen, 500);
+    } else {
+      stopConvListen();
+      stopTTS();
+      convState = 'idle';
+      updateConvBtn();
+      toast('💬 Conversation-Mode aus', 'info');
+    }
+  };
+}
+
+function startConvListen() {
+  if (!convMode || convState !== 'idle') return;
+  if (!hasBrowserSTT) {
+    toast('🎤 Browser unterstützt keine Spracherkennung', 'err');
+    convMode = false;
+    updateConvBtn();
+    return;
+  }
+  convState = 'listening';
+  updateConvBtn();
+  startListening_browser();  // existing handler, has auto-stop logic
+}
+
+function stopConvListen() {
+  if (speechRec) {
+    try { speechRec.stop(); } catch(e) {}
+    speechRec = null;
+  }
+  listening = false;
+  if (mic) mic.classList.remove('listening');
+}
+
+// Hook in den listening-Loop: wenn ein Final-Result mit > 2 chars kommt,
+// und convMode an ist → automatisch sendMsg() via Stream + dann wieder hoeren
+const origStartListening_browser = startListening_browser;
+// Custom Conv-Aware Listener (wraps existing logic with extra state-machine)
+function convListen() {
+  if (convState !== 'listening') return;
+  // Use existing browser-stt
+  startListening_browser();
+}
+
+// Patch finalizeInput: wenn convMode + Text → automatisch senden + zu speaking
+const _origFinalize = finalizeInput;
+finalizeInput = function(committed) {
+  _origFinalize(committed);
+  if (convMode && committed && committed.trim().length > 2 && convState === 'listening') {
+    convState = 'processing';
+    updateConvBtn();
+    msg.value = committed;
+    sendMsg();  // wird via Stream gehen → speaking → fertig
+  }
+};
+
+// Hook in TTS-Queue: nach dem letzten Sprechen → zurück zu listening
+const _origTtsProcess = ttsProcess;
+ttsProcess = async function() {
+  if (ttsPlaying) return;
+  ttsPlaying = true;
+  while (ttsQueue.length > 0) {
+    if (convMode) {
+      convState = 'speaking';
+      updateConvBtn();
+    }
+    const item = ttsQueue.shift();
+    let engine = ttsEngine;
+    if (engine === 'auto') {
+      engine = ('speechSynthesis' in window && getBrowserVoices().length > 0) ? 'browser' : 'server';
+    }
+    if (engine === 'browser') await playBrowserTTS(item.text);
+    else await playServerTTS(item.text);
+  }
+  ttsPlaying = false;
+  if (convMode) {
+    convState = 'idle';
+    updateConvBtn();
+    // Kurze Pause, dann wieder zuhören
+    setTimeout(startConvListen, 600);
+  }
+};
+
+// Hook in sendMsgStream done-event: nach Antwort wenn nichts gesprochen wurde,
+// trotzdem zurueck zu listening
+function convMaybeRestartListen() {
+  if (!convMode) return;
+  if (ttsQueue.length === 0 && !ttsPlaying) {
+    convState = 'idle';
+    updateConvBtn();
+    setTimeout(startConvListen, 800);
+  }
+}
+
+// ── Proactive-Banner — zeigt NOVA's Vorschläge ─────────────────────────
+let proactiveDismissedUntil = parseInt(localStorage.getItem('nova_proactive_dismiss_until') || '0');
+async function checkProactive() {
+  if (Date.now() < proactiveDismissedUntil) return;
+  try {
+    const r = await fetch('/proactive?limit=3');
+    const j = await r.json();
+    const sugs = (j.suggestions || []).filter(s => !s.seen);
+    const banner = document.getElementById('proactive-banner');
+    const hdrBtn = document.getElementById('hdr-proactive');
+    if (sugs.length === 0) {
+      banner.style.display = 'none';
+      if (hdrBtn) hdrBtn.textContent = '🎯 Vorschläge';
+      return;
+    }
+    // Show top suggestion in banner
+    const top = sugs[0];
+    document.getElementById('pb-text').innerHTML =
+      '<b>' + top.title + '</b> — ' + top.body.slice(0, 150) +
+      (top.body.length > 150 ? '…' : '');
+    banner.style.display = 'block';
+    if (hdrBtn) hdrBtn.textContent = '🎯 Vorschläge (' + sugs.length + ')';
+    // Mark as seen so it doesn't re-show
+    fetch('/proactive/' + top.id + '/seen', {method:'POST'}).catch(()=>{});
+  } catch (e) { /* silent */ }
+}
+function dismissProactiveBanner() {
+  proactiveDismissedUntil = Date.now() + 30 * 60 * 1000;  // 30 min Pause
+  localStorage.setItem('nova_proactive_dismiss_until', String(proactiveDismissedUntil));
+  document.getElementById('proactive-banner').style.display = 'none';
+}
+setTimeout(checkProactive, 4000);
+setInterval(checkProactive, 60000);  // jede Minute
+
+// ── Streaming-Chat via SSE ─────────────────────────────────────────────
+let streamingEnabled = localStorage.getItem('nova_stream') === '1';  // default AUS = schneller bei kurzen Fragen
+const streamBtn = document.getElementById('stream-toggle');
+const streamState = document.getElementById('stream-state');
+function updateStreamBtn() {
+  streamState.textContent = streamingEnabled ? 'an' : 'aus';
+  streamBtn.classList.toggle('active', streamingEnabled);
+}
+if (streamBtn) {
+  updateStreamBtn();
+  streamBtn.onclick = () => {
+    streamingEnabled = !streamingEnabled;
+    localStorage.setItem('nova_stream', streamingEnabled ? '1' : '0');
+    updateStreamBtn();
+    toast('⚡ Streaming ' + (streamingEnabled ? 'an' : 'aus'), 'info');
+  };
+}
+async function sendMsgStream(text) {
+  sending = true;
+  send.disabled = true;
+  msg.value = '';
+  append('user', text);
+  // Create empty nova bubble that we will fill
+  const bubble = document.createElement('div');
+  bubble.className = 'turn nova streaming';
+  bubble.innerHTML = '<div class="avatar">N</div><div class="bubble"><div class="role">NOVA <span style="opacity:0.5;font-size:10px">streaming…</span></div><div class="content"></div></div>';
+  log.appendChild(bubble);
+  const contentEl = bubble.querySelector('.content');
+  log.scrollTop = log.scrollHeight;
+  let fullText = '';
+  let lastSpokenLen = 0;
+  let aborted = false;
+  const controller = new AbortController();
+  // Abort button
+  const cancelBtn = document.createElement('button');
+  cancelBtn.textContent = '✕ stop';
+  cancelBtn.style.cssText = 'margin-left:8px;background:rgba(255,96,128,0.15);color:#ff6080;border:1px solid rgba(255,96,128,0.3);border-radius:4px;font-size:10px;padding:2px 8px;cursor:pointer';
+  cancelBtn.onclick = () => { aborted = true; controller.abort(); };
+  bubble.querySelector('.role').appendChild(cancelBtn);
+  try {
+    const r = await fetch('/chat/stream', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-NOVA-User-Intent': '1'},
+      body: JSON.stringify({message: text, backend: backendSel.value, agent: agentEnabled}),
+      signal: controller.signal,
+    });
+    if (!r.ok) {
+      contentEl.textContent = '⚠️ HTTP ' + r.status;
+      return;
+    }
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, {stream: true});
+      // Parse complete events (separated by \n\n)
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop();  // keep incomplete last part
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const evt = JSON.parse(line.substring(6));
+          if (evt.type === 'ready') {
+            cancelBtn.textContent = '✕ ' + (evt.model || evt.backend || 'stop');
+          } else if (evt.type === 'chunk') {
+            fullText += evt.content;
+            contentEl.textContent = fullText;
+            log.scrollTop = log.scrollHeight;
+          } else if (evt.type === 'sentence') {
+            // Spreche neuen Satz wenn auto-speak an
+            if (speakEnabled && evt.content) {
+              const newPart = evt.content.substring(lastSpokenLen);
+              if (newPart.trim()) speakOut(newPart);
+              lastSpokenLen = evt.content.length;
+            }
+          } else if (evt.type === 'done') {
+            cancelBtn.remove();
+            bubble.querySelector('.role').innerHTML = 'NOVA <span style="opacity:0.5;font-size:10px">' + (evt.backend||'?') + (evt.model?' · '+evt.model:'') + '</span>';
+            // Speech bereits sentence-wise getriggert — falls speakEnabled aber kein sentence-event kam:
+            if (speakEnabled && lastSpokenLen === 0 && fullText.trim()) {
+              speakOut(fullText);
+            }
+            // Conversation-Mode: nach done event → ggf. neu zuhören
+            if (typeof convMaybeRestartListen === 'function') convMaybeRestartListen();
+          } else if (evt.type === 'error') {
+            contentEl.innerHTML += '<br><span style="color:#ff6080">⚠️ '+evt.error+'</span>';
+            if (evt.partial) fullText = evt.partial;
+          } else if (evt.type === 'correction') {
+            // Block ZZ-Bruder-Nacht: Server hat Halluzination/Sycophancy
+            // erkannt und korrigiert. Original-Stream durch Korrektur
+            // ersetzen, damit User nicht die LLM-Lüge stehen lässt.
+            fullText = evt.content;
+            contentEl.innerHTML = '<div style="border-left:3px solid #ffaa44;padding-left:8px;margin:4px 0;background:rgba(255,170,68,0.08);border-radius:4px"><div style="font-size:10px;color:#ffaa44;margin-bottom:4px">⚠️ Cloud-Backend-Floskel erkannt — korrigiert</div>'
+              + evt.content.replace(/\n/g,'<br>') + '</div>';
+          } else if (evt.type === 'warn') {
+            contentEl.innerHTML += '<br><span style="opacity:0.6;font-size:10px;color:#ffaa44">ℹ '+(evt.warn||'')+'</span>';
+          } else if (evt.type === 'tool_result') {
+            // FIX 2026-05-31 (Block ZZ-StreamParse): LLM hat im Stream
+            // einen TOOL:-Call ausgespielt, post-stream-Parser hat ihn
+            // erkannt + ueber Gate ausgefuehrt. Resultat hier anhaengen.
+            const _tn = evt.tool || '?';
+            const _tc = evt.content || '';
+            const _esc = (s)=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+            contentEl.innerHTML += '<div style="border-left:3px solid #44cc88;padding-left:8px;margin:6px 0;background:rgba(68,204,136,0.08);border-radius:4px"><div style="font-size:10px;color:#44cc88;margin-bottom:4px">🔧 Tool ausgefuehrt: '+_esc(_tn)+'</div><div style="white-space:pre-wrap">'+_esc(_tc)+'</div></div>';
+            fullText = fullText + '\n\n[Tool '+_tn+']: '+_tc;
+          } else if (evt.type === 'tool_error') {
+            contentEl.innerHTML += '<br><span style="color:#ff6080">⚠️ Tool-Fehler: '+(evt.tool||'?')+' — '+(evt.error||'')+'</span>';
+          }
+        } catch (e) { /* skip bad event */ }
+      }
+    }
+  } catch (e) {
+    if (aborted) {
+      contentEl.innerHTML += '<br><span style="opacity:0.6;font-size:11px">— abgebrochen —</span>';
+    } else {
+      // Stream abgebrochen (Netzwerk/Timeout) → Fallback auf normales /chat
+      try {
+        const r2 = await fetch('/chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-NOVA-User-Intent': '1'},
+          body: JSON.stringify({message: text, backend: backendSel.value, agent: agentEnabled})
+        });
+        const j2 = await r2.json();
+        if (j2.response) {
+          fullText = j2.response;
+          contentEl.textContent = fullText;
+          bubble.querySelector('.role').innerHTML = 'NOVA <span style="opacity:0.5;font-size:10px">' + (j2.backend||'?') + '</span>';
+        } else {
+          contentEl.textContent = '⚠️ ' + e;
+        }
+      } catch (e2) {
+        contentEl.textContent = '⚠️ ' + e;
+      }
+    }
+  } finally {
+    bubble.classList.remove('streaming');
+    cancelBtn.remove();
+    sending = false;
+    send.disabled = false;
+    msg.focus();
+    loadStats();
+  }
+}
+
+// ── Pinned-Section laden ───────────────────────────────────────────────
+async function loadPinned() {
+  try {
+    const r = await fetch('/capabilities/run', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({tool: 'turn.pinned', args: {limit: 5}})
+    });
+    const j = await r.json();
+    const pins = (j.result && j.result.output) || [];
+    document.querySelectorAll('.pin-section').forEach(el => el.remove());
+    if (!pins.length) return;
+    const sec = document.createElement('div');
+    sec.className = 'pin-section';
+    sec.innerHTML = '<h4>📌 Angepinnt</h4>' +
+      pins.map(p => '<div class="pin-item">#' + p.turn_id + ' (' + p.role + '): ' +
+        escapeHtml((p.content || '').substring(0, 140)) + '</div>').join('');
+    log.insertBefore(sec, log.firstChild);
+  } catch (e) {}
+}
+
+// ── Unified Poll — 1 Request statt 3 separater Polls (3x weniger HTTP) ────
+let lastPollData = null;
+let lastEvolutionBriefId = null;
+async function unifiedPoll() {
+  try {
+    const r = await fetch('/poll');
+    const j = await r.json();
+    lastPollData = j;
+    // Evolution-Brief — render falls neu (pending) und noch nicht gezeigt
+    if (j.evolution_brief && j.evolution_brief.id !== lastEvolutionBriefId) {
+      lastEvolutionBriefId = j.evolution_brief.id;
+      // Remove old brief card if any
+      document.querySelectorAll('.evo-brief[data-bid]').forEach(el => el.remove());
+      const eb = j.evolution_brief;
+      const card = document.createElement('div');
+      card.className = 'evo-brief';
+      card.setAttribute('data-bid', eb.id);
+      card.innerHTML =
+        '<div class="role">🌱 NOVA — Morgen-Brief #' + eb.id + '</div>' +
+        '<div class="content">' + renderMarkdown(eb.text) + '</div>' +
+        '<div class="evo-brief-btns">' +
+        '<button class="accept">✓ Akzeptieren (' + eb.suggestions_count + ' Action' + (eb.suggestions_count>1?'s':'') + ')</button>' +
+        '<button class="decline">✗ Ablehnen</button>' +
+        '</div>';
+      card.querySelector('.accept').onclick = async () => {
+        card.querySelectorAll('button').forEach(b => b.disabled = true);
+        const rr = await fetch('/capabilities/run', {method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({tool:'evolution.accept', args:{brief_id: eb.id}})});
+        const rj = await rr.json();
+        card.remove();
+        if (rj.executed) append('nova', '🌱 ' + (rj.result.summary || 'Akzeptiert'), 'evolution', '✓');
+      };
+      card.querySelector('.decline').onclick = async () => {
+        card.querySelectorAll('button').forEach(b => b.disabled = true);
+        await fetch('/capabilities/run', {method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({tool:'evolution.decline', args:{brief_id: eb.id}})});
+        card.remove();
+        append('nova', '🌱 Brief #' + eb.id + ' abgelehnt', 'evolution');
+      };
+      log.insertBefore(card, log.firstChild);
+    }
+    // Stats
+    if (j.stats) {
+      stats.textContent = j.stats.turns + ' turns · ' + j.stats.facts + ' facts · ' + j.stats.reflections + ' reflections';
+    }
+    // Net-Status
+    const el = document.getElementById('net-status');
+    const lab = document.getElementById('net-label');
+    if (j.online) {
+      el.className = 'net-status online';
+      lab.textContent = 'online';
+    } else {
+      el.className = 'net-status offline';
+      lab.textContent = j.ollama ? 'offline · Ollama OK' : 'offline · Ollama fehlt';
+    }
+    // Approvals — sticky Dock (immer unten sichtbar)
+    renderApprovalsDock(j.pending || []);
+    // Panik-Indikator (falls aktiv)
+    if (j.panic_active && !document.querySelector('.panic-banner')) {
+      const banner = document.createElement('div');
+      banner.className = 'panic-banner';
+      banner.innerHTML = '🚨 <strong>Panik-Modus aktiv</strong> — Tools gesperrt. <button onclick="panicOff()" style="margin-left:8px">Deaktivieren</button>';
+      document.body.insertBefore(banner, document.body.firstChild);
+    } else if (!j.panic_active) {
+      const b = document.querySelector('.panic-banner');
+      if (b) b.remove();
+    }
+  } catch (e) { /* offline */ }
+}
+
+function _wireApprovalCard(card, p) {
+  card.querySelectorAll('button').forEach(btn => {
+    btn.onclick = async () => {
+      const dec = btn.getAttribute('data-d');
+      const tr = btn.getAttribute('data-t') || null;
+      card.querySelectorAll('button').forEach(b => b.disabled = true);
+      try {
+        const rr = await fetch('/capabilities/decide', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-NOVA-User-Intent': '1'},
+          body: JSON.stringify({approval_id: p.id, decision: dec, trust: tr})
+        });
+        const rj = await rr.json();
+        card.remove();
+        renderedApprovalIds.delete(p.id);
+        unifiedPoll();
+        if (rj.executed && rj.result) {
+          const text = (rj.result.success ? '✅ ' : '❌ ') + p.tool + ' — ' +
+                       (rj.result.summary || rj.result.error || 'fertig');
+          append('nova', text, 'capability');
+        } else if (dec === 'denied') {
+          append('nova', '🚫 Approval #' + p.id + ' abgelehnt' + (tr === 'never' ? ' (blacklisted)' : '') + '.', 'capability');
+        }
+      } catch (e) {
+        append('nova', '⚠️ Fehler: ' + e, 'capability');
+        card.querySelectorAll('button').forEach(b => b.disabled = false);
+      }
+    };
+  });
+}
+
+function _buildApprovalCard(p) {
+  let args = {};
+  try { args = JSON.parse(p.args_json || '{}'); } catch (e) {}
+  const argsStr = Object.entries(args).map(([k,v]) => k + '=' + JSON.stringify(v)).join(' ');
+  const card = document.createElement('div');
+  card.className = 'approval';
+  card.setAttribute('data-id', p.id);
+  card.innerHTML =
+    '<div class="role">🔐 #' + p.id + ' · <span class="risk-' + p.risk + '">' + p.risk + '</span></div>' +
+    '<div class="content"><span class="tool">' + escapeHtml(p.tool) + '</span>' +
+    (argsStr ? ' · <code>' + escapeHtml(argsStr.slice(0,120)) + '</code>' : '') +
+    (p.request_text ? '<br>' + escapeHtml(p.request_text.slice(0,300)) : '') + '</div>' +
+    '<div class="approval-btns">' +
+    '<button class="approve" data-d="approved">✓ Ja</button>' +
+    '<button class="always" data-d="approved" data-t="always">⚡ Immer</button>' +
+    '<button class="deny" data-d="denied">✗ Nein</button>' +
+    '<button class="never" data-d="denied" data-t="never">🚫 Nie</button>' +
+    '</div>';
+  _wireApprovalCard(card, p);
+  return card;
+}
+
+function renderApprovalsDock(pending) {
+  const sticky = document.getElementById('approval-sticky');
+  const dock = document.getElementById('approval-dock');
+  const list = document.getElementById('approval-dock-list');
+  const cnt = document.getElementById('approval-dock-count');
+  if (!list) return;
+  list.innerHTML = '';
+  renderedApprovalIds = new Set();
+  (pending || []).forEach(p => {
+    renderedApprovalIds.add(p.id);
+    list.appendChild(_buildApprovalCard(p));
+  });
+  const n = (pending || []).length;
+  if (sticky) {
+    if (n) sticky.classList.add('has-items');
+    else sticky.classList.remove('has-items');
+  }
+  if (dock) {
+    if (n) dock.classList.add('has-items');
+    else dock.classList.remove('has-items');
+  }
+  if (cnt) cnt.textContent = n ? (n + ' offen') : '';
+}
+
+function renderApprovalCard(p) {
+  loadApprovals();
+}
+
+async function panicOff() {
+  await fetch('/panic', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'off'})});
+  toast('✓ Panik AUS', 'ok');
+  unifiedPoll();
+}
+
+loadEnv();
+const _urlParams = new URLSearchParams(location.search);
+const _prefillMsg = _urlParams.get('msg');
+function _bootChat() {
+  return loadRecent().then(loadGreeting).then(loadPinned).then(unifiedPoll);
+}
+if (_prefillMsg) {
+  _bootChat().then(() => {
+    msg.value = _prefillMsg;
+    history.replaceState(null, '', '/chat');
+    setTimeout(() => sendMsg(), 350);
+  });
+} else {
+  _bootChat();
+}
+// 1 Connection alle 4s statt 3 separate polls — drastisch weniger HTTP-Overhead
+setInterval(unifiedPoll, 4000);
+</script>
+</body>
+</html>

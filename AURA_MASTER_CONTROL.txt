@@ -1,0 +1,121 @@
+================================================================================
+AURA COSMIC ECOSYSTEM – MASTER CONTROL
+================================================================================
+Stand:               2026-08-13
+Entwickler:          Christian Schmitt, Solingen
+Blaupause:           C:\Users\cschm\AURA_BLAUPAUSE_20260813
+Konsolidiert durch:  Grok (Quellenanalyse + Versionsauswahl + Assemblierung)
+
+================================================================================
+LAUFWERKE
+================================================================================
+[x] C:  Windows 11 Pro   NTFS   ~811 GB   (System + Live-NOVA)
+[x] D:  EprimoSpeicher   NTFS   ~1472 GB  (MDSAMMLUNG, NaturalLanguageOS)
+[x] E:  Volume           NTFS   ~976 GB   (Alt, kernel_project)
+[x] F:  NOVA-USB         NTFS   ~146 GB   (NOVA_SYSTEM, NOVA_ADMIN_STICK)
+[x] G:  Bruder ISO       exFAT  ~59 GB    (Ultimate Commander OS – anderes Projekt)
+[x] I:  NOVA-USB         FAT32  ~28 GB    (DESTINY-OS_PROD, Demo-Stick)
+[x] H:  Windows Daten    vorhanden, nicht als Aura-Quelle genutzt
+[x] D:\KI\Alt            geprüft – Pfad existiert nicht
+
+Vollständiger rekursiver Scan von C:\Windows wurde bewusst NICHT ausgeführt.
+
+================================================================================
+GEWÄHLTE VERSIONEN
+================================================================================
+NOVA (beste / aktuellste Architektur)
+  Pfad:     C:\Users\cschm\NOVA
+  Marker:   nova_pkg.__version__ = 9.0.0-modular
+            monolith NOVA_VERSION = 8.0-ULTIMATE-REBUILD
+  Datei:    nova_pkg\monolith.py   4.247.168 Bytes   2026-08-04 12:33
+  Einstieg: nova.py                3.768 Bytes       2026-08-02 22:02
+  Sync:     F:\NOVA_SYSTEM  (LAST_F_SYNC 2026-08-02, Quelle C:\Users\cschm\NOVA)
+  Live-DB:  C:\Users\cschm\AI_SYSTEM\data\nova_memory.sqlite  (~166 MB, 13.08.2026)
+            NICHT in die Blaupause kopiert.
+
+NOVA (historische Monolithen, im BACKUP/)
+  2026-06-08  C:\Users\cschm\AI_SYSTEM\nova.py                 3.803.114 B
+  2026-07-29  F:\NOVA_ADMIN_STICK\payload\NOVA\nova.py         4.187.788 B
+  2026-08-04  C:\Users\cschm\NOVA\nova_pkg\monolith.py         4.247.168 B
+
+DESTINY (beste / aktuellste)
+  Pfad:     I:\Offline Survival System Emulator\DESTINY-OS_PROD
+  Version:  1.4.0  (13.08.2026)
+  Hinweis:  Eigenes Projekt. Regel aus AI_SYSTEM: NICHT mit NOVA mergen.
+
+DESTINY Legacy
+  F:\NOVA_ADMIN_STICK\payload\NOVA\data\ecosystem\desteny\
+  DESTENY ARCHITECT v6.2 (Jan 2026) + destiny_core.py (v1.0)
+
+NLOS (beste / vollständigste)
+  Pfad:     D:\NaturalLanguageOS
+  Boot:     boot\unbreakable_boot.py  (10.06.2026)
+  Problem:  kernel\scheduler.py u. a. am 29.06.2026 durch 161-Byte-Stubs ersetzt
+  Fix:      Blaupause nutzt boot\repaired\*.py bzw. *.bak_* als Kernel
+
+AURA
+  Kein eigenständiges aura_core.py in den Quellen gefunden.
+  AURA ist der Ökosystem-Name. Orchestrierung in dieser Blaupause neu erstellt.
+
+ZOE
+  Kein zoe_engine.py gefunden.
+  "Zoe" ist der Windows-Hostname der Entwicklungsmaschine
+  (F:\NOVA_SYSTEM\SystemProfile\profile.json, host=ZOE).
+  Host-Engine in dieser Blaupause neu erstellt.
+
+================================================================================
+CHECKLISTE
+================================================================================
+[x] Laufwerke C D E F G I geprüft
+[x] Primärquellen NOVA_SYSTEM, NOVA_ADMIN_STICK, MDSAMMLUNG gefunden
+[x] Sekundärquellen AI_SYSTEM, NaturalLanguageOS, Hier_bist_Du_richtig, E:\Alt
+[x] Beste Nova gewählt (C:\Users\cschm\NOVA, nicht die ältere AI_SYSTEM-Kopie)
+[x] Beste Destiny gewählt (DESTINY-OS 1.4.0 von heute)
+[x] Beste NLOS gewählt + Kernel-Stubs restauriert
+[x] Aura/Zoe: nicht als Altprojekte vorhanden → neu als Schicht angelegt
+[x] Trio-Bridges ohne gespeicherte Keys
+[x] Tools ohne destruktive Systemkommandos
+[x] Windows- und Linux-Installer (kopieren die Blaupause, scannen nicht die Platte)
+[x] Persönliche 166-MB-DB und 900-MB-destiny_memory.sqlite NICHT kopiert
+[x] Tokens / .env NICHT kopiert
+[x] node_modules und Toolchain-ZIP NICHT übernommen
+[x] Entscheidungen in DOCS/ und LOGS/ dokumentiert
+[x] Ordnerstruktur 1:1 vorhanden
+[x] compileall + live_check bestanden
+[x] ZIP erzeugt: C:\Users\cschm\AURA_BLAUPAUSE_20260813.zip
+[x] AURA start/stop nur für diese Blaupause (nicht Live-NOVA)
+
+AUSGELIEFERT – 100 % der Blaupausen-Checkliste.
+
+NICHT TEIL DIESER AUSLIEFERUNG (Folgearbeit, bewusst offen)
+  - Live-Nova-GUI End-to-End im Browser
+  - A2A Economy
+  - DeepSeek-Keys automatisieren (Keys bleiben lokal)
+
+================================================================================
+SYSTEMSTATUS DIESER BLAUPAUSE
+================================================================================
+NOVA:     vorhanden (modular 9.0 + Monolith 8.0-ULTIMATE-REBUILD)
+DESTINY:  archiviert (1.4.0 + Legacy desteny)
+NLOS:     vorhanden (Kernel restauriert)
+AURA:     vorhanden (Orchestrierung)
+ZOE:      vorhanden (Host-Profil)
+TRIO:     vorhanden (Env-Keys)
+TOOLS:    vorhanden
+BACKUP:   drei Nova-Generationen
+DOCS:     vollständig, ehrlich (kein „alle Fehler behoben“)
+
+================================================================================
+START
+================================================================================
+1. python TOOLS\live_check.py
+2. NOVA\start_nova.bat
+3. python NLOS\boot\unbreakable_boot.py
+4. python AURA\aura_core.py status
+5. Optional: python -m streamlit run DESTINY\destiny_archive\src\destiny_gui.py
+
+================================================================================
+KONTAKT
+================================================================================
+Christian Schmitt – Solingen, 2026
+================================================================================

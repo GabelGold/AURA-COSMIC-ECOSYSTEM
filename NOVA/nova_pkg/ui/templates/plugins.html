@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Plugins</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--ok:#44dd88
+/* === NOVA OS UI CONSISTENCY LAYER (keeps exactly your liked glass/neon dark style everywhere) === */
+:root{--glass-bg:rgba(15,18,38,.72);--glass-border:rgba(224,230,248,.18);--radius:14px;--shadow:0 10px 40px rgba(0,0,0,.45);--trans:all .15s cubic-bezier(.4,0,.2,1)}
+.window,.modal,.dialog,.panel,.card,.fut-card,[class*=window],[class*=modal],[class*=dialog],[class*=card],[class*=panel]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(22px)saturate(1.1);color:var(--fg);transition:var(--trans);font-family:inherit}
+.menu,.context-menu,.nav,.bar,[class*=menu],[class*=nav]{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:calc(var(--radius)-4px);box-shadow:var(--shadow);backdrop-filter:blur(18px);color:var(--fg)}
+.btn,button,[class*=btn]{background:rgba(136,170,255,.12);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px;transition:var(--trans)}
+.btn:hover,button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.hdr,.header,[class*=hdr]{border-bottom:1px solid var(--glass-border);font-weight:600;color:var(--fg)}
+input,select,textarea,.input{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--fg);border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.accent,[class*=accent]{color:var(--accent)!important}.ok,[class*=ok]{color:var(--ok)!important}.warn,[class*=warn]{color:var(--warn)!important}.err,[class*=err]{color:var(--err)!important}
+;--warn:#ffaa44;--err:#ff6080;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1200px;margin:0 auto}
+h1{margin:0 0 8px;font-size:24px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.nav{display:flex;gap:8px}
+.nav a,.nav button{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2);cursor:pointer}
+.nav a:hover,.nav button:hover{background:rgba(136,170,255,0.2)}
+.warning-banner{background:rgba(255,170,68,0.1);border:1px solid rgba(255,170,68,0.4);color:#ffaa44;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:13px;line-height:1.6}
+.layout{display:grid;grid-template-columns:1fr 1.5fr;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px}
+.plugin-item{padding:10px;border-radius:8px;background:rgba(136,170,255,0.04);margin-bottom:8px;cursor:pointer;border-left:3px solid transparent}
+.plugin-item:hover{border-left-color:var(--accent);background:rgba(136,170,255,0.08)}
+.plugin-item.active{border-left-color:var(--accent);background:rgba(136,170,255,0.12)}
+.plugin-name{font-weight:600;color:var(--fg);font-size:14px}
+.plugin-desc{font-size:11px;color:var(--muted);margin-top:4px}
+.risk-low{color:var(--ok)} .risk-medium{color:var(--warn)} .risk-high,.risk-critical{color:var(--err)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:8px 12px;background:rgba(136,170,255,0.05);color:var(--fg);border:1px solid rgba(136,170,255,0.2);border-radius:6px;font-size:13px;font-family:inherit}
+.field textarea{font-family:Consolas,'Courier New',monospace;font-size:12px;min-height:240px;resize:vertical;line-height:1.5}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:8px 16px;background:rgba(136,170,255,0.15);color:var(--accent);border:1px solid rgba(136,170,255,0.3);border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
+.btn:hover{background:rgba(136,170,255,0.25)}
+.btn.ok{background:rgba(68,221,136,0.15);color:var(--ok);border-color:rgba(68,221,136,0.3)}
+.btn.danger{background:rgba(255,96,128,0.15);color:var(--err);border-color:rgba(255,96,128,0.3)}
+.result{margin-top:12px;padding:10px;background:rgba(0,0,0,0.3);border-radius:6px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+code{background:rgba(136,170,255,0.1);padding:1px 6px;border-radius:3px;font-size:11px}
+</style></head><body>
+<div class="hdr">
+  <div><h1>🔌 NOVA Erweiterungen</h1><p style="color:var(--muted);font-size:12px;margin:0">Eigene kleine Helfer, die NOVA neue Fähigkeiten geben — ohne Programmierkenntnisse nötig zum Ausführen</p></div>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/search">🔍 Suche</a>
+    <a href="/uploads/page">📎 Dateien</a>
+  </div>
+</div>
+
+<div class="warning-banner">
+  <b>🔒 Sicher für normale Nutzer:</b> Erweiterungen laufen in einem abgeschotteten Bereich — sie können <b>nicht</b> heimlich Dateien öffnen, ins Internet gehen oder Programme starten. Sie dürfen nur rechnen, Texte verarbeiten und in NOVAs <b>gelesenes</b> Gedächtnis schauen (was du schon mit NOVA besprochen hast).<br><br>
+  <b>⚠️ Bei wichtigen Aktionen fragt NOVA dich:</b> Erweiterungen mit mittlerem oder hohem Risiko brauchen deine Freigabe — genau wie andere NOVA-Aktionen auch. Du behältst die Kontrolle.
+</div>
+
+<div class="layout">
+  <!-- Plugin-Liste -->
+  <div class="card">
+    <h2>📋 Plugins</h2>
+    <div id="plugins-list"><div class="empty">Lade…</div></div>
+    <button class="btn ok" style="margin-top:12px;width:100%" onclick="newPlugin()">➕ Neues Plugin</button>
+  </div>
+
+  <!-- Editor -->
+  <div class="card">
+    <h2 id="editor-title">📝 Editor</h2>
+    <div class="field">
+      <label>Name (klein, [a-z0-9_])</label>
+      <input id="p-name" placeholder="z.B. zaehl_woerter">
+    </div>
+    <div class="field">
+      <label>Beschreibung</label>
+      <input id="p-desc" placeholder="Was tut das Plugin?">
+    </div>
+    <div class="field">
+      <label>Sicherheitsstufe — wann NOVA dich fragen muss</label>
+      <select id="p-risk">
+        <option value="low">Niedrig — NOVA darf direkt ausführen</option>
+        <option value="medium" selected>Mittel — NOVA fragt jedes Mal (empfohlen)</option>
+        <option value="high">Hoch — NOVA fragt strenger nach</option>
+        <option value="critical">Sehr hoch — immer Freigabe nötig</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Python-Code (muss <code>def run(args):</code> definieren)</label>
+      <textarea id="p-code"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn ok" onclick="savePlugin()">💾 Speichern</button>
+      <button class="btn" onclick="runCurrentPlugin()">▶️ Ausführen</button>
+      <button class="btn danger" onclick="deletePlugin()">🗑 Löschen</button>
+      <button class="btn" onclick="loadExample()">📚 Beispiel laden</button>
+    </div>
+    <div id="result" class="result" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+let currentName = null;
+let plugins = [];
+
+async function load() {
+  const r = await fetch('/plugins', {headers:{Accept:'application/json'}});
+  const j = await r.json();
+  plugins = j.plugins || [];
+  const list = document.getElementById('plugins-list');
+  if (plugins.length === 0) {
+    list.innerHTML = '<div class="empty">Noch keine Plugins. Klick „Beispiel laden" und „Speichern" zum Starten.</div>';
+    return;
+  }
+  list.innerHTML = plugins.map(p =>
+    '<div class="plugin-item' + (p.name===currentName?' active':'') + '" onclick="select(\''+p.name+'\')">'+
+    '<div class="plugin-name">' + p.name + ' <span class="risk-'+(p.risk||'medium')+'" style="font-size:10px">●'+(p.risk||'medium')+'</span></div>'+
+    '<div class="plugin-desc">' + (p.description||'(keine Beschreibung)') + '</div>'+
+    '<div class="plugin-desc">aufgerufen ' + (p.call_count||0) + 'x</div></div>'
+  ).join('');
+}
+
+async function select(name) {
+  currentName = name;
+  // Fetch full code
+  const r = await fetch('/plugins', {headers:{Accept:'application/json'}});
+  const j = await r.json();
+  const p = (j.plugins || []).find(x => x.name === name);
+  if (!p) return;
+  // Code holen via direct GET (DB-Helper braucht eigenen Endpoint — oder wir lesen aus list)
+  const r2 = await fetch('/capabilities/run', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:'plugin.code',args:{name}})});
+  // Falls plugin.code tool nicht existiert, list zurueck
+  document.getElementById('p-name').value = name;
+  document.getElementById('p-desc').value = p.description || '';
+  document.getElementById('p-risk').value = p.risk || 'medium';
+  // Code aus list: nicht direkt verfuegbar, holen via eigenes Endpoint
+  fetch('/plugins/code/' + name).then(r=>r.json()).then(j2 => {
+    if (j2.code) document.getElementById('p-code').value = j2.code;
+  }).catch(()=>{});
+  document.getElementById('editor-title').textContent = '📝 ' + name;
+  await load();
+}
+
+function newPlugin() {
+  currentName = null;
+  document.getElementById('p-name').value = '';
+  document.getElementById('p-desc').value = '';
+  document.getElementById('p-risk').value = 'medium';
+  document.getElementById('p-code').value = '';
+  document.getElementById('editor-title').textContent = '📝 Neues Plugin';
+  document.getElementById('result').style.display = 'none';
+}
+
+function loadExample() {
+  document.getElementById('p-name').value = 'zaehl_woerter';
+  document.getElementById('p-desc').value = 'Zaehlt Woerter und Zeichen in einem Text';
+  document.getElementById('p-risk').value = 'low';
+  document.getElementById('p-code').value =
+    'def run(args):\n' +
+    '    text = args.get("text", "")\n' +
+    '    words = text.split()\n' +
+    '    chars = len(text)\n' +
+    '    return {\n' +
+    '        "word_count": len(words),\n' +
+    '        "char_count": chars,\n' +
+    '        "char_no_spaces": chars - text.count(" "),\n' +
+    '        "longest_word": max(words, key=len) if words else None,\n' +
+    '    }\n';
+}
+
+async function savePlugin() {
+  const name = document.getElementById('p-name').value.trim();
+  const desc = document.getElementById('p-desc').value.trim();
+  const risk = document.getElementById('p-risk').value;
+  const code = document.getElementById('p-code').value;
+  const r = await fetch('/plugins/save', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, description: desc, risk, code})
+  });
+  const j = await r.json();
+  if (j.error) { alert('❌ ' + j.error); return; }
+  currentName = j.name;
+  await load();
+  alert('✅ Plugin "' + j.name + '" gespeichert');
+}
+
+async function runCurrentPlugin() {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { alert('Erst speichern'); return; }
+  const argsStr = prompt('Args als JSON (z.B. {"text":"hallo welt"}):', '{}');
+  if (argsStr === null) return;
+  let args = {};
+  try { args = JSON.parse(argsStr); }
+  catch(e) { alert('Ungueltige JSON: ' + e); return; }
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').textContent = '⏳ läuft…';
+  const r = await fetch('/plugins/run/' + name, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({args})
+  });
+  const j = await r.json();
+  document.getElementById('result').textContent = JSON.stringify(j, null, 2);
+}
+
+async function deletePlugin() {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) return;
+  if (!confirm('Plugin "' + name + '" wirklich löschen?')) return;
+  const r = await fetch('/plugins/' + name, {method:'DELETE'});
+  const j = await r.json();
+  if (j.ok) {
+    newPlugin();
+    await load();
+  } else {
+    alert('❌ ' + (j.error || 'Fehler'));
+  }
+}
+
+load();
+</script></body></html>

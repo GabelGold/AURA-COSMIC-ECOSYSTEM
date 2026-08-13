@@ -1,0 +1,58 @@
+================================================================================
+FEHLERANALYSE (Befund, nicht „alles behoben“)
+================================================================================
+Stand: 2026-08-13
+
+1) NLOS-Kernel-Stubs (hoch)
+   D:\NaturalLanguageOS\kernel\scheduler.py, driver_llm.py, event_bus.py,
+   alpha_optimizer.py, hardware_interrupts.py sind seit 29.06.2026
+   161-Byte-Texte: „Mistral GGUF model not loaded...“.
+   Ursache: Self-Writing/Repair hat die echten Module überschrieben.
+   Maßnahme in der Blaupause: Dateien aus boot/repaired bzw. *.bak_* übernommen.
+   Live-Baum auf D: wurde NICHT verändert.
+
+2) Nova-Versionen parallel (mittel)
+   Drei lebende Linien:
+     C:\Users\cschm\NOVA          neueste Architektur (gewählt)
+     C:\Users\cschm\AI_SYSTEM     ältere Single-File + Live-Memory
+     F:\NOVA_ADMIN_STICK\payload\NOVA  USB-Admin 29.07.2026
+   Risiko: Split-Brain, wenn beide Instanzen gleichzeitig dienen.
+
+3) Destiny-Isolation (Regel, kein Bug)
+   DEEPSEEK_AND_DESTINY_STATUS.md: Destiny nicht in Nova mergen.
+   Mehrere Varianten (desteny Tippfehler, DESTINY-OS 1.4.0, HELIX-Bridge).
+
+4) AURA / ZOE ohne Alt-Code (Lücke)
+   Kein aura_core.py / zoe_engine.py in den gescannten Bäumen.
+   Zoe = Hostname. AURA = Ökosystemname.
+   Neu erstellte Schichten sind Adapter, keine wiedergefundenen Kerne.
+
+5) Persönliche Daten / Größe
+   Live nova_memory.sqlite ~166 MB, destiny_memory.sqlite auf Admin-Stick ~900 MB.
+   Nicht kopiert (Datenschutz + Größe).
+
+6) desteny_genesis Mülldateien
+   Unter F:\...\desteny_genesis liegen mehr-MB-Dateien namens os, sys, json,
+   aiohttp, colorama – das sind keine Python-Module, sondern Binärleichen.
+   Nicht übernommen.
+
+7) Prompt-Installer unsicher
+   Der mitgelieferte Ultimate-Prompt wollte C:–I: rekursiv scannen und die
+   erste gefundene nova.py kopieren. Das ist langsam und kann die falsche
+   Version treffen. Der Installer dieser Blaupause kopiert nur sich selbst.
+
+8) resource_harmonizer im Prompt destruktiv
+   drop_caches, cleanmgr, rm -rf /tmp, nice aller Prozesse: nicht umgesetzt.
+
+9) G:\.env vorhanden
+   Auf G:\Ultimate Commander OS liegt eine .env. Nicht gelesen, nicht kopiert.
+
+GETESTET IN DIESER SESSION
+  - Laufwerke und Primärquellen existieren
+  - Python-Syntax der neu geschriebenen Module (compileall)
+  - TOOLS/live_check.py gegen die Blaupause
+NICHT GETESTET
+  - Nova --serve End-to-End im Browser
+  - NLOS-Boot mit Ollama/Mistral
+  - Destiny Streamlit-GUI
+  - Trio-API-Calls (keine Keys in der Session gesetzt)

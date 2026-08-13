@@ -1,0 +1,34 @@
+================================================================================
+CHANGELOG – Blaupause 2026-08-13
+================================================================================
+
+[Blaupause 2026.08.13]
+  NEU
+    • Konsolidierte Verzeichnisstruktur AURA_BLAUPAUSE_20260813
+    • Windows- und Linux-Installer (kopieren die Blaupause, kein Plattenscan)
+    • AURA-Orchestrierung, ZOE-Host-Engine, TRIO-Bridges
+    • TOOLS: live_check, resource_harmonizer (Report only), self_forge,
+      memory_optimizer (nur Blaupausen-DBs), tool_manager
+    • MASTER_CONTROL mit echten Pfaden und Versionsentscheidungen
+
+  AUSGEWÄHLT
+    • Nova: C:\Users\cschm\NOVA (9.0.0-modular, Monolith 04.08.2026)
+    • Destiny: DESTINY-OS 1.4.0 von I:\ (13.08.2026)
+    • NLOS: D:\NaturalLanguageOS, Kernel aus repaired/bak restauriert
+
+  BEWUSST NICHT
+    • Live-Memory und Tokens kopieren
+    • Destiny in Nova mergen
+    • D:\NLOS-Stubs überschreiben
+    • Destruktive Harmonizer-Kommandos
+    • Behauptung „alle Fehler beseitigt“
+
+[Quellen-Historie, nicht in dieser Session gebaut]
+  2026-05  Nova 1.0–7.0 Archive unter AI_SYSTEM\Nova Sammlung
+  2026-06-08  AI_SYSTEM nova.py 8.0-ULTIMATE-REBUILD 3.80 MB
+  2026-06-10  NLOS unbreakable_boot + Overkill
+  2026-06-29  NLOS Kernel-Stubs
+  2026-07-29  Admin-Stick nova.py 4.19 MB
+  2026-08-02  Modularer Einstieg nova.py + F:\NOVA_SYSTEM Sync
+  2026-08-04  monolith.py 4.25 MB
+  2026-08-13  DESTINY-OS 1.4.0 auf I:

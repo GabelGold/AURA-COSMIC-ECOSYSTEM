@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>NOVA Search</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--bg2:#0f1226;--fg:#e0e6f8;--accent:#88aaff;--muted:#6b7080}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:20px;max-width:1100px;margin:0 auto}
+h1{margin:0 0 8px;font-size:24px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.nav{display:flex;gap:8px}
+.nav a{padding:6px 14px;background:rgba(136,170,255,0.1);color:var(--accent);text-decoration:none;border-radius:8px;font-size:13px;border:1px solid rgba(136,170,255,0.2)}
+.searchbar{display:flex;gap:8px;margin-bottom:14px}
+.searchbar input{flex:1;padding:12px 16px;background:var(--bg2);color:var(--fg);border:1px solid rgba(136,170,255,0.2);border-radius:10px;font-size:14px}
+.searchbar input:focus{outline:none;border-color:var(--accent)}
+.searchbar select{padding:12px;background:var(--bg2);color:var(--fg);border:1px solid rgba(136,170,255,0.2);border-radius:10px;font-size:13px}
+.searchbar button{padding:12px 24px;background:rgba(68,221,136,0.15);color:#44dd88;border:1px solid rgba(68,221,136,0.3);border-radius:10px;cursor:pointer;font-size:13px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.results{grid-template-columns:1fr}}
+.section{background:var(--bg2);border:1px solid rgba(136,170,255,0.15);border-radius:12px;padding:14px}
+.section h2{margin:0 0 12px;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px}
+.result{padding:10px;border-radius:8px;margin-bottom:8px;background:rgba(136,170,255,0.04);cursor:pointer;border-left:3px solid transparent}
+.result:hover{background:rgba(136,170,255,0.08);border-left-color:var(--accent)}
+.result .meta{font-size:11px;color:var(--muted);margin-bottom:4px}
+.result .content{font-size:13px;color:var(--fg);line-height:1.5}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+mark{background:rgba(255,200,80,0.3);color:#ffd766;padding:0 2px;border-radius:2px}
+</style></head><body>
+<div class="hdr">
+  <div><h1>🔍 NOVA Search</h1></div>
+  <div class="nav">
+    <a href="/">← Chat</a>
+    <a href="/uploads/page">📎 Uploads</a>
+    <a href="/dashboard">📊 Dashboard</a>
+  </div>
+</div>
+
+<div class="searchbar">
+  <input id="q" placeholder="Was suchst du? Frei tippen, Enter zum Suchen…" autofocus>
+  <select id="type">
+    <option value="all">Alles</option>
+    <option value="turns">Nur Chat</option>
+    <option value="uploads">Nur Dateien</option>
+    <option value="semantic">🧠 Semantisch (Vector-Match)</option>
+  </select>
+  <button onclick="doSearch()">Suchen</button>
+</div>
+<div id="index-status" style="margin-bottom:10px;font-size:11px;color:var(--muted)">…</div>
+
+<div id="results-info" style="color:var(--muted);font-size:12px;margin-bottom:14px">…</div>
+<div class="results">
+  <div class="section"><h2>💬 Chat-Verlauf</h2><div id="turns-list"><div class="empty">Tippe eine Suche ein…</div></div></div>
+  <div class="section"><h2>📎 Dateien</h2><div id="uploads-list"><div class="empty">Tippe eine Suche ein…</div></div></div>
+</div>
+
+<script>
+const qInput = document.getElementById('q');
+const typeSel = document.getElementById('type');
+
+function highlight(text, q) {
+  if (!text) return '';
+  const safe = String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // Block J: Server-Snippet hat «…» — bevorzugt, weil FTS5-token-praezise
+  if (safe.indexOf('«') >= 0 && safe.indexOf('»') >= 0) {
+    return safe.replace(/«/g, '<mark>').replace(/»/g, '</mark>');
+  }
+  // Fallback: query-token-basiertes Highlight (wie bisher)
+  if (!q || !q.trim()) return safe;
+  const tokens = q.split(/\s+/).filter(t => t.length > 1).map(t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  if (tokens.length === 0) return safe;
+  const re = new RegExp('(' + tokens.join('|') + ')', 'gi');
+  return safe.replace(re, '<mark>$1</mark>');
+}
+
+async function doSearch() {
+  const q = qInput.value.trim();
+  if (!q) return;
+  const t = typeSel.value;
+  document.getElementById('results-info').textContent = 'Suche…';
+  if (t === 'semantic') return doSemanticSearch(q);
+  const r = await fetch('/search?q=' + encodeURIComponent(q) + '&type=' + t);
+  const j = await r.json();
+  document.getElementById('results-info').textContent =
+    j.counts.turns + ' Chats · ' + j.counts.uploads + ' Dateien gefunden';
+
+  const tl = document.getElementById('turns-list');
+  if (j.results.turns.length === 0) tl.innerHTML = '<div class="empty">Keine Chats gefunden.</div>';
+  else tl.innerHTML = j.results.turns.map(t =>
+    '<div class="result"><div class="meta">'+t.role+(t.backend?' · '+t.backend:'')+' · '+(t.timestamp||'').slice(0,16).replace('T',' ')+'</div>'+
+    '<div class="content">'+highlight(t.snippet || (t.content.slice(0,400) + (t.content.length>400?'…':'')), q)+'</div></div>'
+  ).join('');
+
+  const ul = document.getElementById('uploads-list');
+  if (j.results.uploads.length === 0) ul.innerHTML = '<div class="empty">Keine Dateien gefunden.</div>';
+  else ul.innerHTML = j.results.uploads.map(u =>
+    '<div class="result" onclick="window.open(\'/upload/'+u.id+'/raw\')"><div class="meta">'+(u.kind||'')+' · '+u.created_at.slice(0,10)+'</div>'+
+    '<div class="content"><strong>'+highlight(u.filename,q)+'</strong>'+
+    (u.preview?'<br><span style="color:var(--muted);font-size:12px">'+highlight(u.preview, q)+'…</span>':'')+'</div></div>'
+  ).join('');
+}
+
+async function doSemanticSearch(q) {
+  const r = await fetch('/search/semantic?q=' + encodeURIComponent(q) + '&limit=30');
+  const j = await r.json();
+  if (j.error) {
+    document.getElementById('results-info').innerHTML = '<span style="color:#ff6080">⚠️ '+j.error+'</span>';
+    return;
+  }
+  const t = j.timing_ms || {};
+  document.getElementById('results-info').textContent =
+    j.count + ' semantische Treffer (Embed: ' + (t.embed||0) + ' ms · Search: ' + (t.search||0) + ' ms)';
+  const tl = document.getElementById('turns-list');
+  const ul = document.getElementById('uploads-list');
+  ul.innerHTML = '<div class="empty">(Semantic-Modus durchsucht aktuell nur Chat)</div>';
+  if (!j.results || j.results.length === 0) {
+    tl.innerHTML = '<div class="empty">Keine Treffer.</div>';
+    return;
+  }
+  tl.innerHTML = j.results.map(h => {
+    const scorePct = (h.score * 100).toFixed(1);
+    const scoreColor = h.score > 0.7 ? '#44dd88' : h.score > 0.5 ? '#ffaa44' : '#ff6080';
+    return '<div class="result"><div class="meta">'
+      + '<span style="color:'+scoreColor+';font-weight:600">' + scorePct + '%</span> · '
+      + h.role + (h.backend ? ' · '+h.backend : '') + ' · '
+      + (h.timestamp||'').slice(0,16).replace('T',' ') + '</div>'
+      + '<div class="content">' + h.content.slice(0,400).replace(/</g,'&lt;')
+      + (h.content.length>400?'…':'') + '</div></div>';
+  }).join('');
+}
+
+async function loadIndexStatus() {
+  try {
+    const r = await fetch('/search/index/status');
+    const j = await r.json();
+    const db = j.db || {};
+    const w = j.worker || {};
+    const pct = db.eligible_for_indexing > 0
+      ? (db.indexed / db.eligible_for_indexing * 100).toFixed(1)
+      : '0';
+    document.getElementById('index-status').innerHTML =
+      '🧠 Embedding-Index: <b>' + db.indexed + ' / ' + db.eligible_for_indexing + '</b> (' + pct + '%)' +
+      (db.pending > 0 ? ' · ' + db.pending + ' offen, Worker läuft im Hintergrund' : ' · vollständig indiziert');
+  } catch (e) {
+    document.getElementById('index-status').textContent = '';
+  }
+}
+loadIndexStatus();
+setInterval(loadIndexStatus, 5000);
+
+qInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+// Auto-load if ?q=... is in URL
+const params = new URLSearchParams(location.search);
+if (params.get('q')) { qInput.value = params.get('q'); doSearch(); }
+</script></body></html>

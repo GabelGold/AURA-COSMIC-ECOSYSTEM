@@ -1,0 +1,27 @@
+{
+  "created": "2026-08-13",
+  "drives": {
+    "C": {"label": "Windows 11 Pro", "present": true},
+    "D": {"label": "EprimoSpeicher", "present": true},
+    "E": {"label": "Volume", "present": true},
+    "F": {"label": "NOVA-USB", "present": true},
+    "G": {"label": "Bruder ISO", "present": true},
+    "H": {"label": "Windows Datenspeicher", "present": true, "used": false},
+    "I": {"label": "NOVA-USB", "present": true}
+  },
+  "missing_requested_paths": ["D:\\KI\\Alt"],
+  "selected": {
+    "nova": "C:\\Users\\cschm\\NOVA",
+    "destiny": "I:\\Offline Survival System Emulator\\DESTINY-OS_PROD",
+    "nlos": "D:\\NaturalLanguageOS",
+    "aura": "created_in_blueprint",
+    "zoe": "created_in_blueprint"
+  },
+  "not_copied": [
+    "C:\\Users\\cschm\\AI_SYSTEM\\data\\nova_memory.sqlite",
+    "F:\\NOVA_ADMIN_STICK\\payload\\NOVA\\launcher\\destiny_memory.sqlite",
+    "C:\\Users\\cschm\\NOVA\\tools (junction, includes 290MB toolchain)",
+    "G:\\Ultimate Commander OS\\.env",
+    "any nova_token.txt"
+  ]
+}

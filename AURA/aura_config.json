@@ -1,0 +1,9 @@
+{
+  "name": "AURA",
+  "role": "ecosystem_orchestrator",
+  "version": "2026.08.13",
+  "source": "created_for_blueprint",
+  "note": "No standalone aura_core.py was found on the scanned sources. AURA is the ecosystem name.",
+  "components": ["NOVA", "DESTINY", "NLOS", "ZOE", "TRIO", "TOOLS"],
+  "do_not_merge_destiny_into_nova": true
+}

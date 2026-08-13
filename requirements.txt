@@ -1,0 +1,4 @@
+# Nova is stdlib-first. Optional extras:
+# psutil>=5.9.0
+# requests>=2.31.0
+# streamlit>=1.30.0

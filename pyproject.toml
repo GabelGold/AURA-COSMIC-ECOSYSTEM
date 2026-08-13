@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aura-cosmic-ecosystem"
+version = "1.0.0b1"
+description = "KI-Ökosystem: NOVA, NLOS, DESTINY, AURA, ZOE, TRIO"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Christian Schmitt" }]
+dependencies = []
+
+[project.optional-dependencies]
+destiny-gui = ["streamlit>=1.30"]
+report = ["psutil>=5.9"]
+
+[tool.setuptools]
+packages = []
+
+[tool.setuptools.package-dir]
+"" = "."

@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>NOVA — Profil</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>"""
+    + _NOVA_PAGE_STYLE
+    + r"""
+.oss{display:grid;gap:8px}
+.oss a{display:block;padding:10px 12px;border:1px solid var(--border);border-radius:10px;color:var(--accent2);text-decoration:none;font-size:13px}
+.oss a:hover{background:rgba(107,158,255,0.12)}
+.oss a span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.branch-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style></head><body>
+<div class="hdr"><h1>👤 Berufs-Profil</h1>
+<nav><a href="/home">🏠 Home</a><a href="/chat">💬 Chat</a><a href="/aufgaben">📋 Aufgaben</a>
+<a href="/buero">📁 Büro</a><a href="/profil" class="active">👤 Profil</a></nav></div>
+<div class="wrap">
+<p style="color:var(--dim);font-size:13px">NOVA passt Projekte, Büro, Aufgaben und Empfehlungen an deine Situation an.
+Sag im Chat z.B. <em>„Ich bin Rechtsanwalt"</em> oder wähle hier eine Branche.</p>
+<div class="section"><h2>Aktives Profil</h2>
+<div class="card"><h3 id="p-label">…</h3><div class="meta" id="p-branch"></div>
+<div class="body" id="p-hint"></div></div></div>
+<div class="section"><h2>Branche wählen / anpassen</h2>
+<div class="branch-grid" id="branches"></div></div>
+<div class="section"><h2>Open-Source Erweiterungen (Empfehlung)</h2>
+<div class="oss" id="oss-list"></div>
+<p style="font-size:11px;color:var(--dim);margin-top:10px">NOVA integriert diese lokal — du behältst die Kontrolle. Paperless-ngx z.B. für Dokumentenarchiv.</p>
+</div>
+</div>
+<script>
+async function applyBranch(b){
+  const r=await fetch('/capabilities/run',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tool:'nova.apply_profession',args:{branch:b}})});
+  const j=await r.json();
+  alert((j.result&&j.result.summary)||j.error||'Fertig');
+  load();
+}
+async function load(){
+  const r=await fetch('/profil/data');const p=await r.json();
+  document.getElementById('p-label').textContent=p.label||'Standard';
+  document.getElementById('p-branch').textContent=p.branch?('ID: '+p.branch):'Keine Branche gesetzt';
+  document.getElementById('p-hint').textContent=p.onboarded?'Profil aktiv — Büro und Aufgaben sind angepasst.':'Tippe im Chat: „Ich bin Arzt" oder klicke unten.';
+  const bg=document.getElementById('branches');
+  bg.innerHTML=(p.branches||[]).map(b=>'<button class="btn" onclick="applyBranch(\''+b.id+'\')">'+b.label+'</button>').join('');
+  const ol=document.getElementById('oss-list');
+  const oss=p.oss||[];
+  ol.innerHTML=oss.length?oss.map(o=>'<a href="'+o.url+'" target="_blank" rel="noopener">'+o.name+'<span>'+o.role+'</span></a>').join('')
+    :'<div class="empty">Wähle eine Branche — dann erscheinen passende Tools.</div>';
+}
+load();
+</script></body></html>

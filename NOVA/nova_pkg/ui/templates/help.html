@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>NOVA — Handbuch</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { background: #0a0e1a; color: #e4e6eb; font-family: -apple-system, "Segoe UI", system-ui, sans-serif; margin: 0; line-height: 1.6; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 30px 24px 60px; }
+  h1 { font-size: 22px; color: #6b9eff; letter-spacing: 4px; margin: 0 0 8px; }
+  h1 small { font-size: 12px; color: #6b7080; letter-spacing: 1px; }
+  h2 { font-size: 16px; color: #88aaff; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #1f2438; }
+  h3 { font-size: 14px; color: #ffaa44; margin: 18px 0 8px; }
+  p { color: #c8cdd9; margin: 8px 0; font-size: 14px; }
+  code { background: #1f2438; color: #ffcc88; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: #0f1428; color: #c8cdd9; padding: 12px 16px; border-radius: 8px; border-left: 3px solid #6b9eff; overflow-x: auto; font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+  ul { margin: 6px 0 12px; padding-left: 24px; }
+  li { margin: 4px 0; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0 14px; }
+  th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid #1f2438; }
+  th { background: #0f1428; color: #88aaff; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .risk-low      { background: #1a3a1a; color: #88ff88; }
+  .risk-medium   { background: #3a2a08; color: #ffaa44; }
+  .risk-high     { background: #3a1a14; color: #ff7766; }
+  .risk-critical { background: #4a0a0a; color: #ff4444; }
+  a { color: #6b9eff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back { display: inline-block; margin-bottom: 14px; color: #6b7080; font-size: 12px; }
+  .toc { background: #0f1428; border: 1px solid #1f2438; border-radius: 8px; padding: 14px 20px; margin-bottom: 24px; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { margin: 2px 0; }
+  .toc a { color: #88aaff; }
+  .highlight { background: linear-gradient(135deg, #1a2a3a 0%, #0f1428 100%); border: 1px solid #6b9eff; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+</style>
+</head>
+<body>
+<div style="background:linear-gradient(90deg,#3ae0d0,#7aa2ff,#b984ff);color:#000;padding:10px 14px;text-align:center;font-weight:700;position:sticky;top:0;z-index:10;box-shadow:0 0 16px rgba(58,224,208,0.5)">← ZURÜCK ZUR ZUKUNFT (schöne Hauptseite mit Karten, Constellation, Grok-Bridge, Abstand & live Lernen): <a href="/" style="color:#000;text-decoration:underline;font-weight:800">http://127.0.0.1:18791/ — HIER IST DIE ZUKUNFT</a></div>
+<div style="max-width:920px;margin:6px auto 0;text-align:center;font-size:10px;color:#6b9eff;letter-spacing:1px">NOVA — Handbuch ist nur Nachschlagewerk. Die echte Zukunft passiert auf der Hauptseite: große Karten für Anfänger, Drag & Drop, Stimme, live Selbst-Lernen, Stolz-Panel mit Abstand-Beweisen. Alles ohne PC-Kenntnisse bedienbar.</div>
+<div class="wrap">
+  <a class="back" href="/" style="font-weight:700;color:#3ae0d0">← zurück zur ZUKUNFT (Hauptseite mit Magie)</a>
+  <h1>N O V A · Handbuch <small>v0.1.0</small></h1>
+  <p style="color:#88aaff">Dein portables Gedächtnis. KI-agnostisch. Lokal. Verschlüsselt nicht — vertraulich nur weil's deinen PC nicht verlässt.</p>
+
+  <div class="toc">
+    <strong>Inhalt</strong>
+    <ul>
+      <li><a href="#v4">⚡ Neu in Phase 4 (Offline · FTS5 · Daily Brief · UI-Polish)</a></li>
+      <li><a href="#was">1. Was ist NOVA</a></li>
+      <li><a href="#chat">2. Mit NOVA reden (Chat & Voice)</a></li>
+      <li><a href="#tools">3. Werkzeuge (42 Tools)</a></li>
+      <li><a href="#agent">4. Agent-Modus (NOVA wählt selbst)</a></li>
+      <li><a href="#approval">5. Approval-Workflow</a></li>
+      <li><a href="#features">6. 8 einzigartige Features</a></li>
+      <li><a href="#commands">7. Befehle-Cheatsheet</a></li>
+      <li><a href="#api">8. HTTP-API</a></li>
+      <li><a href="#anti">9. Anti-Halluzinations-Schicht</a></li>
+      <li><a href="#backup">10. Datenverlust-Schutz</a></li>
+      <li><a href="#mcp">11. MCP-Bridge für Claude Desktop</a></li>
+    </ul>
+  </div>
+
+  <h2 id="was">1. Was ist NOVA</h2>
+  <p>NOVA ist ein einzelner Python-File (~7000 Zeilen, stdlib-only) der drei Dinge verschmilzt:</p>
+  <ul>
+    <li><strong>Memory</strong> — eine SQLite-Datei die nie weggeworfen wird. Konversation, Facts, Persona, Briefe, Anomalien — alles drin.</li>
+    <li><strong>Backends</strong> — Ollama (lokal, 0 €), Anthropic Claude, OpenAI GPT, Offline-Journal. Austauschbar.</li>
+    <li><strong>Werkzeuge</strong> — 31 Tools die NOVA dir und sich selbst geben (mit Approval-Gate).</li>
+  </ul>
+  <p>Wenn du den PC neu installierst, kopiere <code>nova.py</code> + <code>nova_memory.sqlite</code> auf den nächsten — alles wandert mit. Du verlierst nichts.</p>
+
+  <h2 id="chat">2. Mit NOVA reden</h2>
+  <h3>Tippen</h3>
+  <p>Unten Text rein, Enter. Antworten kommen in 5-15 s (CPU-only Hardware).</p>
+  <h3>Sprechen (Voice-Input)</h3>
+  <p>Klick auf das 🎤-Mikrofon-Icon. Browser fragt einmalig nach Mikrofon-Erlaubnis. Sprich deutsch oder englisch. Wenn du fertig bist, schickt NOVA automatisch.</p>
+  <h3>Hören (TTS)</h3>
+  <p>Klick auf das 🔊-Lautsprecher-Icon (toggle). Wenn an: NOVA spricht jede Antwort vor.</p>
+  <h3>Markdown</h3>
+  <p>NOVA versteht und rendert Markdown: <code>**fett**</code>, <code>*kursiv*</code>, <code>`code`</code>, Listen, Code-Blöcke.</p>
+
+  <h2 id="tools">3. Werkzeuge — 31 Tools</h2>
+  <p>Alle laufen lokal. Jedes hat eine Risiko-Stufe. Niedriges Risiko läuft sofort, alles andere fragt vorher nach.</p>
+
+  <h3>Filesystem (6)</h3>
+  <table>
+    <tr><th>Tool</th><th>Risiko</th><th>Was</th></tr>
+    <tr><td><code>fs.read</code></td><td><span class="badge risk-low">low</span></td><td>Datei lesen (max 200 KB)</td></tr>
+    <tr><td><code>fs.write</code></td><td><span class="badge risk-medium">medium</span></td><td>Datei schreiben/anhängen (UTF-8)</td></tr>
+    <tr><td><code>fs.list</code></td><td><span class="badge risk-low">low</span></td><td>Verzeichnis listen</td></tr>
+    <tr><td><code>fs.delete</code></td><td><span class="badge risk-high">high</span></td><td>Datei/Ordner löschen (mit Schutz)</td></tr>
+    <tr><td><code>fs.move</code></td><td><span class="badge risk-high">high</span></td><td>Verschieben/Umbenennen</td></tr>
+    <tr><td><code>fs.mkdir</code></td><td><span class="badge risk-medium">medium</span></td><td>Ordner erstellen</td></tr>
+  </table>
+
+  <h3>Shell / Prozesse / Apps (4)</h3>
+  <table>
+    <tr><td><code>shell.exec</code></td><td><span class="badge risk-critical">critical</span></td><td>cmd oder PowerShell-Befehl ausführen</td></tr>
+    <tr><td><code>process.list</code></td><td><span class="badge risk-low">low</span></td><td>Prozesse auflisten</td></tr>
+    <tr><td><code>process.kill</code></td><td><span class="badge risk-high">high</span></td><td>Prozess per PID beenden</td></tr>
+    <tr><td><code>app.open</code></td><td><span class="badge risk-critical">critical</span></td><td>Programm/Datei mit Standard-App öffnen</td></tr>
+  </table>
+
+  <h3>Web / Netzwerk (3)</h3>
+  <table>
+    <tr><td><code>web.fetch</code></td><td><span class="badge risk-medium">medium</span></td><td>URL abrufen, Text-Extraktion</td></tr>
+    <tr><td><code>web.search</code></td><td><span class="badge risk-medium">medium</span></td><td>DuckDuckGo-Suche</td></tr>
+    <tr><td><code>net.ping</code></td><td><span class="badge risk-low">low</span></td><td>Host pingen</td></tr>
+  </table>
+
+  <h3>System / Clipboard (4)</h3>
+  <table>
+    <tr><td><code>system.info</code></td><td><span class="badge risk-low">low</span></td><td>OS, RAM, Disk, User</td></tr>
+    <tr><td><code>clipboard.read</code></td><td><span class="badge risk-low">low</span></td><td>Zwischenablage lesen</td></tr>
+    <tr><td><code>clipboard.write</code></td><td><span class="badge risk-medium">medium</span></td><td>Zwischenablage schreiben</td></tr>
+    <tr><td><code>env.get</code></td><td><span class="badge risk-low">low</span></td><td>Env-Variable (filtert sensitive)</td></tr>
+  </table>
+
+  <h3>Memory / Self-Awareness (5) — NEU</h3>
+  <table>
+    <tr><td><code>memory.search</code></td><td><span class="badge risk-low">low</span></td><td>Eigenes Memory nach Stichwort durchsuchen (Anti-Halluzination)</td></tr>
+    <tr><td><code>memory.health</code></td><td><span class="badge risk-low">low</span></td><td>DB-Integrität, Größe, letztes Backup</td></tr>
+    <tr><td><code>memory.digest</code></td><td><span class="badge risk-low">low</span></td><td>Komprimierter "was-ich-über-dich-weiß"-Auszug</td></tr>
+    <tr><td><code>style.analyze</code></td><td><span class="badge risk-low">low</span></td><td>Verfasser-Spiegel: deinen Schreibstil lernen</td></tr>
+    <tr><td><code>style.show</code></td><td><span class="badge risk-low">low</span></td><td>Aktuelles Stil-Profil zeigen</td></tr>
+  </table>
+
+  <h3>Reminders & Briefkasten (6)</h3>
+  <table>
+    <tr><td><code>reminder.set</code></td><td><span class="badge risk-low">low</span></td><td>Erinnerung mit Zeit-Spec ("morgen 14 uhr")</td></tr>
+    <tr><td><code>reminder.list</code></td><td><span class="badge risk-low">low</span></td><td>Offene Erinnerungen</td></tr>
+    <tr><td><code>reminder.cancel</code></td><td><span class="badge risk-low">low</span></td><td>Erinnerung absagen</td></tr>
+    <tr><td><code>folder.watch</code></td><td><span class="badge risk-medium">medium</span></td><td>Ordner zum Briefkasten machen (Auto-Scan)</td></tr>
+    <tr><td><code>folder.list</code></td><td><span class="badge risk-low">low</span></td><td>Briefkasten-Liste</td></tr>
+    <tr><td><code>folder.unwatch</code></td><td><span class="badge risk-medium">medium</span></td><td>Briefkasten entfernen</td></tr>
+  </table>
+
+  <h3>Schutz & Reflexion (5)</h3>
+  <table>
+    <tr><td><code>backup.run</code></td><td><span class="badge risk-low">low</span></td><td>Memory sofort sichern (SQLite-Snapshot-API)</td></tr>
+    <tr><td><code>backup.list</code></td><td><span class="badge risk-low">low</span></td><td>Backup-Historie</td></tr>
+    <tr><td><code>panic.toggle</code></td><td><span class="badge risk-low">low</span></td><td>Notbremse: alle Tools sperren</td></tr>
+    <tr><td><code>mood.detect</code></td><td><span class="badge risk-low">low</span></td><td>Stimmung aus letzten Turns ableiten</td></tr>
+    <tr><td><code>anomaly.list</code></td><td><span class="badge risk-low">low</span></td><td>Anomalie-Wache: Disk, RAM, Auffälligkeiten</td></tr>
+  </table>
+
+  <h3>Wissenskarte (1)</h3>
+  <table>
+    <tr><td><code>mindmap.generate</code></td><td><span class="badge risk-low">low</span></td><td>Themen-Cluster aus Memory (TF-IDF)</td></tr>
+  </table>
+
+  <h2 id="agent">4. Agent-Modus — NOVA wählt selbst</h2>
+  <p>In Standard-Chat gibt NOVA dir nur eine Antwort. Im Agent-Modus kann sie selbst Tools aufrufen, das Ergebnis lesen und dann antworten. Beispiel:</p>
+  <pre>Du:   "Wie viel Platz hab ich noch auf C:?"
+NOVA: → ruft system.info auf
+      → liest disk_free_gb: 496.2
+      "Du hast noch 496.2 GB frei. ✓"</pre>
+  <p>Aktivierung: Im Chat-API <code>{"message": "...", "agent": true}</code>, oder im Web-UI das 🤖-Icon togglen.</p>
+  <p>Max 3 Iterationen pro Anfrage. Tool-Calls gehen durch den Approval-Gate.</p>
+
+  <h2 id="approval">5. Approval-Workflow</h2>
+  <p>Wenn NOVA (oder du via Slash-Command) ein Tool mit Risiko-Stufe medium+ aufruft, erscheint unten im Chat eine <strong>orangene Karte</strong>.</p>
+  <p>Vier Buttons:</p>
+  <ul>
+    <li><strong>✓ Ja, einmalig</strong> — diese eine Aktion durchlassen</li>
+    <li><strong>⚡ Immer erlauben</strong> — dieses Tool für alle Zukunft auf Whitelist</li>
+    <li><strong>✗ Nein</strong> — diese eine Aktion ablehnen</li>
+    <li><strong>🚫 Nie</strong> — dieses Tool dauerhaft blacklisten</li>
+  </ul>
+  <p>Alternativ einfach <code>ja</code>, <code>nein</code>, <code>immer</code>, <code>nie</code> als nächste Nachricht tippen.</p>
+
+  <h2 id="v4">⚡ Neu in Phase 4 (Mai 2026)</h2>
+  <ul>
+    <li><strong>Offline-Robust</strong>: läuft auch ohne Internet. Cloud-Backends werden auto-geskippt, Ollama lokal übernimmt. Tools <code>net.status</code>, <code>@online</code> zeigen Status.</li>
+    <li><strong>FTS5 Volltextsuche</strong>: <code>@suche &lt;text&gt;</code> findet Treffer in Millisekunden, mit Hervorhebung.</li>
+    <li><strong>Daily Brief</strong>: <code>@brief</code> oder Quick-Button → Tagesplan mit Reminders, dringenden Briefen, Anomalien, Stimmung.</li>
+    <li><strong>Pinned Turns</strong>: <code>@pin &lt;id&gt;</code> wichtige Einträge oben sticky machen.</li>
+    <li><strong>Memory Export</strong>: <code>@export</code> als Markdown — mit USB-Stick mitnehmen.</li>
+    <li><strong>Quick-Action-Buttons</strong> unten: ein Klick statt tippen.</li>
+    <li><strong>Light/Dark-Mode</strong>: 🌓 im Header (Strg+T).</li>
+    <li><strong>Keyboard-Shortcuts</strong>: Strg+K Fokus · F1 Hilfe · Esc Mic-Stop · Strg+A Agent · Strg+S Speak · Strg+T Theme.</li>
+    <li><strong>Toast-Notifications</strong> oben rechts bei Tool-Calls und Errors.</li>
+    <li><strong>Typing-Indicator</strong>: 3 pulsierende Dots während NOVA tippt.</li>
+    <li><strong>Onboarding-Karte</strong> für Neueinsteiger (closable).</li>
+    <li><strong>Auto-Fallback</strong>: bei Cloud-Quota (429) automatisch auf Ollama.</li>
+    <li><strong>Anomalie-Wache erweitert</strong>: Ollama-Down-Detection + Offline-Tracking.</li>
+    <li><strong>System-Prompt kompakter</strong>: Chat 4-5s statt 7-12s.</li>
+  </ul>
+
+  <h2 id="features">6. 8 einzigartige Features</h2>
+  <div class="highlight">
+    <h3>🪞 Verfasser-Spiegel <code>@stil</code></h3>
+    <p>NOVA analysiert wie DU schreibst (Satzlängen, Anrede, häufige Wörter, Ton). In allen Brief-Antworten via <code>@papier antworte</code> wird dein Stil-Profil eingeflochten — Briefe klingen nach dir, nicht nach KI.</p>
+  </div>
+  <div class="highlight">
+    <h3>🗺️ Wissenskarte <code>@karte</code></h3>
+    <p>TF-IDF-Clustering deiner letzten 300 Turns. Zeigt was dich beschäftigt. Wächst mit der Zeit.</p>
+  </div>
+  <div class="highlight">
+    <h3>🚨 Panik-Modus <code>@panik on</code></h3>
+    <p>Sofortige Notbremse: alle pending Approvals expired, alle Tool-Aufrufe gesperrt bis <code>@panik off</code>. Sicherheits-Feature für "Stop, was läuft hier?"</p>
+  </div>
+  <div class="highlight">
+    <h3>📂 Briefkasten <code>@briefkasten add &lt;pfad&gt;</code></h3>
+    <p>NOVA überwacht den Ordner. Neue Dateien werden erkannt und als Observation geloggt. Optional: Auto-Klassifikation via Papier-Modul.</p>
+  </div>
+  <div class="highlight">
+    <h3>⏰ Reminder <code>@erinner Text @ Zeit</code></h3>
+    <p>Zeit-Specs: "in 10min", "morgen 14:00", "freitag 10 uhr", "übermorgen", ISO. Watchman feuert fällige Reminders.</p>
+  </div>
+  <div class="highlight">
+    <h3>💾 Auto-Backup <code>@backup</code></h3>
+    <p>Memory-Datei wird per SQLite-BACKUP-API alle 4 Stunden gesichert. Rotation: keep 30. Konsistente Snapshots auch bei laufenden Writes.</p>
+  </div>
+  <div class="highlight">
+    <h3>🔮 Anomalie-Wache <code>@anomalien</code></h3>
+    <p>Watchman checkt Disk-Free, RAM, fremde Prozesse alle 25 min. Warnung bei kritischen Schwellen.</p>
+  </div>
+  <div class="highlight">
+    <h3>🎭 Stimmungs-Spiegel <code>@stimmung</code></h3>
+    <p>Pure deutsche Wortlisten-Analyse der letzten 12 Turns. Score positive/neutral/negative/stressed. Watchman misst alle 15 min.</p>
+  </div>
+
+  <h2 id="commands">7. Befehle-Cheatsheet</h2>
+  <h3>Slash-Commands (direkter Tool-Aufruf)</h3>
+  <pre>/exec dir C:\\           cmd-Befehl
+/pwsh Get-Process       PowerShell
+/read C:\\brief.pdf      Datei lesen
+/ls C:\\Downloads        Verzeichnis listen
+/search "NOVA AI"       Web-Suche
+/fetch https://...      URL abrufen
+/open notepad           App starten
+/info                   System-Info
+/clip                   Clipboard lesen
+/clip "neuer text"      Clipboard setzen
+/ping 8.8.8.8           Host pingen
+/erinner Steuer @ freitag 10 uhr
+/karte                  Mindmap
+/stil                   Stil-Profil
+/panik on               Notbremse
+/backup                 Jetzt sichern
+/stimmung               Mood
+/anomalien              Auffälligkeiten</pre>
+
+  <h3>@-Commands (Verwaltung)</h3>
+  <pre>@tools          alle 31 Tools listen
+@pending        offene Approvals
+@approve [id]   freigeben (optional 'immer')
+@deny [id]      ablehnen (optional 'nie')
+@trust &lt;tool&gt;   Tool dauerhaft erlauben
+@untrust &lt;tool&gt; Trust entfernen
+@audit [n]      letzte n Aktionen
+
+@papier scan &lt;p&gt;       Brief einlesen
+@papier list           alle Briefe
+@papier zeig &lt;id&gt;
+@papier antworte &lt;id&gt;  Antwort generieren
+
+@scan / @logs / @stats / @agents — AI_SYSTEM-Bridge
+@council &lt;frage&gt;       — mehrere KIs parallel</pre>
+
+  <h2 id="api">8. HTTP-API</h2>
+  <p>Alles erreichbar unter <code>http://127.0.0.1:18791</code> (loopback only).</p>
+  <h3>Chat</h3>
+  <pre>POST /chat
+{"message": "...", "backend": "ollama", "agent": false}
+→ {response, marker, backend, iterations, tool_calls, approval_id}</pre>
+  <h3>Capability</h3>
+  <pre>GET  /capabilities/tools           alle Tools mit Schema
+GET  /capabilities/pending         offene Approvals
+GET  /capabilities/audit?limit=50  Audit-Trail
+GET  /capabilities/trust           Trust-Liste
+POST /capabilities/run             {tool, args} (durchs Gate)
+POST /capabilities/decide          {approval_id, decision, trust?}
+POST /capabilities/trust           {tool, decision, scope?}</pre>
+  <h3>Memory</h3>
+  <pre>GET  /stats /facts /recent?n=20 /persona /identity
+POST /fact  {key, value, priority}</pre>
+  <h3>Neue Features</h3>
+  <pre>GET  /reminders /backups /folder-watches
+GET  /mindmap /anomalies /mood /panic /style
+POST /reminders /backup /folder-watches /panic /mood/detect /style/analyze</pre>
+  <h3>MCP-API (token-protected)</h3>
+  <pre>GET  /api/v1/manifest /api/v1/tools
+POST /api/v1/tool {tool, args}
+Auth: X-NOVA-Token: nova_...</pre>
+
+  <h2 id="anti">9. Anti-Halluzinations-Schicht</h2>
+  <p>Jeder Chat-Call geht durch <code>grounded_chat()</code> mit einem strengen System-Prompt:</p>
+  <ul>
+    <li>Memory, Facts, Persona werden EXPLIZIT mitgegeben — NOVA sieht was sie wirklich weiß</li>
+    <li>Wenn keine Evidenz: NOVA muss "Ich habe das nicht gespeichert." sagen</li>
+    <li>Erfundene Zahlen/Daten/Namen sind verboten</li>
+    <li>Antworten werden auf Confidence-Marker geprüft: <strong>✓</strong> evidenzbasiert · <strong>🤔</strong> unsicher · <strong>❓</strong> nicht-wissen-zugegeben · <strong>🔐</strong> Approval-pending · <strong>❌</strong> Fehler</li>
+  </ul>
+
+  <h2 id="backup">10. Datenverlust-Schutz</h2>
+  <ul>
+    <li><strong>WAL-Mode</strong>: SQLite läuft im Write-Ahead-Logging-Modus → atomare Writes, keine Korruption bei Crash</li>
+    <li><strong>Auto-Backup</strong>: alle 4 h kompletter Snapshot via BACKUP-API → keine Lock-Konflikte</li>
+    <li><strong>Rotation</strong>: keep 30 letzte Backups in <code>data/backups/</code></li>
+    <li><strong>Integrity-Check</strong>: Tool <code>memory.health</code> ruft PRAGMA integrity_check auf</li>
+    <li><strong>Audit-Trail</strong>: jede Aktion wird in <code>tool_audit</code> protokolliert (INSERT-only)</li>
+    <li><strong>Single-File-Portability</strong>: kopiere <code>nova_memory.sqlite</code> auf USB-Stick → vollständige Sicherung in &lt;1 s</li>
+  </ul>
+
+  <h2 id="mcp">11. MCP-Bridge für Claude Desktop</h2>
+  <p>NOVAs Memory ist als MCP-Server für Claude Desktop verfügbar. Config:</p>
+  <pre>{
+  "mcpServers": {
+    "nova": {
+      "command": "python",
+      "args": ["C:\\Users\\cschm\\AI_SYSTEM\\tools\\nova_mcp_bridge.py"],
+      "env": {
+        "NOVA_URL": "http://127.0.0.1:18791",
+        "NOVA_TOKEN_FILE": "C:\\Users\\cschm\\AI_SYSTEM\\data\\nova_token.txt"
+      }
+    }
+  }
+}</pre>
+  <p>Liegt in <code>%APPDATA%\Claude\claude_desktop_config.json</code>. Nach Claude-Restart sind alle <code>nova_*</code>-Tools verfügbar — Claude kann dein Memory direkt anzapfen.</p>
+
+  <p style="margin-top:40px;color:#6b7080;font-size:11px;text-align:center">
+    NOVA v0.1.0 · Christian Schmitt 2026 · <a href="/">← zurück</a>
+  </p>
+</div>
+</body>
+</html>

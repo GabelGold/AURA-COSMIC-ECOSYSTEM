@@ -1,0 +1,819 @@
+{
+  "built_at": "2026-08-02T19:46:47.825738+00:00",
+  "target": "F:\\NOVA_SYSTEM",
+  "file_count": 2746,
+  "total_bytes": 1179782251,
+  "extra": {
+    "materials": {
+      "setup": 1670,
+      "void": 254,
+      "config": 4,
+      "drivers": 1,
+      "backups": 1
+    },
+    "kernel_files": 802,
+    "host": "Zoe"
+  },
+  "files_sample": [
+    {
+      "path": "MANIFEST.json",
+      "size": 33115
+    },
+    {
+      "path": "Installationsmaterialien/Backups/nova.py.pre-refactor-20260802-192001",
+      "size": 4207961
+    },
+    {
+      "path": "Installationsmaterialien/Backups/NOVA_HOME_BACKUPS_INDEX.txt",
+      "size": 1921
+    },
+    {
+      "path": "Installationsmaterialien/Konfigurationen/.gitignore",
+      "size": 410
+    },
+    {
+      "path": "Installationsmaterialien/Konfigurationen/BEDIENUNGSANLEITUNG.md",
+      "size": 3959
+    },
+    {
+      "path": "Installationsmaterialien/Konfigurationen/NOVA.vbs",
+      "size": 655
+    },
+    {
+      "path": "Installationsmaterialien/Konfigurationen/Start-NOVA.ps1",
+      "size": 2321
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/autorun.inf",
+      "size": 108
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/LIESMICH.txt",
+      "size": 547
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/MANIFEST.json",
+      "size": 873
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/NOVA_OS_STATUS.txt",
+      "size": 2029
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/SETUP.bat",
+      "size": 1366
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/SETUP_NOVA_SYSTEM.bat",
+      "size": 141
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/SIGNATURE.txt",
+      "size": 613
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/startnet.cmd",
+      "size": 171
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/START_NOVA_USB.bat",
+      "size": 1731
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/INSTALL_NOVA_ADMIN.ps1",
+      "size": 19729
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/LIESMICH.txt",
+      "size": 546
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/MANIFEST.json",
+      "size": 873
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/NOVA_PORTABLE_START.bat",
+      "size": 1823
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/RUN_FULL_TEST.ps1",
+      "size": 3845
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/SETUP.bat",
+      "size": 1366
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/SIGNATURE.txt",
+      "size": 613
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/VERIFY.ps1",
+      "size": 1941
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/SIGNATURE.txt",
+      "size": 613
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/BEDIENUNGSANLEITUNG.md",
+      "size": 6712
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/Create-CrossOS-Transfer-Pack.ps1",
+      "size": 5850
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/DESTRUCTION_TEST_REPORT.md",
+      "size": 140488
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/install-aisystem-service.ps1",
+      "size": 7681
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/install-nova-service.ps1",
+      "size": 11230
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/INSTALLIEREN.bat",
+      "size": 303
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/KUNDEN_ERSTE_SCHRITTE.md",
+      "size": 6268
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/KUNDEN_STICK_BAUEN.ps1",
+      "size": 7468
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/LIESMICH.txt",
+      "size": 3253
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/long_test_log.txt",
+      "size": 442271
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/Nova-Boost-Resources.ps1",
+      "size": 1155
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA-Launcher.ps1",
+      "size": 12176
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA-Ready-Proof.txt",
+      "size": 237
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NovaGuard-Service.cmd",
+      "size": 495
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NovaOS-ExitToLegacy.ps1",
+      "size": 610
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NovaOS-RebootToPureOS.ps1",
+      "size": 1643
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_ANLEITUNG.md",
+      "size": 4869
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_CHEATSHEET.md",
+      "size": 6135
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_Distributed_Learning.md",
+      "size": 5694
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_GROK_HYBRID.md",
+      "size": 4432
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_IDENTITY_LOG.md",
+      "size": 3853
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_IS_THE_OS.md",
+      "size": 9632
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_ONBOARDING.md",
+      "size": 6802
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_OpenClaw_Mapping_Handover.md",
+      "size": 11981
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_REFUSAL_PATTERNS.md",
+      "size": 10043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_RESTART.bat",
+      "size": 84
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_START.bat",
+      "size": 3112
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_STOP.bat",
+      "size": 187
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/nova_telegram_setup.md",
+      "size": 2179
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/nova_token.txt",
+      "size": 48
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_TOOLS_AUTOGEN.md",
+      "size": 6135
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_ULTIMO_ASSEMBLED_FROM_ALL.md",
+      "size": 3909
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_ULTIMO_FINALE.md",
+      "size": 8212
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_VERSIONS_COMPARISON.md",
+      "size": 15096
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_Video_Skript.md",
+      "size": 4055
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_VISION.md",
+      "size": 7181
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/NOVA_VS_INTERNET_AUDIT_2026.md",
+      "size": 17656
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/RESTART_CHECKLIST.md",
+      "size": 5140
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/set-free-llm-keys.ps1",
+      "size": 3208
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/Set-NovaAsShell.ps1",
+      "size": 2126
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/Test-NovaDesktop.ps1",
+      "size": 4807
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/_nova_setup.ps1",
+      "size": 5609
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/cross_os_linux_ultimo.full.txt",
+      "size": 4533
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/cross_os_linux_ultimo.json",
+      "size": 2080
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/e2e_last_green.json",
+      "size": 1635
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/_nova_restart.ps1",
+      "size": 1815
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/ecosystem/destiny_v1_pro/Manifest.md",
+      "size": 754
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/ecosystem/destiny_v1_pro/README.md",
+      "size": 2123
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/ecosystem/destiny_v1_pro/requirements.txt",
+      "size": 553
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/ecosystem/nova_os_build/ENTWICKLUNGSPLAN.md",
+      "size": 7942
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/ecosystem/nova_os_build/nova-os-modular-architecture.md",
+      "size": 7865
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/kdp/nova_kdp_book.md",
+      "size": 6665
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/kdp/stripe_test_session.json",
+      "size": 679
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/logs/long_test_pids.txt",
+      "size": 7
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064424/cross_os_linux_ultimo.json.txt",
+      "size": 3697
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064424/nova_kdp_book_proof.md",
+      "size": 5213
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064424/README_CrossOS_ULTIMO.md",
+      "size": 3043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064740/cross_os_linux_ultimo.json.txt",
+      "size": 4819
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064740/nova_kdp_book_proof.md",
+      "size": 5213
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064740/README_CrossOS_ULTIMO.md",
+      "size": 3043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064824/cross_os_linux_ultimo.json.txt",
+      "size": 4819
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064824/nova_kdp_book_proof.md",
+      "size": 6665
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064824/README_CrossOS_ULTIMO.md",
+      "size": 3043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064841/cross_os_linux_ultimo.json.txt",
+      "size": 4533
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064841/nova_kdp_book_proof.md",
+      "size": 6665
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-064841/README_CrossOS_ULTIMO.md",
+      "size": 3043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-194400/cross_os_linux_ultimo.json.txt",
+      "size": 4533
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-194400/nova_kdp_book_proof.md",
+      "size": 6665
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-194400/README_CrossOS_ULTIMO.md",
+      "size": 3043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-194808/cross_os_linux_ultimo.json.txt",
+      "size": 4533
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-194808/nova_kdp_book_proof.md",
+      "size": 6665
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/packs/NOVA_CrossOS_Transfer_ULTIMO_20260606-194808/README_CrossOS_ULTIMO.md",
+      "size": 3043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/revenue/a2a_jobs.json",
+      "size": 599
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/revenue/RESULTS.md",
+      "size": 6165
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/data/revenue/sales.json",
+      "size": 12970
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/DIAGNOSE_NOVA_KAPUTT_CLAUDE_2026.md",
+      "size": 8114
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/MEMO_NOVA_VS_INTERNET_2026.md",
+      "size": 5296
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/NOVA_KERNFAEHIGKEITEN_UNIVERSAL_TAKEOVER.md",
+      "size": 13556
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/NOVA_VS_INTERNET_AUDIT_2026.md",
+      "size": 17656
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/PARENTAL_WISDOM.md",
+      "size": 4888
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/SUBKI_EVOLUTION_GUIDE.md",
+      "size": 10765
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/01_NOVA.md",
+      "size": 15605
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/02_OpenClaw.md",
+      "size": 5043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/03_Destiny.md",
+      "size": 8920
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/04_Desteny_Genesis.md",
+      "size": 7436
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/05_NOVAQUANT.md",
+      "size": 7905
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/06_AURA_2_0.md",
+      "size": 7274
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/07_Mega_Agents.md",
+      "size": 7775
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/08_KI_Mind_OS.md",
+      "size": 6635
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/09_MetaAIOS_ai_agent.md",
+      "size": 10022
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/10_LUMINA.md",
+      "size": 8857
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/11_AI_Oekosystem_Andromeda.md",
+      "size": 7819
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/12_Ultimate_Autonomous_AI.md",
+      "size": 9842
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/13_Civilization_OS_JUZ.md",
+      "size": 8643
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/14_SymbiosisOS_Cluster.md",
+      "size": 11333
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/15_Symbiosis_Kernel.md",
+      "size": 9289
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/16_deepseek_pack.md",
+      "size": 6728
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/17_UCD_OS.md",
+      "size": 8143
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/18_andromeda_ultimate.md",
+      "size": 6356
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/19_NOVA_Desktop_Versionen.md",
+      "size": 7829
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/20_KI_Buch.md",
+      "size": 7547
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/21_Echo.md",
+      "size": 4570
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/22_AdminToolkit.md",
+      "size": 5186
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/23_Harvester.md",
+      "size": 5541
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/24_Adaptive_OS_Buildroot.md",
+      "size": 6122
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/25_TikTok_Automation.md",
+      "size": 6238
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/docs/handovers/INDEX.md",
+      "size": 8598
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/ollama/ollama app.exe",
+      "size": 26191752
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/ollama/ollama.exe",
+      "size": 42417544
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/ollama/unins000.exe",
+      "size": 4353928
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/LICENSE.txt",
+      "size": 36874
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/NEWS.txt",
+      "size": 1790373
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/python.exe",
+      "size": 104952
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/pythonw.exe",
+      "size": 104304
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Doc/html/_static/glossary.json",
+      "size": 150938
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/ctypes/macholib/fetch_macholib.bat",
+      "size": 75
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/CREDITS.txt",
+      "size": 2195
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/extend.txt",
+      "size": 3715
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/HISTORY.txt",
+      "size": 10609
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/idle.bat",
+      "size": 177
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/NEWS2x.txt",
+      "size": 27832
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/News3.txt",
+      "size": 57890
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/README.txt",
+      "size": 11943
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/TODO.txt",
+      "size": 8687
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/Icons/README.txt",
+      "size": 1986
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/idlelib/idle_test/README.txt",
+      "size": 9121
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/lib2to3/Grammar.txt",
+      "size": 8892
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/lib2to3/PatternGrammar.txt",
+      "size": 821
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/README.txt",
+      "size": 121
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pillow-12.2.0.dist-info/top_level.txt",
+      "size": 4
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip/_vendor/vendor.txt",
+      "size": 333
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip/_vendor/distlib/t32.exe",
+      "size": 97792
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip/_vendor/distlib/t64-arm.exe",
+      "size": 182784
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip/_vendor/distlib/t64.exe",
+      "size": 108032
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip/_vendor/distlib/w32.exe",
+      "size": 91648
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip/_vendor/distlib/w64-arm.exe",
+      "size": 168448
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip/_vendor/distlib/w64.exe",
+      "size": 101888
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip-25.0.1.dist-info/AUTHORS.txt",
+      "size": 11018
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip-25.0.1.dist-info/entry_points.txt",
+      "size": 87
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip-25.0.1.dist-info/LICENSE.txt",
+      "size": 1093
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/site-packages/pip-25.0.1.dist-info/top_level.txt",
+      "size": 4
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cmath_testcases.txt",
+      "size": 147100
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/exception_hierarchy.txt",
+      "size": 2454
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/floating_points.txt",
+      "size": 17330
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/formatfloat_testcases.txt",
+      "size": 7985
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/ieee754.txt",
+      "size": 3409
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/levenshtein_examples.json",
+      "size": 466192
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/mailcap.txt",
+      "size": 1308
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/math_testcases.txt",
+      "size": 24375
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/big5-utf8.txt",
+      "size": 564
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/big5.txt",
+      "size": 432
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/big5hkscs-utf8.txt",
+      "size": 32
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/big5hkscs.txt",
+      "size": 23
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/cp949-utf8.txt",
+      "size": 478
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/cp949.txt",
+      "size": 346
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/euc_jisx0213-utf8.txt",
+      "size": 1144
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/euc_jisx0213.txt",
+      "size": 793
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/euc_jp-utf8.txt",
+      "size": 1094
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/euc_jp.txt",
+      "size": 760
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/euc_kr-utf8.txt",
+      "size": 586
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/euc_kr.txt",
+      "size": 456
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/gb18030-utf8.txt",
+      "size": 1127
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/gb18030.txt",
+      "size": 864
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/gb2312-utf8.txt",
+      "size": 480
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/gb2312.txt",
+      "size": 324
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/gbk-utf8.txt",
+      "size": 1043
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/gbk.txt",
+      "size": 755
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/hz-utf8.txt",
+      "size": 89
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/hz.txt",
+      "size": 83
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/iso2022_jp-utf8.txt",
+      "size": 1094
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/iso2022_jp.txt",
+      "size": 868
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/iso2022_kr-utf8.txt",
+      "size": 563
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/iso2022_kr.txt",
+      "size": 502
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/johab-utf8.txt",
+      "size": 478
+    },
+    {
+      "path": "Installationsmaterialien/Setup_Dateien/ADMIN_STICK/payload/AI_SYSTEM_DIST_NOVA/python/Lib/test/cjkencodings/johab.txt",
+      "size": 346
+    }
+  ]
+}

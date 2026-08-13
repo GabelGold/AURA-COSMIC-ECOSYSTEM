@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "src": "C:\\Users\\cschm\\NOVA",
+  "dst": "F:\\NOVA_SYSTEM",
+  "profile": {
+    "ok": true,
+    "copied": 1,
+    "skipped": 0,
+    "errors": [],
+    "sections": {
+      "profile_path": "F:\\NOVA_SYSTEM\\SystemProfile\\profile.json"
+    },
+    "ts": "2026-08-02T20:32:50.186580+00:00"
+  },
+  "kernel": {
+    "ok": true,
+    "copied": 135,
+    "skipped": 18,
+    "errors": [],
+    "sections": {
+      "kernel": "F:\\NOVA_SYSTEM\\Nova_App_Mirror"
+    },
+    "ts": "2026-08-02T20:32:53.936094+00:00"
+  },
+  "materials": {
+    "ok": true,
+    "copied": 281,
+    "skipped": 0,
+    "errors": [],
+    "sections": {
+      "materials": "F:\\NOVA_SYSTEM\\InstallMaterials"
+    },
+    "ts": "2026-08-02T20:32:54.747066+00:00"
+  },
+  "logs": {
+    "ok": true,
+    "copied": 40,
+    "skipped": 0,
+    "errors": [],
+    "sections": {
+      "logs": "F:\\NOVA_SYSTEM\\Logs",
+      "log_files": 40
+    },
+    "ts": "2026-08-02T20:32:55.633787+00:00"
+  },
+  "elapsed_sec": 6.15,
+  "ts": "2026-08-02T20:32:55.633787+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "version_label": "8.0-ULTIMATE-REBUILD",
+  "package_version": "9.0.0-modular",
+  "entry": "NOVA/nova.py",
+  "serve_default": true,
+  "dashboard": "http://127.0.0.1:18791/",
+  "live_source": "C:\\Users\\cschm\\NOVA",
+  "live_memory_not_copied": "C:\\Users\\cschm\\AI_SYSTEM\\data\\nova_memory.sqlite",
+  "api_keys": "use environment variables only"
+}
